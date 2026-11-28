@@ -27,6 +27,8 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page, disc } = Astro.props as { page: Page<Video>; disc: (typeof disciplines)[number] };
+// Pages 2, 3… : titre et description numérotés (sinon identiques à la page 1 pour Google).
+const pg = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
 const videos = page.data;
 
 // Vitrine « club » (ex. basket → Pays de Fougères Basket). Remplace le hero générique
@@ -55,7 +57,7 @@ const categoryOptions = [
   ...catCounts.map((c) => ({ label: `${c.category} · ${c.count}`, value: `/disciplines/billard/categorie/${categorySlug(c.category)}` })),
 ];
 ---
-<Base title={club ? club.name : disc.name} description={club ? club.blurb : disc.blurb} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
+<Base title={`${club ? club.name : disc.name}${pg}`} description={`${club ? club.blurb : disc.blurb}${pg}`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
   <LiveNow sport={disc.slug} />
   {disc.slug === 'billard' && <HubNav season={LANDING_SEASON} dataSeason={DEFAULT_SEASON} active="videos" />}
 

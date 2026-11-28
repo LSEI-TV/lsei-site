@@ -25,6 +25,8 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page, disc, season } = Astro.props as { page: Page<Video>; disc: (typeof disciplines)[number]; season: string };
+// Pages 2, 3… : titre et description numérotés (sinon identiques à la page 1 pour Google).
+const pg = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
 const club = clubForDiscipline(disc.slug);
 
 const seasonCounts = await getSeasonCounts(disc.slug);
@@ -33,7 +35,7 @@ const seasonOptions = [
   ...seasonCounts.map((s) => ({ label: `${s.season} · ${s.count}`, value: `/disciplines/${disc.slug}/saison/${seasonSlug(s.season)}`, selected: s.season === season })),
 ];
 ---
-<Base title={`${club ? club.name : disc.name} — Saison ${season}`} description={`Les matchs de la saison ${season}.`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines">
+<Base title={`${club ? club.name : disc.name} — Saison ${season}${pg}`} description={`Les matchs de la saison ${season}${pg}.`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines">
   {club ? (
     <ClubShowcase club={club} matchs={page.total} saisons={seasonCounts.length} showIntro={false} />
   ) : (

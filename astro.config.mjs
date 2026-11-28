@@ -12,7 +12,12 @@ export default defineConfig({
       // Exclut /admin et les URL JOUEUR numériques (anciens liens) : chaque joueur n'a
       // qu'UNE URL canonique dans le sitemap — la version lisible (slug) — pour éviter
       // le contenu dupliqué. Les liens numériques restent valides (canonical → slug).
-      filter: (page) => !page.includes('/admin') && !/\/joueur\/\d+\/?$/.test(page),
+      // Exclut aussi les pages-relais qui ne font que rediriger (/billard/, /mixte/…) et la
+      // recherche interne (noindex) : un sitemap ne doit lister que des pages finales indexables.
+      filter: (page) =>
+        !page.includes('/admin') &&
+        !/\/joueur\/\d+\/?$/.test(page) &&
+        !/^https:\/\/lsei\.tv\/(billard|espoir|femmes|junior|mixte|palets|para-billard|para-billard-malvoyants|prestige|veteran|recherche)\/$/.test(page),
     }),
   ],
   // Rendu statique : le site est pré-généré au build (rapide, SEO, hébergement gratuit).

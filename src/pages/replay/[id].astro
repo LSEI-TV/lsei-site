@@ -30,10 +30,31 @@ export async function getStaticPaths() {
     .filter((b) => !known.has(b.id) && (b.live || Date.parse(b.date) + 6 * 3600 * 1000 >= Date.now()))
     .map((b) => ({ id: b.id, discipline: b.discipline, title: b.title, kicker: b.live ? 'En direct' : 'Direct à venir', caption: 'Direct',
       when: frDate(b.date), thumb: `https://i.ytimg.com/vi/${b.id}/hqdefault.jpg`, date: b.date, upcoming: true, live: !!b.live }));
-  return [...videos, ...extra, ...upcoming].map((v) => ({ params: { id: v.id }, props: { video: v } }));
+  const list = [...videos, ...extra, ...upcoming];
+  // TITRES EN DOUBLE (SEO) : plusieurs vidéos YouTube portent le même titre (« 21/22 - BILLARD -
+  // Coupe de France » ×20…). Google voit alors des pages identiques. On les distingue dans le
+  // <title> : par la date, puis par un numéro « vidéo N/M » si la date ne suffit pas.
+  const norm = (t: string) => (t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const groups = new Map<string, any[]>();
+  for (const v of list) { const k = norm(v.title); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(v); }
+  const dupTag = new Map<string, string>();
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    g.sort((a, b) => (Date.parse(a.date || '') || 0) - (Date.parse(b.date || '') || 0) || a.id.localeCompare(b.id));
+    const byWhen = new Map<string, number>();
+    for (const v of g) byWhen.set(v.when || '', (byWhen.get(v.when || '') || 0) + 1);
+    const seen = new Map<string, number>();
+    for (const v of g) {
+      const w = v.when || '';
+      const n = (seen.get(w) || 0) + 1; seen.set(w, n);
+      const parts = [w, byWhen.get(w)! > 1 ? `vidéo ${n}/${byWhen.get(w)}` : ''].filter(Boolean);
+      dupTag.set(v.id, parts.join(' · '));
+    }
+  }
+  return list.map((v) => ({ params: { id: v.id }, props: { video: v, dupTag: dupTag.get(v.id) || '' } }));
 }
 
-const { video } = Astro.props as { video: any };
+const { video, dupTag } = Astro.props as { video: any; dupTag: string };
 const upcoming = !!video.upcoming;    // direct annoncé, pas encore (ou en train d'être) diffusé
 const d = getDiscipline(video.discipline);
 const shareUrl = new URL(`/replay/${video.id}`, Astro.site).href;
@@ -56,7 +77,7 @@ const affichePlace = info?.match?.city || undefined;
 const _main = parseProgTitle(video.title).main || video.title;
 const pageDesc = upcoming
   ? `${affiche ? `${affiche.sides[0].name} – ${affiche.sides[1].name}` : _main} en direct sur LSEI le ${(video.date ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(video.date)) : '')} — ${d.name}, diffusion gratuite en direct puis en replay intégral.`
-  : info?.summary || video.excerpt || `${video.title} — ${d.name} en replay intégral sur LSEI, Le Sport en Image.`;
+  : info?.summary || video.excerpt || `${video.title}${dupTag ? ` (${dupTag})` : ''} — ${d.name} en replay intégral sur LSEI, Le Sport en Image.`;
 
 const all = await getReplays({ discipline: video.discipline });
 // « Autres vidéos de ce tournoi » : même catégorie, même saison, même tournoi (TNx / Championnat de France).
@@ -67,7 +88,7 @@ const sameEvent = info && info.season && (hint.level || hint.kind)
   : [];
 const pageTitle = upcoming
   ? `${affiche ? `${affiche.sides[0].name} – ${affiche.sides[1].name}` : _main} en direct · ${startLong}${startHour ? ` à ${startHour}` : ''}`
-  : video.title;
+  : (dupTag ? `${video.title} · ${dupTag}` : video.title);
 const gcal = upcoming && startD
   ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(pageTitle.split(' en direct')[0] + ' — en direct sur LSEI')}&dates=${startD.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}/${new Date(startD.valueOf() + 2 * 3600 * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}&details=${encodeURIComponent(shareUrl)}`
   : '';

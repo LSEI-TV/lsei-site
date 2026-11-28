@@ -18,6 +18,8 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page, season } = Astro.props as { page: Page<Video>; season: string };
+// Pages 2, 3… : titre et description numérotés (sinon identiques à la page 1 pour Google).
+const pg = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
 
 const seasonCounts = await getSeasonCounts();
 const seasonOptions = [
@@ -25,7 +27,7 @@ const seasonOptions = [
   ...seasonCounts.map((s) => ({ label: `${s.season} · ${s.count}`, value: `/videotheque/saison/${seasonSlug(s.season)}`, selected: s.season === season })),
 ];
 ---
-<Base title={`Vidéothèque — Saison ${season}`} description={`Les vidéos LSEI de la saison ${season}.`} active="replays">
+<Base title={`Vidéothèque — Saison ${season}${pg}`} description={`Les vidéos LSEI de la saison ${season}${pg}.`} active="replays">
   <section class="disc-hero">
     <div class="wrap">
       <div class="kick" style="color:var(--accent)">Vidéothèque</div>

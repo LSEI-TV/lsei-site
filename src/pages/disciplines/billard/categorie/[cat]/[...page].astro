@@ -20,6 +20,8 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page, category } = Astro.props as { page: Page<Video>; category: string };
+// Pages 2, 3… : titre et description numérotés (sinon identiques à la page 1 pour Google).
+const pg = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
 const disc = disciplines.find((d) => d.slug === 'billard')!;
 // Texte propre à la catégorie (SEO) ; repli sur le chapô billard si non défini.
 const catText = CATEGORY_INTRO[category] || disc.blurb;
@@ -45,7 +47,7 @@ const seasonOptions = [
   ...seasons.map((s) => ({ label: `${s} · ${catVids.filter((v) => v.season === s).length}`, value: `/disciplines/billard/categorie/${catSlug}/saison/${seasonSlug(s)}` })),
 ];
 ---
-<Base title={`Billard — ${category}`} description={catText} preloadImage={assetExists(catHero) ? catHero : undefined} active="disciplines" image={catVids[0]?.thumb}>
+<Base title={`Billard — ${category}${pg}`} description={`${catText}${pg}`} preloadImage={assetExists(catHero) ? catHero : undefined} active="disciplines" image={catVids[0]?.thumb}>
   <section class={`disc-hero${catHero ? ' disc-hero--banner' : ''}`}>
     <div class="wrap" style={`--dc:${disc.colorVar}${catHero ? `;--hero-img:url('${catHero}')` : ''}`}>
       <div class="kick">{disc.label} · {category}</div>

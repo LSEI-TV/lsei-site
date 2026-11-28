@@ -6,9 +6,19 @@
 |---|---|
 | **Dernière mise à jour** | 2026-11-28 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Vidéos de Christophe Lambert publiées en JSON (`/billard/donnees/videos-lambert.json`) pour son site |
+| **Dernier push** | Audit SEO de lsei.tv : 4 corrections (pages-relais + sitemap, titres replay en double, pagination, H1 accueil) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | relancé le 28/11 : OK, 11 fichiers `dist/billard/donnees/*.json` produits, absents du sitemap |
+| **Build local** | 28/11 : OK, sitemap 3 793 URL (−11), 0 titre en double sur replay / vidéothèque / disciplines |
+
+## 🟢 Mise à jour du 28/11/2026 (3) — audit SEO lsei.tv + corrections
+Audit SEO (skill `seo-audit`) : 9 pages types en ligne + sitemap (3 804 URL) + build local. Socle sain (200, canonicals, JSON-LD, alt, poids < 200 Ko). Corrections livrées :
+1. **Pages-relais** `/billard/ /mixte/ /veteran/ /femmes/ /espoir/ /junior/ /prestige/ /palets/ /para-billard/ /para-billard-malvoyants/` (`src/pages/<x>/index.astro`) : cible avec « / » final (plus de 2ᵉ redirection 301 OVH vers `:443/…/`), canonical **absolue**, `noindex`. **Retirées du sitemap** avec `/recherche/` (filtre dans `astro.config.mjs`). Cartes du hub `billard/blackball.astro` → lien direct vers la saison vitrine de chaque catégorie.
+2. **Replays aux titres YouTube identiques** (95 titres sur 323 pages, ex. « 21/22 - BILLARD - Coupe de France » ×20) : `replay/[id].astro` calcule un `dupTag` dans `getStaticPaths` → `<title>` = titre · date (· « vidéo N/M » si même jour) ; description de secours idem. H1 inchangé.
+3. **Pagination** (vidéothèque, disciplines, catégories billard, saisons) : « — page N » dans titre et description (`const pg` dans les 6 `[...page].astro`).
+4. **Accueil** : H1 stable masqué visuellement (`.vh` dans `global.css`) « LSEI — Le Sport en Image : la web TV des sports authentiques, en direct et en replay » ; le titre de la une `.mhero-h` passe en `<h2>` (le JS le cible par classe, inchangé).
+
+➡️ **À faire côté Marc** : Cloudflare → SSL/TLS → Edge Certificates → **« Always Use HTTPS »** (aujourd'hui `http://lsei.tv/` répond 200 sans redirection, pas de HSTS).
+Non traité (faible impact) : 48 noms en MAJUSCULES (fiches Mixte/Femmes, saisie Cuescore) ; pas de `lastmod` dans le sitemap. Idée suivante : analyser les exports Search Console (Performances + Indexation) pour mesurer l'effet sur les replays.
 
 ## 🟢 Mise à jour du 28/11/2026 (2) — vidéos Lambert en JSON
 Nouveau `src/pages/billard/donnees/videos-lambert.json.ts` → `https://lsei.tv/billard/donnees/videos-lambert.json` : les vidéos de `channel-billard.json` dont le titre contient « lambert » (109 au 28/11), dédoublonnées, de la plus récente à la plus ancienne (`id`, `title`, `date`). Lu 2×/jour par le site de Christophe Lambert (`_maj-videos.py`, page Vidéos + accueil). Hors sitemap. ⚠️ Ne pas renommer.

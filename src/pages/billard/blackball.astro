@@ -53,7 +53,7 @@ const pamvPalm = getParaMvPalmares().find((p) => p.slug === pamv.slug);
 
 const comps = [
   {
-    href: `/billard/saison/${m.slug}`,
+    href: `/billard/saison/${m.slug}/`,
     ficheBase: '/billard/joueur/', slugs: playerSlugs(getSeasons()),
     accent: '#7C4DD6', accentInk: '#ffffff', // violet (Masters)
     eyebrow: 'Compétition',
@@ -65,7 +65,7 @@ const comps = [
     palm: mPalm,
   },
   {
-    href: `/femmes`,
+    href: `/femmes/saison/${f.slug}/`, // lien direct (sans la page-relais /femmes/)
     ficheBase: '/femmes/joueur/', slugs: playerSlugs(getFemmesSeasons()),
     accent: '#F2B90A', accentInk: '#2a2205', // jaune (Femmes) — distingue la compétition
     eyebrow: 'Compétition',
@@ -77,7 +77,7 @@ const comps = [
     palm: fPalm,
   },
   {
-    href: `/mixte`,
+    href: `/mixte/saison/${mx.slug}/`, // lien direct (sans la page-relais /mixte/)
     ficheBase: '/mixte/joueur/', slugs: playerSlugs(getMixteSeasons()),
     accent: '#D6397E', accentInk: '#ffffff', // rose magenta (Mixte National) — mixte femmes + hommes
     eyebrow: 'Compétition',
@@ -89,7 +89,7 @@ const comps = [
     palm: mxPalm,
   },
   {
-    href: `/espoir`,
+    href: `/espoir/saison/${es.slug}/`, // lien direct (sans la page-relais /espoir/)
     ficheBase: '/espoir/joueur/', slugs: playerSlugs(getEspoirSeasons()),
     accent: '#2E9E5B', accentInk: '#ffffff', // vert (Espoir) — la catégorie des jeunes
     eyebrow: 'Compétition',
@@ -101,7 +101,7 @@ const comps = [
     palm: esPalm,
   },
   {
-    href: `/junior`,
+    href: `/junior/saison/${ju.slug}/`, // lien direct (sans la page-relais /junior/)
     ficheBase: '/junior/joueur/', slugs: playerSlugs(getJuniorSeasons()),
     accent: '#0EA5C4', accentInk: '#ffffff', // cyan (Junior) — la relève
     eyebrow: 'Compétition',
@@ -113,7 +113,7 @@ const comps = [
     palm: juPalm,
   },
   {
-    href: `/veteran`,
+    href: `/veteran/saison/${vt.slug}/`, // lien direct (sans la page-relais /veteran/)
     ficheBase: '/veteran/joueur/', slugs: playerSlugs(getVeteranSeasons()),
     accent: '#3457D5', accentInk: '#ffffff', // bleu roi (Vétéran) — les +40 ans, l'expérience
     eyebrow: 'Compétition',
@@ -125,7 +125,7 @@ const comps = [
     palm: vtPalm,
   },
   {
-    href: `/prestige`,
+    href: `/prestige/saison/${pr.slug}/`, // lien direct (sans la page-relais /prestige/)
     ficheBase: '/prestige/joueur/', slugs: playerSlugs(getPrestigeSeasons()),
     accent: '#C79A2E', accentInk: '#2a2205', // or (Prestige Vétéran) — l'élite des vétérans
     eyebrow: 'Compétition',
@@ -137,7 +137,7 @@ const comps = [
     palm: prPalm,
   },
   {
-    href: `/para-billard`,
+    href: `/para-billard/saison/${pa.slug}/`, // lien direct (sans la page-relais /para-billard/)
     ficheBase: '/para-billard/joueur/', slugs: playerSlugs(getParaSeasons()),
     accent: '#14A38B', accentInk: '#ffffff', // turquoise (Para-billard fauteuil)
     eyebrow: 'Para-billard',
@@ -149,7 +149,7 @@ const comps = [
     palm: paPalm,
   },
   {
-    href: `/para-billard-malvoyants`,
+    href: `/para-billard-malvoyants/saison/${pamv.slug}/`, // lien direct (sans la page-relais /para-billard-malvoyants/)
     ficheBase: '/para-billard-malvoyants/joueur/', slugs: playerSlugs(getParaMvSeasons()),
     accent: '#E0563B', accentInk: '#ffffff', // corail (Para-billard malvoyants)
     eyebrow: 'Para-billard',
