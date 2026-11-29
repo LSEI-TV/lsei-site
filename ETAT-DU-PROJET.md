@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Refonte design lots A + B + bloc « Le week-end LSEI » (C2) |
+| **Dernier push** | Accueil : « 7 disciplines » au-dessus du bloc week-end, renommé « Le week-end sport » |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | 29/11 : OK (10 pages /week-end/ + index, dans le sitemap) |
+| **Build local** | aperçu dev vérifié (ordinateur + téléphone) |
+
+## 🟢 Mise à jour du 29/11/2026 (4) — ordre de l'accueil + nom du bloc
+Demande de Marc : sur l'accueil, la section **« 7 disciplines »** passe **au-dessus** du bloc week-end (ordinateur ET téléphone : le bloc `.home-wk` est désormais dans `.home-flow` juste après `.hf-disc`, classe `hf-wk` ; ordre téléphone : disciplines → week-end → replays/classements → actualités → basket → chiffres → partenaires → outils).
+Le bloc **« Le week-end LSEI » devient « Le week-end sport »** (bloc, titres des pages `/week-end/`, liste « Les week-ends sport », fil d'Ariane, nomenclature). Adresses `/week-end/…` inchangées.
 
 ## 🟢 Mise à jour du 29/11/2026 (3) — refonte design lots A, B et C2
 Suite à l'audit design complet (15 pages types). Fiches joueurs NON touchées (seule leur barre de menu billard change).

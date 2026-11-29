@@ -1,5 +1,5 @@
 ---
-// « Le week-end LSEI » (C2, 29/11/2026) — bloc fabriqué AUTOMATIQUEMENT (voir src/lib/weekend.ts).
+// « Le week-end sport » (C2, 29/11/2026) — bloc fabriqué AUTOMATIQUEMENT (voir src/lib/weekend.ts).
 // Résultats (finales Blackball, matchs de Fougères) + vidéos : les RÉSUMÉS d'abord, puis les
 // matchs en intégral. `full` = page du week-end (toutes les vidéos) ; sinon accueil (4 vidéos).
 import Thumb from './Thumb.astro';
@@ -27,7 +27,7 @@ const hasResults = w.billard.length > 0 || w.basket.length > 0;
 <section class:list={['wk', { 'wk--full': full }]} aria-labelledby={`wk-${w.key}`}>
   <div class="wk-head">
     <div>
-      <div class="wk-kick">Le week-end LSEI</div>
+      <div class="wk-kick">Le week-end sport</div>
       <H class="wk-h" id={`wk-${w.key}`}>{w.label}</H>
     </div>
     {!full && <a class="wk-all" href={`/week-end/${w.key}/`}>Tout le week-end</a>}

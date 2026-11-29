@@ -2627,13 +2627,15 @@ a.nbh-row:hover { background: var(--surface-2); }
    → disciplines → chiffres → partenaires → outils. Ordinateur : ordre d'origine. */
 @media (max-width: 760px) {
   .home-flow { display: flex; flex-direction: column; }
-  .home-flow > .hf-2col { order: 1; }
-  .home-flow > .hf-news { order: 2; }
-  .home-flow > .hf-basket { order: 3; }
-  .home-flow > .hf-disc { order: 4; }
-  .home-flow > .hf-stats { order: 5; }
-  .home-flow > .hf-partners { order: 6; }
-  .home-flow > .hf-goodies { order: 7; }
+  /* 29/11 (Marc) : « 7 disciplines » puis « Le week-end sport » en tête, comme sur ordinateur. */
+  .home-flow > .hf-disc { order: 1; }
+  .home-flow > .hf-wk { order: 2; }
+  .home-flow > .hf-2col { order: 3; }
+  .home-flow > .hf-news { order: 4; }
+  .home-flow > .hf-basket { order: 5; }
+  .home-flow > .hf-stats { order: 6; }
+  .home-flow > .hf-partners { order: 7; }
+  .home-flow > .hf-goodies { order: 8; }
   .home-2col--media > .hcol:not(.bspot-sec) { order: -1; }
 }
 @media (max-width: 940px) { .home-2col--media > .hcol:not(.bspot-sec) { order: -1; } }

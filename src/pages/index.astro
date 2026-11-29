@@ -22,7 +22,7 @@ import { nm1Standings, nmClubBy, NM1_POOL, clubHasSite, nm1Calendar, poolCalenda
 // disciplines. Toujours à jour, aucun chiffre saisi à la main. Repli sur les chiffres
 // statiques (src/data/site.ts) si l'API n'est pas disponible au build (dev local sans clé).
 const _ch = await getChannelStats();
-// C2 : « Le week-end LSEI » (affiché jusqu'au vendredi suivant, sinon rien).
+// C2 : « Le week-end sport » (affiché jusqu'au vendredi suivant, sinon rien).
 const weekend = await currentWeekend();
 // Format compact FR SANS surestimer : on tronque (14 200 → « 14 K », pas « 15 K »),
 // et l'unité « + » signale « au moins ».
@@ -882,11 +882,6 @@ const slides = programme
     })();
   </script>
 
-  {weekend && (
-    <section class="section sec-tight home-wk">
-      <div class="wrap"><WeekendBlock w={weekend} /></div>
-    </section>
-  )}
   <div class="home-flow">
   <!-- DISCIPLINES -->
   <section class="section sec-tight hf-disc" id="disciplines">
@@ -910,6 +905,13 @@ const slides = programme
       </div>
     </div>
   </section>
+
+  <!-- LE WEEK-END SPORT (sous les 7 disciplines, demande de Marc 29/11/2026) -->
+  {weekend && (
+    <section class="section sec-tight home-wk hf-wk">
+      <div class="wrap"><WeekendBlock w={weekend} /></div>
+    </section>
+  )}
 
   {(bilTop.length > 0 || beltReplays.length > 0) && (
     <section class="section sec-tight hf-2col">

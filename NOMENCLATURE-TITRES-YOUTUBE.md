@@ -59,7 +59,7 @@ Un résumé se publie sur **la même chaîne**, avec **le mot `RÉSUMÉ`** dans 
 Le site fait alors tout seul :
 - étiquette **« Résumé »** sur la vignette (vidéothèque, pages) ;
 - bouton **« Voir le résumé »** sur la page du match complet (et « Voir le match en intégral » sur celle du résumé) ;
-- les résumés passent **en premier** dans le bloc **« Le week-end LSEI »** (accueil + pages `/week-end/`).
+- les résumés passent **en premier** dans le bloc **« Le week-end sport »** (accueil + pages `/week-end/`).
 
 (Secours : une vidéo « A vs B » de moins de 10 minutes est aussi reconnue comme un résumé.)
 
