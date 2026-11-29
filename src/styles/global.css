@@ -2524,3 +2524,52 @@ a.nbh-row:hover { background: var(--surface-2); }
 
 /* Texte réservé aux moteurs et lecteurs d'écran (masqué visuellement, pas display:none). */
 .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ==== Audit design 29/11/2026 — lisibilité de l'accueil (points 3, 4, 5) ====
+   3. Textes trop petits (< 12 px) agrandis.  4. Couleurs trop pâles sur fond clair foncées
+   (contraste ≥ 4,5:1), en gardant les teintes d'origine en thème sombre.
+   5. Liens et icônes plus faciles à toucher au doigt sur téléphone (≥ ~40 px de haut).
+   Classes propres à l'accueil + pied de page/icônes réseaux : rien ne change sur les fiches joueurs. */
+:root { --gold-ink: #8A5F00; --billard-ink: #1866C2; }
+:root[data-theme="dark"] { --gold-ink: #E4B23C; --billard-ink: #5BA2F0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gold-ink: #E4B23C; --billard-ink: #5BA2F0; } }
+
+/* Mini-classements Blackball (podium de l'accueil) */
+.bpod-lab { font-size: 12px; color: var(--ink-soft); }
+.bpod-card.r1 .bpod-lab { color: var(--gold-ink); }
+.bpod--compact .bpod-lab { font-size: 11px; }
+.bpod-pts { color: var(--billard-ink); }
+.bpod--compact .bpod-pts { font-size: 13px; }
+.bpod-pts small { font-size: .85em; color: var(--ink-soft); }
+/* Classement basket : V/D et « pts » */
+.nbh-rec i { font-size: .9em; color: var(--ink-soft); }
+.nbh-pts small { font-size: .75em; color: var(--ink-soft); }
+/* Cartes replays, disciplines, rendez-vous, compte à rebours */
+.rcard-cat { font-size: 12px; }
+.rcard-date { font-size: 12px; }
+.disc-cta { font-size: 12.5px; color: rgba(255,255,255,.92); }
+.rdv-k { font-size: 11.5px; }
+.hero-count .hcl { font-size: 11px; color: rgba(255,255,255,.72); }
+.hcb i { font-size: 10.5px; color: rgba(255,255,255,.7); }
+.foot h4 { font-size: 12px; color: var(--ink-soft); }
+
+/* Zones tactiles sur téléphone (sans changer la mise en page) */
+@media (max-width: 760px) {
+  .soc.soc-sm { gap: 2px; }
+  .soc.soc-sm a { width: 36px; height: 36px; }
+  .sec-head a.link { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .goodie-nom.goodie-main { display: inline-block; padding: 9px 0; margin: -9px 0; }
+  .foot ul { gap: 0; }
+  .foot ul a { display: inline-block; padding: 10px 0; font-size: 14.5px; }
+}
+/* Couleurs de sport sur fond clair : assombries pour rester lisibles (thème clair), intactes en sombre. */
+:root { --keep: 76%; }
+:root[data-theme="dark"] { --keep: 100%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --keep: 100%; } }
+.tone { color: color-mix(in srgb, var(--dc) var(--keep), #000); }
+.social-more { color: color-mix(in srgb, var(--pc, var(--accent)) var(--keep), #000); }
+.social-card .cap .disc { background: color-mix(in srgb, var(--pc, var(--accent)) var(--keep), #000); }
+.goodies-head .eyebrow, .subfoot { color: var(--ink-soft); }
+@media (max-width: 760px) { .subfoot a { display: inline-block; padding: 10px 0; } }
+/* Pastille du 4ᵉ (fond gris du thème) : chiffre de la couleur du texte → lisible en clair ET en sombre. */
+.bpod-card:not(.r1):not(.r2):not(.r3) .bpod-rk { color: var(--ink); }

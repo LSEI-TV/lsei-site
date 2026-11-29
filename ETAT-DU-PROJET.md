@@ -6,9 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Audit design : une de l'accueil (match à venir) + liste des prochains directs de /direct |
+| **Dernier push** | Audit design points 3-5 : textes agrandis, contrastes, zones tactiles (accueil + pied de page) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié sur téléphone (accueil + /direct) |
+| **Build local** | aperçu dev vérifié (téléphone + ordinateur, thèmes clair et sombre) |
+
+## 🟢 Mise à jour du 29/11/2026 (2) — audit design, points 3 à 5
+Bloc « Audit design 29/11/2026 » en fin de `src/styles/global.css` (+ 4 attributs dans `src/pages/index.astro`) :
+- **Textes** : podiums Blackball (`.bpod-*`), basket (`.nbh-*`), cartes replay (`.rcard-*`), `.disc-cta`, compte à rebours (`.hcb i`, `.hcl`), `.rdv-k`, `.foot h4` agrandis (≥ 11-12 px).
+- **Contrastes** (≥ 4,5:1 en clair) : nouvelles variables `--gold-ink`, `--billard-ink`, `--keep` (claires/sombres) ; classe **`.tone`** = couleur de sport `--dc` assombrie en thème clair (`color-mix`), intacte en sombre — les `style="color:…"` des eyebrows/étiquettes de l'accueil passent en `style="--dc:…"` + `class="tone"`. `.social-more`, pastille `.cap .disc`, `.subfoot`, `.goodies-head .eyebrow` foncés. Pastille du 4ᵉ (`.bpod-rk` hors r1-r3) lisible en sombre.
+- **Zones tactiles** (≤ 760 px) : `.soc-sm` 36 px, `.sec-head a.link`, `.goodie-main`, `.foot ul a`, `.subfoot a` agrandis par padding (mise en page inchangée). Accueil mobile : 23 → 1 lien < 32 px (reste « En savoir plus » du bandeau cookies).
+Fiches joueurs non touchées.
 
 ## 🟢 Mise à jour du 29/11/2026 — audit design, 2 défauts visibles corrigés
 Audit design (ordinateur 1366 px + téléphone 375 px : accueil, /direct, replay, hub Blackball ; fiches joueurs exclues).

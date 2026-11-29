@@ -911,7 +911,7 @@ const slides = programme
           <div class="nbh-head-l">
             {assetExists('/partenaires/ffbillard.webp') && <a class="fed-link" href="https://www.ffbillard.com" target="_blank" rel="noopener" title="Fédération Française de Billard (nouvel onglet)"><img class="ffb-logo" src={assetUrl('/partenaires/ffbillard.webp')} alt="Fédération Française de Billard" width="400" height="250" loading="lazy" /></a>}
             <div>
-              <div class="eyebrow" style="color:var(--c-billard)">Blackball Masters</div>
+              <div class="eyebrow tone" style="--dc:var(--c-billard)">Blackball Masters</div>
               <h2>{bilInProgress ? `Classement provisoire · ${bilSeason.label}` : `Le podium · ${bilSeason.label}`}</h2>
             </div>
           </div>
@@ -943,7 +943,7 @@ const slides = programme
               <div class="nbh-head-l">
                 {assetExists('/partenaires/ffbillard.webp') && <a class="fed-link" href="https://www.ffbillard.com" target="_blank" rel="noopener" title="Fédération Française de Billard (nouvel onglet)"><img class="ffb-logo" src={assetUrl('/partenaires/ffbillard.webp')} alt="Fédération Française de Billard" width="400" height="250" loading="lazy" /></a>}
                 <div>
-                  <div class="eyebrow" style="color:var(--c-billard)">Blackball Femmes</div>
+                  <div class="eyebrow tone" style="--dc:var(--c-billard)">Blackball Femmes</div>
                   <h2>{femInProgress ? `Classement provisoire · ${femSeason.label}` : `Le podium · ${femSeason.label}`}</h2>
                 </div>
               </div>
@@ -992,7 +992,7 @@ const slides = programme
               return (
                 <a href={`/replay/${v.id}`} class="rcard" style={`--dc:${rd.colorVar}`}>
                   <span class="rcard-h">
-                    <span class="rcard-cat" style={`color:${rd.colorVar}`}>{rd.label}</span>
+                    <span class="rcard-cat tone" style={`--dc:${rd.colorVar}`}>{rd.label}</span>
                     <span class="rcard-date">{v.when}</span>
                   </span>
                   <span class="rcard-img">
@@ -1043,7 +1043,7 @@ const slides = programme
             <div class="nbh-head-l">
               {assetExists('/basket/nm1-logo.webp') && <a class="fed-link" href="https://nm1.ffbb.com" target="_blank" rel="noopener" title="Nationale Masculine 1 · FFBB (nouvel onglet)"><img class="nbh-nm1" src={assetUrl('/basket/nm1-logo.webp')} alt="Championnat NM1 · FFBB" width="400" height="125" loading="lazy" /></a>}
               <div>
-                <div class="eyebrow" style={`color:${nbClub.colorVar}`}>Basketball · Nationale 1</div>
+                <div class="eyebrow tone" style={`--dc:${nbClub.colorVar}`}>Basketball · Nationale 1</div>
                 <h2>Classement · {NM1_POOL}</h2>
               </div>
             </div>
