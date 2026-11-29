@@ -675,6 +675,8 @@ const slides = programme
       var hero = document.querySelector('.mhero');
       if (!hero) return;
       var pill = hero.querySelector('.hero-pill');
+      // La une a-t-elle été fabriquée EN DIRECT ? (sinon c'est un match à venir ou un replay : on n'y touche pas)
+      var builtLive = !!(pill && pill.classList.contains('is-live'));
       var h1 = hero.querySelector('.mhero-h');
       var playBtn = hero.querySelector('.hero-play');
       var count = hero.querySelector('.hero-count');
@@ -799,7 +801,7 @@ const slides = programme
           var tg = shot && shot.querySelector('.mhero-shot-tag'); if (tg) { tg.textContent = _orig.tag; tg.className = _orig.tagCls; tg.style.display = _orig.tagDisp; }
           if (count) count.style.display = _orig.count;
           var cal = hero.querySelector('.hero-cal'); if (cal) cal.style.display = _orig.cal;
-        } else {
+        } else if (builtLive || curLiveId) {
           // Hero construit EN DIRECT au build (le match était fini à l'arrivée du visiteur) :
           // aucun snapshot à restaurer → on l'ÉTEINT proprement (le direct devient un replay).
           if (pill) { pill.classList.remove('is-live'); pill.classList.add('is-soon'); pill.textContent = 'À revoir'; }

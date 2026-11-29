@@ -4,11 +4,17 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-11-28 (heure de Paris) |
+| **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Audit SEO de lsei.tv : 4 corrections (pages-relais + sitemap, titres replay en double, pagination, H1 accueil) |
+| **Dernier push** | Audit design : une de l'accueil (match à venir) + liste des prochains directs de /direct |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | 28/11 : OK, sitemap 3 793 URL (−11), 0 titre en double sur replay / vidéothèque / disciplines |
+| **Build local** | aperçu dev vérifié sur téléphone (accueil + /direct) |
+
+## 🟢 Mise à jour du 29/11/2026 — audit design, 2 défauts visibles corrigés
+Audit design (ordinateur 1366 px + téléphone 375 px : accueil, /direct, replay, hub Blackball ; fiches joueurs exclues).
+1. **Une de l'accueil** (`src/pages/index.astro`) : pour un match À VENIR, le script `sync()` (relit `live.json`) appelait `revertSelf()` sans snapshot → remplaçait « En direct bientôt » par « À revoir » + « Voir le replay » malgré le compte à rebours. Désormais ce repli ne s'applique que si la une a été fabriquée EN DIRECT (`builtLive`) ou est passée en direct côté client (`curLiveId`).
+2. **/direct** (`src/pages/direct.astro`) : la liste « Prochains directs programmés » et le cadre « Hors antenne » sont injectés en JS (`innerHTML`) → le CSS scopé d'Astro ne s'y appliquait pas (texte collé). Les 29 sélecteurs `.live-*` / `.dru*` sont maintenant écrits `#live-zone :global(...)` (limités à la zone, `.live-title` existe aussi dans `global.css`).
+➡️ **Reste de l'audit design (non fait)** : (3) textes < 12 px (98 sur l'accueil, rangs/pts des classements à 9-10 px) ; (4) contrastes faibles des mini-classements (doré « En tête » 1,96, gris 3,19, bleu 4,23) ; (5) zones tactiles < 32 px (23 sur l'accueil mobile). Optionnel : justification des paragraphes sur téléphone, accueil mobile très long (7 030 px), texte de contexte sur les vieux replays.
 
 ## 🟢 Mise à jour du 28/11/2026 (3) — audit SEO lsei.tv + corrections
 Audit SEO (skill `seo-audit`) : 9 pages types en ligne + sitemap (3 804 URL) + build local. Socle sain (200, canonicals, JSON-LD, alt, poids < 200 Ko). Corrections livrées :
