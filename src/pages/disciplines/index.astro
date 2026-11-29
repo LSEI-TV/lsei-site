@@ -122,24 +122,7 @@ const total = zones.reduce((a, z) => a + z.count, 0);
   ))}
 
   <style is:global>
-    /* ---------- En-tête ---------- */
-    .dz-hero { position: relative; color: #fff; overflow: hidden;
-      background: radial-gradient(80% 150% at 85% 0%, color-mix(in srgb, var(--c-billard, #1E7BE0) 32%, #0A0E1A) 0%, #0A0E1A 62%), #0A0E1A; }
-    .dz-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--brand-bars, var(--accent)); }
-    .dz-hero .wrap { padding-top: 54px; padding-bottom: 40px; }
-    .dz-kick { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #7fb2ff; }
-    .dz-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; font-size: clamp(36px, 5.6vw, 70px); line-height: .95; margin: 10px 0 0; color: #fff; }
-    .dz-h em { font-style: normal; background: linear-gradient(90deg, var(--b-blue, #009FE3), var(--b-pink, #E6007E)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .dz-p { color: rgba(255,255,255,.8); font-size: 16.5px; line-height: 1.5; margin: 16px 0 0; max-width: 44em; text-align: start; }
-    .dz-p b { color: #fff; }
-    .dz-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .dz-jump a { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 8px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); transition: background .2s, border-color .2s, transform .2s; }
-    .dz-jump a:hover { background: color-mix(in srgb, var(--dc) 30%, transparent); border-color: var(--dc); transform: translateY(-2px); }
-    .dz-jump-ico { width: 28px; height: 28px; border-radius: 50%; background: var(--dc); display: grid; place-items: center; }
-    .dz-jump-ico svg { width: 16px; height: 16px; color: #fff; }
-    .dz-jump b { font-size: 11px; font-weight: 800; background: rgba(255,255,255,.14); padding: 1px 7px; border-radius: 999px; }
-
+    /* En-tête : styles .dz-hero / .dz-jump déplacés dans global.css (partagés avec la vidéothèque). */
     /* ---------- Une vitrine par sport ---------- */
     .dz { scroll-margin-top: 90px; padding: 44px 0; background-image: radial-gradient(rgba(20, 30, 50, .055) 1px, transparent 1.4px); background-size: 22px 22px; }
     .dz + .dz { border-top: 1px solid var(--line); }

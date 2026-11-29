@@ -9,7 +9,6 @@ import { VETERAN_LANDING_SEASON } from '../data/billard/seasonsVeteran';
 import { PRESTIGE_LANDING_SEASON } from '../data/billard/seasonsPrestige';
 import { PARA_LANDING_SEASON } from '../data/billard/seasonsPara';
 import { PARAMV_LANDING_SEASON } from '../data/billard/seasonsParaMalvoyants';
-import HubSwitch from './HubSwitch.astro';
 // « Accueil » (et le logo) ramènent toujours à la SAISON D'ARRIVÉE du hub (ex. 2026/2027),
 // pas à la saison de la page courante — sinon, depuis Classement/Joueurs (saison de données
 // 2025/2026), « Accueil » renverrait par erreur vers 2025/2026.
@@ -24,6 +23,19 @@ const LANDING: Record<string, string> = {
   '/para-billard': PARA_LANDING_SEASON,
   '/para-billard-malvoyants': PARAMV_LANDING_SEASON,
 };
+// Lot B (29/11/2026) : le changement de compétition (ex-rangée HubSwitch) est désormais un menu
+// déroulant sur le nom de la compétition → une rangée de menus en moins au-dessus du contenu.
+const COMPS = [
+  { root: '/billard', label: 'Masters' },
+  { root: '/femmes', label: 'Femmes' },
+  { root: '/mixte', label: 'Mixte National' },
+  { root: '/espoir', label: 'Espoir' },
+  { root: '/junior', label: 'Junior' },
+  { root: '/veteran', label: 'Vétéran' },
+  { root: '/prestige', label: 'Prestige Vétéran' },
+  { root: '/para-billard', label: 'Para-billard fauteuil' },
+  { root: '/para-billard-malvoyants', label: 'Para-billard malvoyants' },
+];
 interface Props {
   season: string;
   active?: string;
@@ -49,12 +61,24 @@ const items = [
   ...(archivesHref ? [{ key: 'archives', label: 'Archives joueurs', href: archivesHref }] : []),
 ];
 ---
-<HubSwitch active={root} />
 <div class="hub-nav" style="--dc:var(--c-billard)">
   <div class="wrap">
-    <a href={base} class="hub-brand"><span class="hub-dot"></span>{brand} <em>{sub}</em></a>
+    <details class="hub-pick">
+      <summary class="hub-brand" aria-label={`${brand} ${sub} — changer de compétition`}><span class="hub-dot"></span>{brand} <em>{sub}</em><span class="hub-caret" aria-hidden="true"></span></summary>
+      <nav class="hub-pick-menu" aria-label="Changer de compétition Blackball">
+        <a href="/billard/blackball/" class="hub-pick-all">Toutes les compétitions Blackball</a>
+        {COMPS.map((c) => (
+          <a href={`${c.root}/saison/${LANDING[c.root]}/`} class={c.root === root ? 'is-on' : ''} aria-current={c.root === root ? 'page' : undefined}>{c.label}</a>
+        ))}
+      </nav>
+    </details>
     <nav class="hub-links">
       {items.map((n) => <a href={n.href} class={active === n.key ? 'active' : ''}>{n.label}</a>)}
     </nav>
   </div>
 </div>
+<script is:inline>
+  // Ferme le menu des compétitions quand on clique ailleurs ou qu'on appuie sur Échap.
+  document.addEventListener('click', function (e) { document.querySelectorAll('.hub-pick[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.hub-pick[open]').forEach(function (d) { d.removeAttribute('open'); }); });
+</script>

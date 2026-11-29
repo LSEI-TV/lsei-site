@@ -5,6 +5,8 @@ import Thumb from '../components/Thumb.astro';
 import VideoPlayer from '../components/VideoPlayer.astro';
 import { disciplines, getDiscipline, partners, stats, cta, goodies, site } from '../data/site';
 import SportIcon from '../components/SportIcon.astro';
+import WeekendBlock from '../components/WeekendBlock.astro';
+import { currentWeekend } from '../lib/weekend';
 import { getLiveFeature, getBroadcasts, getReplays, getChannelStats, tagStyle } from '../lib/youtube';
 import { parseProgTitle } from '../lib/programmeTitle';
 import { getCollection } from 'astro:content';
@@ -20,6 +22,8 @@ import { nm1Standings, nmClubBy, NM1_POOL, clubHasSite, nm1Calendar, poolCalenda
 // disciplines. Toujours à jour, aucun chiffre saisi à la main. Repli sur les chiffres
 // statiques (src/data/site.ts) si l'API n'est pas disponible au build (dev local sans clé).
 const _ch = await getChannelStats();
+// C2 : « Le week-end LSEI » (affiché jusqu'au vendredi suivant, sinon rien).
+const weekend = await currentWeekend();
 // Format compact FR SANS surestimer : on tronque (14 200 → « 14 K », pas « 15 K »),
 // et l'unité « + » signale « au moins ».
 const _compact = (n: number): string => {
@@ -878,8 +882,14 @@ const slides = programme
     })();
   </script>
 
+  {weekend && (
+    <section class="section sec-tight home-wk">
+      <div class="wrap"><WeekendBlock w={weekend} /></div>
+    </section>
+  )}
+  <div class="home-flow">
   <!-- DISCIPLINES -->
-  <section class="section sec-tight" id="disciplines">
+  <section class="section sec-tight hf-disc" id="disciplines">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -902,7 +912,7 @@ const slides = programme
   </section>
 
   {(bilTop.length > 0 || beltReplays.length > 0) && (
-    <section class="section sec-tight">
+    <section class="section sec-tight hf-2col">
       <div class="wrap">
         <div class="home-2col home-2col--media">
           {bilTop.length > 0 && (
@@ -1036,7 +1046,7 @@ const slides = programme
 
   <!-- BASKETBALL — aperçu du classement NM1 (auto, source FFBB) -->
   {nbTop5.length > 0 && (
-    <section class="section" style={`--dc:${nbClub.colorVar}`}>
+    <section class="section hf-basket" style={`--dc:${nbClub.colorVar}`}>
       <div class="wrap">
         <div class="nbh-card">
           <div class="sec-head">
@@ -1073,7 +1083,7 @@ const slides = programme
 
   <!-- ACTUALITÉS (pleine largeur) -->
   {latestPosts.length > 0 && (
-    <section class="section sec-tight">
+    <section class="section sec-tight hf-news">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -1103,7 +1113,7 @@ const slides = programme
   )}
 
   <!-- CHIFFRES-CLÉS (panneau dédié) -->
-  <section class="stats-sec stats-sec--dark" id="club">
+  <section class="stats-sec stats-sec--dark hf-stats" id="club">
     <div class="wrap">
       <div class="stats-panel">
         <div class="stats-head"><span class="eyebrow">LSEI en chiffres</span><span class="stats-tag">La web TV du sport associatif depuis 2005</span></div>
@@ -1123,7 +1133,7 @@ const slides = programme
   </section>
 
   <!-- PARTENAIRES (section distincte) -->
-  <section class="partners-sec">
+  <section class="partners-sec hf-partners">
     <div class="wrap">
       <div class="partners">
         <div class="pl">Ils portent le projet</div>
@@ -1141,7 +1151,7 @@ const slides = programme
   <!-- GOODIES — les outils LSEI en libre accès.
        Cadre clair volontairement : le CTA qui suit est sur fond encre, et deux
        blocs sombres d'affilée casseraient le rythme de la page. -->
-  <section class="section sec-tight goodies-sec">
+  <section class="section sec-tight goodies-sec hf-goodies">
     <div class="wrap">
       <div class="goodies">
         <div class="goodies-head">
@@ -1175,6 +1185,7 @@ const slides = programme
     </div>
   </section>
 
+  </div>
   <!-- CTA -->
   <section class="section sec-tight">
     <div class="wrap">

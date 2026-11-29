@@ -1,0 +1,41 @@
+---
+// Liste des week-ends LSEI (C2, 29/11/2026) — automatique.
+import Base from '../../layouts/Base.astro';
+import { getWeekends } from '../../lib/weekend';
+const all = await getWeekends();
+const line = (w: Awaited<ReturnType<typeof getWeekends>>[number]) => {
+  const f = w.billard.flatMap((e) => e.finals).length, v = w.resumes.length + w.matches.length;
+  return [
+    w.billard.map((e) => `${e.title}${e.city ? ' · ' + e.city : ''}`).join(' · '),
+    w.basket.length ? 'Basket · Pays de Fougères' : '',
+    f ? `${f} finale${f > 1 ? 's' : ''}` : '',
+    v ? `${v} vidéo${v > 1 ? 's' : ''}` : '',
+  ].filter(Boolean).join(' — ');
+};
+---
+<Base title="Les week-ends LSEI" description="Chaque week-end de sport sur LSEI : résultats du billard Blackball, basket de Pays de Fougères, résumés et matchs à revoir." active="replays">
+  <section class="dz-hero">
+    <div class="wrap">
+      <div class="dz-kick">Résultats et vidéos</div>
+      <h1 class="dz-h">Les week-ends LSEI</h1>
+      <p class="dz-p">Chaque week-end, les vainqueurs, les scores et les vidéos, réunis automatiquement.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <ul class="wkl">
+        {all.map((w) => (
+          <li><a href={`/week-end/${w.key}/`}><b>{w.label}</b><span>{line(w)}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wkl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .wkl a { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+  .wkl a:hover { border-color: var(--accent); }
+  .wkl b { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 20px; }
+  .wkl span { font-size: 14px; color: var(--ink-soft); }
+</style>

@@ -1,0 +1,27 @@
+---
+// En-tête sombre de la vidéothèque (lot A, 29/11/2026) : même famille que Disciplines.
+// Grand titre, nombre de vidéos, accès direct à chaque sport (pastille couleur + nombre).
+import SportIcon from './SportIcon.astro';
+import { disciplines } from '../data/site';
+import { getReplays } from '../lib/youtube';
+
+interface Props { kick: string; title: string; text: string; season?: string }
+const { kick, title, text, season } = Astro.props;
+const all = await getReplays();
+const pool = season ? all.filter((v) => v.season === season) : all;
+const chips = disciplines
+  .map((d) => ({ d, n: pool.filter((v) => v.discipline === d.slug).length }))
+  .filter((c) => c.n > 0);
+---
+<section class="dz-hero">
+  <div class="wrap">
+    <div class="dz-kick">{kick}</div>
+    <h1 class="dz-h">{title}</h1>
+    <p class="dz-p"><b>{pool.length.toLocaleString('fr-FR')} vidéos</b> à revoir. {text}</p>
+    <nav class="dz-jump" aria-label="Vidéos par discipline">
+      {chips.map((c) => (
+        <a href={`/disciplines/${c.d.slug}/`} style={`--dc:${c.d.colorVar}`}><span class="dz-jump-ico"><SportIcon slug={c.d.slug} /></span>{c.d.label}<b>{c.n}</b></a>
+      ))}
+    </nav>
+  </div>
+</section>

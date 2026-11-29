@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import VideoGrid from '../../components/VideoGrid.astro';
 import FilterMenu from '../../components/FilterMenu.astro';
+import LibraryHero from '../../components/LibraryHero.astro';
 import DisciplineNav from '../../components/DisciplineNav.astro';
 import { getReplays, getSeasonCounts, seasonSlug, seasonShort, type Video } from '../../lib/youtube';
 import type { GetStaticPaths, Page } from 'astro';
@@ -22,14 +23,7 @@ const seasonOptions = [
 ];
 ---
 <Base title={`Vidéothèque${pg}`} description={`Tous les replays LSEI, par discipline et par saison${pg}.`} active="replays">
-  <section class="disc-hero">
-    <div class="wrap">
-      <div class="kick" style="color:var(--accent)">À revoir</div>
-      <h1>Vidéothèque</h1>
-      <p>Tous les directs et replays, réunis au même endroit. Filtrez par saison ou par discipline.</p>
-      <div class="bar" style="background:var(--accent)"></div>
-    </div>
-  </section>
+  <LibraryHero kick="À revoir" title="La vidéothèque" text="Tous nos directs et replays, du plus récent au plus ancien. Choisissez un sport ou une saison." />
 
   <section class="section">
     <div class="wrap">

@@ -553,9 +553,26 @@ export async function getReplays(opts: { discipline?: DisciplineSlug; limit?: nu
 
   // Le football vient TOUJOURS de la liste curatée (chaîne LBF TV), pas de l'API LSEI.
   let items = [...others, ...FOOTBALL_VIDEOS];
+  // C2 (29/11/2026) : les RÉSUMÉS (même chaîne) sont étiquetés « Résumé » partout (vignettes, pages).
+  items = items.map((v) => (isResume(v) && v.kicker !== 'Résumé' ? { ...v, kicker: 'Résumé' } : v));
   if (opts.discipline) items = items.filter((v) => v.discipline === opts.discipline);
   if (opts.limit) items = items.slice(0, opts.limit);
   return items;
+}
+
+/** Durée ISO 8601 (« PT1H12M5S ») → secondes (null si inconnue). */
+export function durationSec(iso?: string): number | null {
+  const m = String(iso || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!m || (!m[1] && !m[2] && !m[3])) return null;
+  return (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
+}
+
+/** Une vidéo est un RÉSUMÉ si son titre contient « RÉSUMÉ » (règle de nomenclature),
+ *  ou, en secours, si c'est un match (« A vs B ») de moins de 10 minutes. */
+export function isResume(v: { title: string; duration?: string }): boolean {
+  if (/r[ée]sum[ée]/i.test(v.title || '')) return true;
+  const sec = durationSec(v.duration);
+  return sec != null && sec > 0 && sec < 600 && /\bvs\.?\b/i.test(v.title || '');
 }
 
 // Liste des saisons présentes (la plus récente d'abord).

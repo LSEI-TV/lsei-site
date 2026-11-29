@@ -4,7 +4,8 @@ import VideoPlayer from '../../components/VideoPlayer.astro';
 import Thumb from '../../components/Thumb.astro';
 import ShareLinks from '../../components/ShareLinks.astro';
 import { getDiscipline } from '../../data/site';
-import { getReplays, getBroadcasts } from '../../lib/youtube';
+import { getReplays, getBroadcasts, isResume } from '../../lib/youtube';
+import { counterpartOf } from '../../lib/weekend';
 import { parseProgTitle } from '../../lib/programmeTitle';
 import channelBillard from '../../data/billard/channel-billard.json';
 import { replayInfo, compKeyOf, seasonOf, tournamentHint } from '../../lib/replayMatch';
@@ -92,6 +93,13 @@ const pageTitle = upcoming
 const gcal = upcoming && startD
   ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(pageTitle.split(' en direct')[0] + ' — en direct sur LSEI')}&dates=${startD.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}/${new Date(startD.valueOf() + 2 * 3600 * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}&details=${encodeURIComponent(shareUrl)}`
   : '';
+// Lot A (29/11/2026) — bandeau « écran » : repères affichés sous le titre (saison, date, durée, vues).
+const hasMain = !!(info?.summary || video.excerpt || info?.match || info?.event || (info?.h2h && info.h2h.list.length));
+const rpSeason = seasonOf(video.title, video.date)?.replace('-', '/') ?? null;
+// C2 : relie un match en intégral à son RÉSUMÉ (et inversement), reconnus par le titre YouTube.
+const isRes = !upcoming && isResume(video);
+const twin = upcoming ? null : await counterpartOf(video);
+const rpDur = (() => { const m = String(video.duration || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?/); if (!m || (!m[1] && !m[2])) return null; const h = +(m[1] || 0), mn = +(m[2] || 0); return h ? `${h} h ${String(mn).padStart(2, '0')}` : `${mn} min`; })();
 const related = all.filter((v) => v.id !== video.id && !sameEvent.some((x) => x.id === v.id)).slice(0, 3);
 
 // Données structurées vidéo (SEO) : permet à Google d'afficher la vidéo
@@ -145,24 +153,38 @@ const videoLd = {
       </div>
     </section>
   )}
-  <section class="section">
-    <div class="wrap watch">
-      <div class="watch-main lead">
+  <section class="rp-stage" style={`--c:${d.colorVar}`}>
+    <div class="wrap rp-stage-in">
+      <div class="rp-screen">
         <VideoPlayer id={video.id} from={d.from} to={d.to} caption={video.caption} title={video.title} image={video.thumb} />
-        <div class="kicker" style={`color:${d.colorVar};margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase`}>{video.kicker}</div>
+      </div>
+      <div class="rp-head">
+        <div class="rp-kick"><a href={`/disciplines/${d.slug}`}>{d.name}</a><span>{video.kicker}</span></div>
         <h1>{upcoming ? pageTitle : video.title}</h1>
-        <div class="byline">
-          <a href={`/disciplines/${d.slug}`} class="k" style={`color:${d.colorVar}`}>{d.name}</a><span class="sep"></span>
-          <span>{upcoming ? `${startLong} · ${startHour}` : video.when}</span>
-          {video.views && <Fragment><span class="sep"></span><span class="mono">{video.views} vues</span></Fragment>}
-        </div>
+        <ul class="rp-meta">
+          <li>{upcoming ? `${startLong} · ${startHour}` : video.when}</li>
+          {rpSeason && <li>Saison {rpSeason}</li>}
+          {rpDur && <li>{rpDur}</li>}
+          {video.views && <li>{video.views} vues</li>}
+        </ul>
         {fiches.length > 0 && (
           <nav class="rp-fiches" aria-label="Fiches des joueurs">
             <span class="rp-fiches-k">{fiches.length > 1 ? 'Fiches joueurs' : 'Fiche joueur'}</span>
             {fiches.map((f) => <a class="rp-fiche" href={f.href} style={`--c:${d.colorVar}`}>{f.name}<span aria-hidden="true">→</span></a>)}
           </nav>
         )}
-        {info?.summary ? <p class="dek rp-sum">{info.summary}</p> : <p class="dek">{video.excerpt}</p>}
+        <div class="rp-actions">
+          {twin && <a class="rp-twin" href={`/replay/${twin.id}/`}>{isRes ? 'Voir le match en intégral' : 'Voir le résumé'}</a>}
+          <a class="rp-yt" href={`https://www.youtube.com/watch?v=${video.id}`} rel="noopener">Voir sur YouTube</a>
+          <ShareLinks url={shareUrl} title={video.title} />
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section rp-below">
+    <div class:list={['wrap', 'watch', { 'watch--solo': !hasMain }]}>
+      {hasMain && <div class="watch-main">
+        {info?.summary ? <p class="dek rp-sum">{info.summary}</p> : video.excerpt ? <p class="dek">{video.excerpt}</p> : null}
 
         {info?.match && (
           <section class="rp-card" aria-labelledby="rp-match-h" style={`--c:${d.colorVar}`}>
@@ -212,11 +234,7 @@ const videoLd = {
             </ul>
           </section>
         )}
-        <p style="margin-top:18px">
-          <a class="btn ghost" href={`https://www.youtube.com/watch?v=${video.id}`} rel="noopener">Voir sur YouTube ↗</a>
-        </p>
-        <div class="article-share" style="margin-top:20px"><ShareLinks url={shareUrl} title={video.title} /></div>
-      </div>
+      </div>}
 
       <aside class="watch-side">
         {sameEvent.length > 0 && (info?.match || info?.event) && (
@@ -268,6 +286,37 @@ const videoLd = {
 </Base>
 
 <style>
+  /* Lot A (29/11/2026) — la vidéo présentée comme sur un écran de télé : bandeau sombre teinté
+     par la couleur du sport, lecteur large, titre et repères juste dessous. */
+  .rp-stage { background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c) 32%, transparent), transparent 62%),
+      #0A0E1A; color: #fff; padding: 28px 0 34px; }
+  .rp-stage-in { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 34px; align-items: end; }
+  .rp-screen { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); }
+  .rp-kick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .rp-kick a { color: #fff; background: var(--c); padding: 4px 9px; border-radius: 4px; text-decoration: none; }
+  .rp-kick span { color: rgba(255,255,255,.72); }
+  .rp-head h1 { font-family: var(--display); text-transform: uppercase; font-weight: 700; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.02; letter-spacing: -.005em; margin: 14px 0 0; color: #fff; text-align: left; }
+  .rp-meta { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); }
+  .rp-meta li + li::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--c); margin: 0 12px 2px -10px; vertical-align: middle; }
+  .rp-stage .rp-fiches { margin-top: 16px; }
+  .rp-stage .rp-fiches-k { color: rgba(255,255,255,.65); }
+  .rp-stage .rp-fiche { color: #fff; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
+  .rp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; }
+  .rp-yt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; color: #0A0E1A; font-weight: 800; font-size: 14px; text-decoration: none; }
+  .rp-yt:hover { background: color-mix(in srgb, #fff 85%, var(--c)); }
+  .rp-twin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--c); color: #fff; font-weight: 800; font-size: 14px; text-decoration: none; }
+  .rp-twin:hover { filter: brightness(1.1); }
+  .rp-stage :global(.share-label) { color: rgba(255,255,255,.65); }
+  .rp-below { padding-top: 34px; }
+  .rp-below .watch.watch--solo { grid-template-columns: 1fr; }
+  .rp-below .watch--solo .related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  @media (max-width: 760px) { .rp-below .watch--solo .related { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .rp-stage { padding: 0 0 26px; }
+    .rp-stage-in { grid-template-columns: 1fr; gap: 18px; }
+    .rp-screen { margin: 0 -16px; border-radius: 0; box-shadow: none; }
+  }
   /* Direct annoncé : compte à rebours, rappel YouTube, agenda */
   .up-strip { background: #0A0E1A; color: #fff; border-top: 1px solid rgba(255,255,255,.08); }
   .up-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 26px; padding-top: 16px; padding-bottom: 18px; text-align: center; }

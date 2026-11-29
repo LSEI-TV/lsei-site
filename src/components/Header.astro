@@ -388,7 +388,7 @@ today = today.charAt(0).toUpperCase() + today.slice(1);
 
   /* badge année, centré en haut du hero (texte selon la phase) */
   :root[data-ny="1"] .ny-badge { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 2; pointer-events: none;
-    display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; font-family: var(--sans); }
   :root[data-ny="1"] .ny-label { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffe9a8; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
   :root[data-ny-phase="before"] .ny-label::after { content: "Bonne année bientôt"; }
   :root[data-ny-phase="after"]  .ny-label::after { content: "✨ Bonne année ✨"; }

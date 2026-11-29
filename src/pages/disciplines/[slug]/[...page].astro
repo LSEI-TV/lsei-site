@@ -69,7 +69,8 @@ const categoryOptions = [
         {heroImg && <div class="dh-hero-media" aria-hidden="true" style={`background-image:url('${heroImg}')`}></div>}
         <div class="wrap dh-hero-in">
           <div class="dh-txt">
-            <div class="dh-crumb"><a href="/disciplines/">Disciplines</a><span aria-hidden="true">›</span>{disc.label}</div>
+            {/* Lot B : quand le sport a un hub (billard), cette page est SA vidéothèque → le fil d'Ariane le dit et ramène au hub. */}
+            <div class="dh-crumb"><a href="/disciplines/">Disciplines</a><span aria-hidden="true">›</span>{disc.hub ? <Fragment><a href={disc.hub.replace(/\/?$/, '/')}>{disc.label}</a><span aria-hidden="true">›</span>Vidéothèque</Fragment> : disc.label}</div>
             <div class="dh-ico"><SportIcon slug={disc.slug} /></div>
             <h1 class="dh-h">{disc.name}</h1>
             <div class="dh-sub">{disc.sub}</div>

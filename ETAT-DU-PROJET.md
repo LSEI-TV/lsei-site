@@ -6,9 +6,27 @@
 |---|---|
 | **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Audit design points 3-5 : textes agrandis, contrastes, zones tactiles (accueil + pied de page) |
+| **Dernier push** | Refonte design lots A + B + bloc « Le week-end LSEI » (C2) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (téléphone + ordinateur, thèmes clair et sombre) |
+| **Build local** | 29/11 : OK (10 pages /week-end/ + index, dans le sitemap) |
+
+## 🟢 Mise à jour du 29/11/2026 (3) — refonte design lots A, B et C2
+Suite à l'audit design complet (15 pages types). Fiches joueurs NON touchées (seule leur barre de menu billard change).
+**Lot A — la base**
+- **Police de texte Barlow auto-hébergée** (`public/fonts/barlow-*.woff2`, licence SIL OFL, 400-800 + italique 400) : `--sans` = Barlow, `--serif` = `var(--sans)` (Georgia supprimée), `--display` Oswald + repli Barlow. Même rendu Windows/iPhone/Android.
+- **Page replay** (`src/pages/replay/[id].astro`) : bandeau « écran » `.rp-stage` (fond sombre teinté couleur du sport, lecteur large, titre + repères saison/date/durée/vues, fiches joueurs, « Voir sur YouTube », partage) ; dessous, cartes Le match / tournoi / confrontations ; sans texte → vidéos associées en pleine largeur (`.watch--solo`).
+- **Vidéothèque** (+ par saison) : nouvel en-tête `src/components/LibraryHero.astro` (style `.dz-hero`/`.dz-jump`, **déplacé de disciplines/index.astro vers global.css**).
+- **« La web TV »** (`src/pages/le-club.astro`) réécrite : en-tête sombre + chiffres réels (API YouTube), mosaïque « Ce que nous filmons » (dernière image de chaque sport), implication, partenaires, appel aux clubs.
+**Lot B — s'y retrouver**
+- `HubNav.astro` : la rangée HubSwitch (9 compétitions) devient un **menu déroulant** `<details class="hub-pick">` sur le nom de la compétition (1 rangée de menus en moins ; ferme au clic extérieur / Échap). `HubSwitch.astro` reste utilisé seul sur `billard/blackball.astro`.
+- Vidéothèque d'un sport à hub : fil d'Ariane « Disciplines › Billard › Vidéothèque » (lien vers le hub).
+- Accueil téléphone réordonné (`.home-flow` + classes `hf-*`, ≤ 760 px) : replays puis classements → actualités → basket → disciplines → chiffres → partenaires → outils. Ordinateur inchangé.
+- Fondus d'apparition `.reveal-*` neutralisés partout (seul l'en-tête de l'accueil reste animé).
+**C2 — « Le week-end LSEI » (100 % automatique, aucun montage)**
+- `src/lib/weekend.ts` : week-end = ven→lun (résultats) / ven→mar (vidéos), depuis `WEEKEND_START` 2026-09-01 ; finales des 9 compétitions (results-*.json), matchs de Pays de Fougères (poolCalendar + cdfCalendar), vidéos de la chaîne ; noms Cuescore en majuscules → `niceName()`.
+- `src/components/WeekendBlock.astro` : sur l'accueil (`.home-wk`, avant `.home-flow`) tant que le dernier week-end a < 14 jours ; pages `src/pages/week-end/[date].astro` + `index.astro`.
+- **Résumés** : `isResume()` dans `src/lib/youtube.ts` (titre « RÉSUMÉ », secours « A vs B » < 10 min) → kicker « Résumé » ; `counterpartOf()`/`matchKey()` relient résumé ↔ match (discipline + TN/journée + phase + affiche) → bouton « Voir le résumé » / « Voir le match en intégral » sur les pages replay. Règle écrite dans `NOMENCLATURE-TITRES-YOUTUBE.md`. Marc publiera ses résumés (billard + basket) sur la même chaîne.
+- Lot C d'origine (extraits vidéo, rendez-vous éditorial) **abandonné** (pas de temps de montage) ; C1 (calendrier à s'abonner) refusé ; C3 (images de partage par match) et C4 (favoris) non décidés.
 
 ## 🟢 Mise à jour du 29/11/2026 (2) — audit design, points 3 à 5
 Bloc « Audit design 29/11/2026 » en fin de `src/styles/global.css` (+ 4 attributs dans `src/pages/index.astro`) :

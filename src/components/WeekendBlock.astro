@@ -1,0 +1,148 @@
+---
+// « Le week-end LSEI » (C2, 29/11/2026) — bloc fabriqué AUTOMATIQUEMENT (voir src/lib/weekend.ts).
+// Résultats (finales Blackball, matchs de Fougères) + vidéos : les RÉSUMÉS d'abord, puis les
+// matchs en intégral. `full` = page du week-end (toutes les vidéos) ; sinon accueil (4 vidéos).
+import Thumb from './Thumb.astro';
+import { getDiscipline } from '../data/site';
+import { parseProgTitle } from '../lib/programmeTitle';
+import type { Weekend } from '../lib/weekend';
+
+interface Props { w: Weekend; full?: boolean; headingLevel?: 'h1' | 'h2' }
+const { w, full = false, headingLevel = 'h2' } = Astro.props;
+const H = headingLevel;
+const vids = w.resumes.length ? w.resumes : w.matches;
+const shown = full ? vids : vids.slice(0, 4);
+const vidTitle = w.resumes.length
+  ? `Les meilleurs moments · ${w.resumes.length} résumé${w.resumes.length > 1 ? 's' : ''}`
+  : `${w.matches.length} match${w.matches.length > 1 ? 's' : ''} filmé${w.matches.length > 1 ? 's' : ''}, en intégral`;
+// « 4 Masters, 2 Femmes » : répartition des matchs filmés (billard par catégorie, sinon par sport).
+const split = (() => {
+  const m = new Map<string, number>();
+  for (const v of w.matches) { const k = v.category || getDiscipline(v.discipline as any)?.label || v.discipline; m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].map(([k, n]) => `${n} ${k}`).join(', ');
+})();
+const main = (t: string) => parseProgTitle(t).main || t;
+const hasResults = w.billard.length > 0 || w.basket.length > 0;
+---
+<section class:list={['wk', { 'wk--full': full }]} aria-labelledby={`wk-${w.key}`}>
+  <div class="wk-head">
+    <div>
+      <div class="wk-kick">Le week-end LSEI</div>
+      <H class="wk-h" id={`wk-${w.key}`}>{w.label}</H>
+    </div>
+    {!full && <a class="wk-all" href={`/week-end/${w.key}/`}>Tout le week-end</a>}
+  </div>
+
+  <div class:list={['wk-grid', { 'wk-grid--solo': !hasResults || !vids.length }]}>
+    {hasResults && (
+      <div class="wk-res">
+        {w.billard.map((ev) => (
+          <div class="wk-ev" style="--dc:var(--c-billard)">
+            <div class="wk-ev-h"><span class="wk-sport">Billard</span>{ev.title}{ev.city && ` · ${ev.city}`}</div>
+            <ul class="wk-fin">
+              {ev.finals.map((f) => (
+                <li>
+                  <span class="wk-comp">{f.comp}</span>
+                  <span class="wk-line">
+                    {f.winner.href ? <a href={f.winner.href}><b>{f.winner.name}</b></a> : <b>{f.winner.name}</b>}
+                    <span class="wk-sc">{f.sW}-{f.sL}</span>
+                    {f.runner.href ? <a class="wk-ru" href={f.runner.href}>{f.runner.name}</a> : <span class="wk-ru">{f.runner.name}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {w.basket.length > 0 && (
+          <div class="wk-ev" style="--dc:var(--c-basket)">
+            <div class="wk-ev-h"><span class="wk-sport">Basket</span>Pays de Fougères</div>
+            <ul class="wk-fin">
+              {w.basket.map((g) => (
+                <li>
+                  <span class="wk-comp">{g.label}</span>
+                  <span class="wk-line">{g.home} <span class="wk-sc">{g.homeScore}-{g.awayScore}</span> {g.away}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="wk-more" href="/basket/">Classement et calendrier</a>
+          </div>
+        )}
+      </div>
+    )}
+
+    {vids.length > 0 && (
+      <div class="wk-vids">
+        <div class="wk-vh">{vidTitle}</div>
+        {!w.resumes.length && split && <div class="wk-split">{split}</div>}
+        <div class="wk-cards">
+          {shown.map((v) => {
+            const d = getDiscipline(v.discipline as any);
+            return (
+              <a class="wk-card" href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
+                <Thumb from={d?.from ?? '#1E40E5'} to={d?.to ?? '#0A0E1A'} image={v.thumb} alt={v.title} />
+                <span class="wk-ct">{main(v.title)}</span>
+              </a>
+            );
+          })}
+        </div>
+        {w.resumes.length > 0 && w.matches.length > 0 && (
+          <div class="wk-also">Et {w.matches.length} match{w.matches.length > 1 ? 's' : ''} à revoir en intégral{full ? '' : ' sur la page du week-end'}.</div>
+        )}
+        {!full && vids.length > shown.length && <a class="wk-more" href={`/week-end/${w.key}/`}>Voir les {vids.length} vidéos</a>}
+        {full && w.resumes.length > 0 && w.matches.length > 0 && (
+          <div class="wk-cards wk-cards--full">
+            {w.matches.map((v) => { const d = getDiscipline(v.discipline as any); return (
+              <a class="wk-card" href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
+                <Thumb from={d?.from ?? '#1E40E5'} to={d?.to ?? '#0A0E1A'} image={v.thumb} alt={v.title} />
+                <span class="wk-ct">{main(v.title)}</span>
+              </a>); })}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .wk { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; box-shadow: var(--shadow); }
+  .wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .wk-kick { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
+  .wk-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(26px, 3vw, 38px); line-height: 1; margin: 6px 0 0; text-align: left; }
+  .wk-all, .wk-more { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--accent-ink, var(--accent)); }
+  .wk-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
+  .wk-grid--solo { grid-template-columns: 1fr; }
+  .wk-res { display: flex; flex-direction: column; gap: 18px; }
+  .wk-ev { border-left: 4px solid var(--dc); padding-left: 14px; }
+  .wk-ev-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--ink); }
+  .wk-sport { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: color-mix(in srgb, var(--dc) var(--keep, 76%), #000); padding: 3px 8px; border-radius: 4px; }
+  .wk-fin { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wk-fin li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 2px 12px; align-items: baseline; font-size: 15px; }
+  .wk-comp { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .wk-line { color: var(--ink); }
+  .wk-line a { color: inherit; }
+  .wk-line a:hover { color: var(--accent-ink, var(--accent)); }
+  .wk-sc { display: inline-block; margin: 0 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .wk-ru { color: var(--ink-soft); }
+  .wk-vh { font-weight: 800; font-size: 15px; color: var(--ink); }
+  .wk-split { margin-top: 2px; font-size: 13.5px; color: var(--ink-soft); }
+  .wk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  .wk-cards--full { margin-top: 18px; }
+  .wk-card { display: flex; flex-direction: column; gap: 8px; color: var(--ink); text-decoration: none; }
+  .wk-card :global(.frame) { border-radius: 10px; }
+  .wk-ct { font-weight: 700; font-size: 14px; line-height: 1.3; }
+  .wk-card:hover .wk-ct { color: var(--accent-ink, var(--accent)); }
+  .wk-also { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+  @media (max-width: 860px) {
+    .wk { padding: 18px; }
+    .wk-grid { grid-template-columns: 1fr; gap: 22px; }
+    .wk-fin li { grid-template-columns: 1fr; }
+  }
+  /* Téléphone : sur l'accueil, 2 vidéos côte à côte (le reste est sur la page du week-end). */
+  @media (max-width: 600px) {
+    .wk-cards { gap: 10px; }
+    .wk-ct { font-size: 13px; }
+    .wk:not(.wk--full) .wk-card:nth-child(n+3) { display: none; }
+    .wk-fin { gap: 10px; }
+    .wk-fin li { gap: 0; }
+  }
+</style>

@@ -50,6 +50,19 @@ Exemple :
 🏀 BASKETBALL NM1 25/26 | JOURNÉE 22 | 03/05/2026 | Pays de Fougères Basket vs Le Havre STB
 ```
 
+### 🎬 Résumés de match (billard, basket…)
+Un résumé se publie sur **la même chaîne**, avec **le mot `RÉSUMÉ`** dans le titre et **la même affiche** que le match complet (mêmes noms de joueurs ou d'équipes, même TN ou même journée) :
+```
+🎱 BLACKBALL MASTERS | 26/27 | RÉSUMÉ 1/2 FINALE | TN2 | LAMBERT vs COZ
+🏀 BASKETBALL NM1 26/27 | JOURNÉE 14 | RÉSUMÉ | 04/12/2026 | Pays de Fougères Basket vs Challans
+```
+Le site fait alors tout seul :
+- étiquette **« Résumé »** sur la vignette (vidéothèque, pages) ;
+- bouton **« Voir le résumé »** sur la page du match complet (et « Voir le match en intégral » sur celle du résumé) ;
+- les résumés passent **en premier** dans le bloc **« Le week-end LSEI »** (accueil + pages `/week-end/`).
+
+(Secours : une vidéo « A vs B » de moins de 10 minutes est aussi reconnue comme un résumé.)
+
 ### Autres disciplines
 Même principe, la 1re partie donne la discipline :
 `PALETS …` · `SUBBUTEO …` · `BEACH-VOLLEY …` · `BOWLING …` · `FOOTBALL …`

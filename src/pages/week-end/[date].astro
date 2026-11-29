@@ -1,0 +1,38 @@
+---
+// Page d'un week-end LSEI (C2, 29/11/2026) — générée automatiquement pour chaque week-end
+// de la saison où il s'est passé quelque chose (résultats ou vidéos). Voir src/lib/weekend.ts.
+import Base from '../../layouts/Base.astro';
+import WeekendBlock from '../../components/WeekendBlock.astro';
+import { getWeekends, type Weekend } from '../../lib/weekend';
+
+export async function getStaticPaths() {
+  const all = await getWeekends();
+  return all.map((w, i) => ({ params: { date: w.key }, props: { w, prev: all[i + 1] ?? null, next: all[i - 1] ?? null } }));
+}
+const { w, prev, next } = Astro.props as { w: Weekend; prev: Weekend | null; next: Weekend | null };
+const finals = w.billard.flatMap((e) => e.finals);
+const desc = [
+  finals.length ? `${finals.length} finale${finals.length > 1 ? 's' : ''} de billard (${w.billard.map((e) => `${e.title}${e.city ? ' à ' + e.city : ''}`).join(', ')})` : '',
+  w.basket.length ? `le basket de Pays de Fougères` : '',
+  (w.resumes.length + w.matches.length) ? `${w.resumes.length + w.matches.length} vidéo${w.resumes.length + w.matches.length > 1 ? 's' : ''}` : '',
+].filter(Boolean).join(', ');
+---
+<Base title={`Le week-end LSEI · ${w.label}`} description={`Le week-end du ${w.label} sur LSEI : ${desc}. Résultats et vidéos.`} active="replays">
+  <section class="section wkp">
+    <div class="wrap">
+      <nav class="wkp-crumb" aria-label="Fil d'Ariane"><a href="/week-end/">Les week-ends LSEI</a><span aria-hidden="true">›</span>{w.label}</nav>
+      <WeekendBlock w={w} full headingLevel="h1" />
+      <nav class="wkp-nav" aria-label="Autres week-ends">
+        {prev ? <a href={`/week-end/${prev.key}/`}>← {prev.label}</a> : <span></span>}
+        {next ? <a href={`/week-end/${next.key}/`}>{next.label} →</a> : <span></span>}
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wkp-crumb { display: flex; gap: 8px; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 14px; }
+  .wkp-crumb a { color: var(--accent-ink, var(--accent)); font-weight: 700; }
+  .wkp-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .wkp-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent-ink, var(--accent)); }
+</style>
