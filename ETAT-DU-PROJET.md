@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Accueil : « 7 disciplines » au-dessus du bloc week-end, renommé « Le week-end sport » |
+| **Dernier push** | Bloc « Le week-end sport » : les vidéos défilent de gauche à droite sur téléphone/tablette |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (ordinateur + téléphone) |
+| **Build local** | aperçu dev vérifié (téléphone 375 px, tablette 768 px, ordinateur 1280 px) |
+
+## 🟢 Mise à jour du 29/11/2026 (5) — vidéos du week-end en défilement
+Demande de Marc : sur téléphone et tablette (≤ 860 px), les vidéos du bloc « Le week-end sport » de l'accueil **défilent de gauche à droite** (toutes, ex. 7), avec la suivante qui dépasse pour inviter à glisser ; le lien « Voir les N vidéos » reste. Ordinateur inchangé (4 vidéos ; au-delà, classe `.wk-card--x` masquée). `src/components/WeekendBlock.astro` : toutes les vidéos rendues, carrousel `scroll-snap` ; colonne `minmax(0,1fr)` + `min-width:0` pour éviter le débordement de la page.
 
 ## 🟢 Mise à jour du 29/11/2026 (4) — ordre de l'accueil + nom du bloc
 Demande de Marc : sur l'accueil, la section **« 7 disciplines »** passe **au-dessus** du bloc week-end (ordinateur ET téléphone : le bloc `.home-wk` est désormais dans `.home-flow` juste après `.hf-disc`, classe `hf-wk` ; ordre téléphone : disciplines → week-end → replays/classements → actualités → basket → chiffres → partenaires → outils).

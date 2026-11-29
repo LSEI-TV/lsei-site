@@ -11,7 +11,9 @@ interface Props { w: Weekend; full?: boolean; headingLevel?: 'h1' | 'h2' }
 const { w, full = false, headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
 const vids = w.resumes.length ? w.resumes : w.matches;
-const shown = full ? vids : vids.slice(0, 4);
+// Accueil : toutes les vidéos sont dans la page (défilement gauche-droite sur téléphone/tablette),
+// mais l'ordinateur n'en montre que 4 (CSS `.wk-card--x`).
+const shown = vids;
 const vidTitle = w.resumes.length
   ? `Les meilleurs moments · ${w.resumes.length} résumé${w.resumes.length > 1 ? 's' : ''}`
   : `${w.matches.length} match${w.matches.length > 1 ? 's' : ''} filmé${w.matches.length > 1 ? 's' : ''}, en intégral`;
@@ -75,10 +77,10 @@ const hasResults = w.billard.length > 0 || w.basket.length > 0;
         <div class="wk-vh">{vidTitle}</div>
         {!w.resumes.length && split && <div class="wk-split">{split}</div>}
         <div class="wk-cards">
-          {shown.map((v) => {
+          {shown.map((v, i) => {
             const d = getDiscipline(v.discipline as any);
             return (
-              <a class="wk-card" href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
+              <a class:list={['wk-card', { 'wk-card--x': !full && i >= 4 }]} href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
                 <Thumb from={d?.from ?? '#1E40E5'} to={d?.to ?? '#0A0E1A'} image={v.thumb} alt={v.title} />
                 <span class="wk-ct">{main(v.title)}</span>
               </a>
@@ -88,7 +90,7 @@ const hasResults = w.billard.length > 0 || w.basket.length > 0;
         {w.resumes.length > 0 && w.matches.length > 0 && (
           <div class="wk-also">Et {w.matches.length} match{w.matches.length > 1 ? 's' : ''} à revoir en intégral{full ? '' : ' sur la page du week-end'}.</div>
         )}
-        {!full && vids.length > shown.length && <a class="wk-more" href={`/week-end/${w.key}/`}>Voir les {vids.length} vidéos</a>}
+        {!full && vids.length > 4 && <a class="wk-more" href={`/week-end/${w.key}/`}>Voir les {vids.length} vidéos</a>}
         {full && w.resumes.length > 0 && w.matches.length > 0 && (
           <div class="wk-cards wk-cards--full">
             {w.matches.map((v) => { const d = getDiscipline(v.discipline as any); return (
@@ -134,14 +136,27 @@ const hasResults = w.billard.length > 0 || w.basket.length > 0;
   .wk-also { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
   @media (max-width: 860px) {
     .wk { padding: 18px; }
-    .wk-grid { grid-template-columns: 1fr; gap: 22px; }
+    .wk-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .wk-vids, .wk-res { min-width: 0; }
     .wk-fin li { grid-template-columns: 1fr; }
   }
-  /* Téléphone : sur l'accueil, 2 vidéos côte à côte (le reste est sur la page du week-end). */
+  .wk-card--x { display: none; }
+  /* Téléphone et tablette : sur l'accueil, toutes les vidéos défilent de gauche à droite
+     (la suivante dépasse un peu pour montrer qu'on peut glisser). */
+  @media (max-width: 860px) {
+    .wk:not(.wk--full) .wk-cards {
+      display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; scroll-padding-inline: 18px;
+      margin-inline: -18px; padding: 0 18px 6px; scrollbar-width: none;
+    }
+    .wk:not(.wk--full) .wk-cards::-webkit-scrollbar { display: none; }
+    .wk:not(.wk--full) .wk-card { flex: 0 0 38%; scroll-snap-align: start; }
+    .wk:not(.wk--full) .wk-card--x { display: flex; }
+  }
   @media (max-width: 600px) {
     .wk-cards { gap: 10px; }
     .wk-ct { font-size: 13px; }
-    .wk:not(.wk--full) .wk-card:nth-child(n+3) { display: none; }
+    .wk:not(.wk--full) .wk-card { flex-basis: 44%; }
     .wk-fin { gap: 10px; }
     .wk-fin li { gap: 0; }
   }
