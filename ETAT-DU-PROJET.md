@@ -4,11 +4,15 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-11-29 (heure de Paris) |
+| **Dernière mise à jour** | 2026-11-30 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Bloc « Le week-end sport » : les vidéos défilent de gauche à droite sur téléphone/tablette |
+| **Dernier push** | Bloc « Le week-end sport » façon télé + cadre TN3 du hub Blackball → classement |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (téléphone 375 px, tablette 768 px, ordinateur 1280 px) |
+| **Build local** | aperçu dev vérifié (ordinateur 1280 px, téléphone 375 px, 10 pages /week-end/) |
+
+## 🟢 Mise à jour du 30/11/2026 — bloc week-end « façon télé » + lien du hub Blackball
+- **Bloc « Le week-end sport »** (`src/components/WeekendBlock.astro`, accueil + pages `/week-end/`) refait sur la **maquette A choisie par Marc** : bandeau sombre façon tableau d'affichage télé (même rendu en thème clair et sombre) ; **finales Masters et Femmes en grand** (vainqueur + score sur fond bleu, finaliste en gris) ; autres catégories + basket en petit (3 colonnes ordinateur, 2 tablette, 1 ligne par catégorie sur téléphone) ; vidéos avec **étiquette du tour** sur la miniature (« Masters · 1/2 finale », « Femmes · 1/16 finale », « Basket · NM1 · J13 », couleur rose Femmes / orange basket), noms en minuscules (« Lambert vs Coz »), vidéo sans affiche → « 1/8 finale · Albi ». Défilement au doigt conservé (≤ 860 px). Lien « Basket : classement et calendrier » seulement sur la page du week-end. Plus de composant `Thumb` dans ce bloc (miniature en fond).
+- **Hub Blackball** (`src/pages/billard/blackball.astro`) : le cadre « Prochaine étape » (dont le texte dit « Classement Masters → ») menait à l'accueil de la saison → mène maintenant à `/billard/saison/<saison>/classement/`. (Pas de page TN avant que le tournoi soit joué.)
 
 ## 🟢 Mise à jour du 29/11/2026 (5) — vidéos du week-end en défilement
 Demande de Marc : sur téléphone et tablette (≤ 860 px), les vidéos du bloc « Le week-end sport » de l'accueil **défilent de gauche à droite** (toutes, ex. 7), avec la suivante qui dépasse pour inviter à glisser ; le lien « Voir les N vidéos » reste. Ordinateur inchangé (4 vidéos ; au-delà, classe `.wk-card--x` masquée). `src/components/WeekendBlock.astro` : toutes les vidéos rendues, carrousel `scroll-snap` ; colonne `minmax(0,1fr)` + `min-width:0` pour éviter le débordement de la page.

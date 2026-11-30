@@ -1,149 +1,219 @@
 ---
 // « Le week-end sport » (C2, 29/11/2026) — bloc fabriqué AUTOMATIQUEMENT (voir src/lib/weekend.ts).
-// Résultats (finales Blackball, matchs de Fougères) + vidéos : les RÉSUMÉS d'abord, puis les
-// matchs en intégral. `full` = page du week-end (toutes les vidéos) ; sinon accueil (4 vidéos).
-import Thumb from './Thumb.astro';
+// 30/11/2026 (Marc a choisi la maquette A « façon télé ») : bandeau sombre comme un tableau d'affichage —
+// finales Masters et Femmes en grand, les autres catégories et le basket en petit, puis les vidéos
+// avec l'étiquette du tour (« Masters · 1/2 finale »). Les RÉSUMÉS passent d'abord, puis les matchs en intégral.
+// `full` = page du week-end (toutes les vidéos) ; sinon accueil (4 vidéos sur ordinateur, toutes au doigt sur téléphone/tablette).
 import { getDiscipline } from '../data/site';
 import { parseProgTitle } from '../lib/programmeTitle';
-import type { Weekend } from '../lib/weekend';
+import type { Weekend, WeekendFinal } from '../lib/weekend';
+import type { Video } from '../lib/youtube';
 
 interface Props { w: Weekend; full?: boolean; headingLevel?: 'h1' | 'h2' }
 const { w, full = false, headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
+
+// --- résultats : finales Masters et Femmes en grand, le reste en petit ---
+const BIG = ['Masters', 'Femmes'];
+type Small = { cat: string; sport: 'billard' | 'basket'; win: string; winHref?: string; lose: string; loseHref?: string; score: string };
+const bigs: (WeekendFinal & { ev: string })[] = [];
+const smalls: Small[] = [];
+for (const ev of w.billard) {
+  for (const f of ev.finals) {
+    if (BIG.includes(f.comp) && bigs.length < 2) bigs.push({ ...f, ev: ev.title });
+    else smalls.push({ cat: f.comp, sport: 'billard', win: f.winner.name, winHref: f.winner.href, lose: f.runner.name, loseHref: f.runner.href, score: `${f.sW}-${f.sL}` });
+  }
+}
+for (const g of w.basket) {
+  const homeWon = g.homeScore >= g.awayScore;
+  smalls.push({
+    cat: `Basket · ${g.label.replace(/Journée\s*/i, 'J')}`, sport: 'basket',
+    win: homeWon ? g.home : g.away, lose: homeWon ? g.away : g.home,
+    score: homeWon ? `${g.homeScore}-${g.awayScore}` : `${g.awayScore}-${g.homeScore}`,
+  });
+}
+const hasResults = bigs.length > 0 || smalls.length > 0;
+const evTitles = [...new Set(w.billard.map((e) => [e.title, e.city].filter(Boolean).join(' · ')))];
+const kick = ['Le week-end sport', ...evTitles].join(' · ');
+
+// --- vidéos : étiquette (catégorie · tour) et affiche lisible ---
+const nice = (s: string) => s.replace(/\b[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'’-]{1,}\b/g, (m) => m.charAt(0) + m.slice(1).toLowerCase());
+function videoInfo(v: Video) {
+  const parts = (v.title || '').split('|').map((p) => p.trim()).filter(Boolean);
+  const d = getDiscipline(v.discipline as any);
+  const vsPart = parts.find((p) => /\svs\.?\s/i.test(p));
+  const phaseSrc = parts.find((p) => /(\b1\/\d+|finale|demi|quart|poule)/i.test(p) && p !== vsPart);
+  let phase = phaseSrc ? phaseSrc.split(/\s+[–-]\s+/)[0].trim().toLowerCase().replace(/^1\/(\d+) finale$/, '1/$1 finale') : '';
+  if (/r[ée]sum[ée]/i.test(phase)) phase = phase.replace(/r[ée]sum[ée]\s*/i, '');
+  const jour = /journ[ée]e\s*(\d+)/i.exec(v.title || '');
+  const cat = v.discipline === 'billard' ? (v.category || d?.label || 'Billard') : (d?.label || v.discipline);
+  const chip = [cat, v.discipline === 'basket' ? (jour ? `NM1 · J${jour[1]}` : 'NM1') : phase].filter(Boolean).join(' · ');
+  let name = vsPart ? stripEmoji(vsPart) : parseProgTitle(v.title).main || v.title;
+  name = nice(name.replace(/Pays de Foug[eè]res Basket/i, 'Fougères'));
+  if (!vsPart && phase) name = `${phase.charAt(0).toUpperCase()}${phase.slice(1)} · ${name}`;
+  const tone = v.discipline === 'basket' ? 'bas' : /femme/i.test(cat) ? 'fem' : '';
+  return { chip, name, tone };
+}
+function stripEmoji(s: string) { return s.replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+
 const vids = w.resumes.length ? w.resumes : w.matches;
-// Accueil : toutes les vidéos sont dans la page (défilement gauche-droite sur téléphone/tablette),
-// mais l'ordinateur n'en montre que 4 (CSS `.wk-card--x`).
-const shown = vids;
 const vidTitle = w.resumes.length
   ? `Les meilleurs moments · ${w.resumes.length} résumé${w.resumes.length > 1 ? 's' : ''}`
-  : `${w.matches.length} match${w.matches.length > 1 ? 's' : ''} filmé${w.matches.length > 1 ? 's' : ''}, en intégral`;
-// « 4 Masters, 2 Femmes » : répartition des matchs filmés (billard par catégorie, sinon par sport).
-const split = (() => {
-  const m = new Map<string, number>();
-  for (const v of w.matches) { const k = v.category || getDiscipline(v.discipline as any)?.label || v.discipline; m.set(k, (m.get(k) || 0) + 1); }
-  return [...m.entries()].map(([k, n]) => `${n} ${k}`).join(', ');
-})();
-const main = (t: string) => parseProgTitle(t).main || t;
-const hasResults = w.billard.length > 0 || w.basket.length > 0;
+  : `${w.matches.length} match${w.matches.length > 1 ? 's' : ''} à revoir en intégral`;
+const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : [];
 ---
 <section class:list={['wk', { 'wk--full': full }]} aria-labelledby={`wk-${w.key}`}>
   <div class="wk-head">
     <div>
-      <div class="wk-kick">Le week-end sport</div>
+      <div class="wk-kick">{kick}</div>
       <H class="wk-h" id={`wk-${w.key}`}>{w.label}</H>
     </div>
     {!full && <a class="wk-all" href={`/week-end/${w.key}/`}>Tout le week-end</a>}
   </div>
 
-  <div class:list={['wk-grid', { 'wk-grid--solo': !hasResults || !vids.length }]}>
-    {hasResults && (
-      <div class="wk-res">
-        {w.billard.map((ev) => (
-          <div class="wk-ev" style="--dc:var(--c-billard)">
-            <div class="wk-ev-h"><span class="wk-sport">Billard</span>{ev.title}{ev.city && ` · ${ev.city}`}</div>
-            <ul class="wk-fin">
-              {ev.finals.map((f) => (
-                <li>
-                  <span class="wk-comp">{f.comp}</span>
-                  <span class="wk-line">
-                    {f.winner.href ? <a href={f.winner.href}><b>{f.winner.name}</b></a> : <b>{f.winner.name}</b>}
-                    <span class="wk-sc">{f.sW}-{f.sL}</span>
-                    {f.runner.href ? <a class="wk-ru" href={f.runner.href}>{f.runner.name}</a> : <span class="wk-ru">{f.runner.name}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
+  {bigs.length > 0 && (
+    <div class:list={['wk-big', { 'wk-big--one': bigs.length === 1 }]}>
+      {bigs.map((f) => (
+        <div class="wk-bug">
+          <div class="wk-bug-c">Finale {f.comp}<em>Billard</em></div>
+          <div class="wk-bug-r">
+            {f.winner.href ? <a class="wk-bug-n" href={f.winner.href}>{f.winner.name}</a> : <span class="wk-bug-n">{f.winner.name}</span>}
+            <span class="wk-bug-s is-w">{f.sW}</span>
+            {f.runner.href ? <a class="wk-bug-n is-lo" href={f.runner.href}>{f.runner.name}</a> : <span class="wk-bug-n is-lo">{f.runner.name}</span>}
+            <span class="wk-bug-s">{f.sL}</span>
           </div>
-        ))}
-        {w.basket.length > 0 && (
-          <div class="wk-ev" style="--dc:var(--c-basket)">
-            <div class="wk-ev-h"><span class="wk-sport">Basket</span>Pays de Fougères</div>
-            <ul class="wk-fin">
-              {w.basket.map((g) => (
-                <li>
-                  <span class="wk-comp">{g.label}</span>
-                  <span class="wk-line">{g.home} <span class="wk-sc">{g.homeScore}-{g.awayScore}</span> {g.away}</span>
-                </li>
-              ))}
-            </ul>
-            <a class="wk-more" href="/basket/">Classement et calendrier</a>
-          </div>
-        )}
-      </div>
-    )}
-
-    {vids.length > 0 && (
-      <div class="wk-vids">
-        <div class="wk-vh">{vidTitle}</div>
-        {!w.resumes.length && split && <div class="wk-split">{split}</div>}
-        <div class="wk-cards">
-          {shown.map((v, i) => {
-            const d = getDiscipline(v.discipline as any);
-            return (
-              <a class:list={['wk-card', { 'wk-card--x': !full && i >= 4 }]} href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
-                <Thumb from={d?.from ?? '#1E40E5'} to={d?.to ?? '#0A0E1A'} image={v.thumb} alt={v.title} />
-                <span class="wk-ct">{main(v.title)}</span>
-              </a>
-            );
-          })}
         </div>
-        {w.resumes.length > 0 && w.matches.length > 0 && (
-          <div class="wk-also">Et {w.matches.length} match{w.matches.length > 1 ? 's' : ''} à revoir en intégral{full ? '' : ' sur la page du week-end'}.</div>
-        )}
+      ))}
+    </div>
+  )}
+
+  {smalls.length > 0 && (
+    <ul class="wk-small">
+      {smalls.map((s) => (
+        <li class:list={['wk-sm', { 'is-bas': s.sport === 'basket' }]}>
+          <span class="wk-sm-c">{s.cat}</span>
+          {s.winHref ? <a class="wk-sm-w" href={s.winHref}>{s.win}</a> : <b class="wk-sm-w">{s.win}</b>}
+          <span class="wk-sm-s">{s.score}</span>
+          {s.loseHref ? <a class="wk-sm-l" href={s.loseHref}>{s.lose}</a> : <span class="wk-sm-l">{s.lose}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+  {w.basket.length > 0 && full && <a class="wk-link" href="/basket/">Basket : classement et calendrier</a>}
+
+  {vids.length > 0 && (
+    <div class:list={['wk-vids', { 'wk-vids--top': !hasResults }]}>
+      <div class="wk-vh">
+        <h3>{vidTitle}</h3>
         {!full && vids.length > 4 && <a class="wk-more" href={`/week-end/${w.key}/`}>Voir les {vids.length} vidéos</a>}
-        {full && w.resumes.length > 0 && w.matches.length > 0 && (
-          <div class="wk-cards wk-cards--full">
-            {w.matches.map((v) => { const d = getDiscipline(v.discipline as any); return (
-              <a class="wk-card" href={`/replay/${v.id}/`} style={`--dc:${d?.colorVar ?? 'var(--accent)'}`}>
-                <Thumb from={d?.from ?? '#1E40E5'} to={d?.to ?? '#0A0E1A'} image={v.thumb} alt={v.title} />
-                <span class="wk-ct">{main(v.title)}</span>
+      </div>
+      <div class="wk-cards">
+        {vids.map((v, i) => {
+          const x = videoInfo(v);
+          return (
+            <a class:list={['wk-card', { 'wk-card--x': !full && i >= 4 }]} href={`/replay/${v.id}/`}>
+              <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}>
+                <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
+              </span>
+              <span class="wk-ct">{x.name}</span>
+            </a>
+          );
+        })}
+      </div>
+      {w.resumes.length > 0 && w.matches.length > 0 && !full && (
+        <div class="wk-also">Et {w.matches.length} match{w.matches.length > 1 ? 's' : ''} à revoir en intégral sur la page du week-end.</div>
+      )}
+      {more.length > 0 && (
+        <>
+          <div class="wk-vh wk-vh--2"><h3>{more.length} match{more.length > 1 ? 's' : ''} à revoir en intégral</h3></div>
+          <div class="wk-cards">
+            {more.map((v) => { const x = videoInfo(v); return (
+              <a class="wk-card" href={`/replay/${v.id}/`}>
+                <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}>
+                  <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
+                </span>
+                <span class="wk-ct">{x.name}</span>
               </a>); })}
           </div>
-        )}
-      </div>
-    )}
-  </div>
+        </>
+      )}
+    </div>
+  )}
 </section>
 
 <style>
-  .wk { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; box-shadow: var(--shadow); }
-  .wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px; }
-  .wk-kick { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink, var(--accent)); }
-  .wk-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(26px, 3vw, 38px); line-height: 1; margin: 6px 0 0; text-align: left; }
-  .wk-all, .wk-more { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--accent-ink, var(--accent)); }
-  .wk-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
-  .wk-grid--solo { grid-template-columns: 1fr; }
-  .wk-res { display: flex; flex-direction: column; gap: 18px; }
-  .wk-ev { border-left: 4px solid var(--dc); padding-left: 14px; }
-  .wk-ev-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--ink); }
-  .wk-sport { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: color-mix(in srgb, var(--dc) var(--keep, 76%), #000); padding: 3px 8px; border-radius: 4px; }
-  .wk-fin { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .wk-fin li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 2px 12px; align-items: baseline; font-size: 15px; }
-  .wk-comp { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-  .wk-line { color: var(--ink); }
-  .wk-line a { color: inherit; }
-  .wk-line a:hover { color: var(--accent-ink, var(--accent)); }
-  .wk-sc { display: inline-block; margin: 0 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .wk-ru { color: var(--ink-soft); }
-  .wk-vh { font-weight: 800; font-size: 15px; color: var(--ink); }
-  .wk-split { margin-top: 2px; font-size: 13.5px; color: var(--ink-soft); }
-  .wk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
-  .wk-cards--full { margin-top: 18px; }
-  .wk-card { display: flex; flex-direction: column; gap: 8px; color: var(--ink); text-decoration: none; }
-  .wk-card :global(.frame) { border-radius: 10px; }
-  .wk-ct { font-weight: 700; font-size: 14px; line-height: 1.3; }
-  .wk-card:hover .wk-ct { color: var(--accent-ink, var(--accent)); }
-  .wk-also { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
-  @media (max-width: 860px) {
-    .wk { padding: 18px; }
-    .wk-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-    .wk-vids, .wk-res { min-width: 0; }
-    .wk-fin li { grid-template-columns: 1fr; }
+  /* Bandeau « écran de télé » : même rendu en thème clair et sombre */
+  .wk {
+    --wk-k: #8FB4FF; --wk-dim: rgba(255,255,255,.6); --wk-line: rgba(255,255,255,.13);
+    position: relative; overflow: hidden; color: #fff; border-radius: 20px; padding: 26px;
+    background: linear-gradient(160deg, #0B1530, #102255 60%, #0B1530);
+    box-shadow: 0 14px 34px rgba(11, 21, 48, .22);
   }
+  .wk::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 60px); }
+  .wk > * { position: relative; }
+  .wk a { color: inherit; text-decoration: none; }
+  .wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+  .wk-kick { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--wk-k); }
+  .wk-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(28px, 3.4vw, 42px); line-height: 1; margin: 8px 0 0; text-align: left; color: #fff; }
+  .wk-all { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.32); border-radius: 999px; font-size: 14px; font-weight: 700; }
+  .wk-all:hover { background: rgba(255,255,255,.1); }
+
+  /* finales en grand */
+  .wk-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  .wk-big--one { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .wk-bug { background: rgba(255,255,255,.06); border: 1px solid var(--wk-line); border-radius: 14px; padding: 14px 16px; }
+  .wk-bug-c { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--wk-k); }
+  .wk-bug-c em { font-style: normal; font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--wk-dim); }
+  .wk-bug-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; margin-top: 10px; }
+  .wk-bug-n { font-family: var(--display); font-weight: 600; font-size: clamp(19px, 2vw, 23px); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+  .wk-bug-n.is-lo { color: var(--wk-dim); }
+  a.wk-bug-n:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .wk-bug-s { font-family: var(--display); font-weight: 700; font-size: 26px; min-width: 46px; text-align: center; padding: 2px 0; border-radius: 8px; background: rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
+  .wk-bug-s.is-w { background: var(--accent); }
+
+  /* autres catégories + basket */
+  .wk-small { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+  .wk-sm { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "c c" "w s" "l s"; gap: 1px 12px; padding: 10px 0; border-top: 1px solid var(--wk-line); font-size: 14.5px; }
+  .wk-sm-c { grid-area: c; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--wk-k); }
+  .wk-sm.is-bas .wk-sm-c { color: #FFB27A; }
+  .wk-sm-w { grid-area: w; font-weight: 700; }
+  .wk-sm-l { grid-area: l; color: var(--wk-dim); }
+  .wk-sm-s { grid-area: s; align-self: center; font-family: var(--display); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+  a.wk-sm-w:hover, a.wk-sm-l:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wk-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--wk-k) !important; }
+
+  /* vidéos */
+  .wk-vids { margin-top: 24px; }
+  .wk-vids--top { margin-top: 18px; }
+  .wk-vh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .wk-vh--2 { margin-top: 22px; }
+  .wk-vh h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--wk-k); }
+  .wk-more { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 700; }
+  .wk-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wk-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .wk-card { display: flex; flex-direction: column; gap: 7px; }
   .wk-card--x { display: none; }
-  /* Téléphone et tablette : sur l'accueil, toutes les vidéos défilent de gauche à droite
-     (la suivante dépasse un peu pour montrer qu'on peut glisser). */
+  .wk-th { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0A0E1A center / cover no-repeat; }
+  .wk-th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85); background: rgba(0,0,0,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center / 22px no-repeat;
+    transition: transform .15s; }
+  .wk-card:hover .wk-th::after { transform: scale(1.1); }
+  .wk-chip { position: absolute; left: 8px; top: 8px; z-index: 1; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(10,14,26,.85); padding: 3px 7px; border-radius: 4px; }
+  .wk-chip.is-fem { background: #C0267A; }
+  .wk-chip.is-bas { background: #C2561A; }
+  .wk-ct { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+  .wk-card:hover .wk-ct { text-decoration: underline; text-underline-offset: 3px; }
+  .wk-also { margin-top: 12px; font-size: 14px; color: var(--wk-dim); }
+  .wk a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+  @media (max-width: 1000px) { .wk-small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Téléphone et tablette : sur l'accueil, toutes les vidéos défilent de gauche à droite */
   @media (max-width: 860px) {
+    .wk { padding: 20px 18px; }
+    .wk-big { grid-template-columns: minmax(0, 1fr); }
+    .wk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wk:not(.wk--full) .wk-cards {
       display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory; scroll-padding-inline: 18px;
@@ -155,9 +225,21 @@ const hasResults = w.billard.length > 0 || w.basket.length > 0;
   }
   @media (max-width: 600px) {
     .wk-cards { gap: 10px; }
-    .wk-ct { font-size: 13px; }
-    .wk:not(.wk--full) .wk-card { flex-basis: 44%; }
-    .wk-fin { gap: 10px; }
-    .wk-fin li { gap: 0; }
+    .wk-ct { font-size: 13.5px; }
+    .wk:not(.wk--full) .wk-card { flex-basis: 46%; }
+    .wk-big { gap: 10px; margin-top: 18px; }
+    .wk-bug { padding: 10px 12px; }
+    .wk-bug-r { gap: 6px 12px; margin-top: 6px; }
+    .wk-bug-n { font-size: 18px; }
+    .wk-bug-s { font-size: 20px; min-width: 36px; padding: 0; }
+    /* une ligne par catégorie : « Arthur Crespin 6-4 Cedric Angelier » */
+    .wk-small { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+    .wk-sm { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "c c c" "w s l"; align-items: baseline; gap: 1px 8px; padding: 8px 0; font-size: 14px; }
+    .wk-sm-s { align-self: baseline; }
+    .wk-sm-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wk-sm-c { font-size: 10.5px; }
+    .wk-sm-s { font-size: 15px; }
+    .wk-vids { margin-top: 18px; }
+    .wk-chip { left: 5px; top: 5px; max-width: calc(100% - 10px); font-size: 9.5px; letter-spacing: .02em; padding: 2px 5px; }
   }
 </style>
