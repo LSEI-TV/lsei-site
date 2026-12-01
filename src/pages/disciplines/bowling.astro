@@ -11,6 +11,7 @@ import { parseProgTitle } from '../../lib/programmeTitle';
 import { currentEdition, palmares, partners, mediaFigures, contact, BPT_NATIONS_2026 } from '../../data/bowling-bpt';
 
 const ed = currentEdition();
+const past = ed.status === 'past';   // Tour terminé → « Revivez l'édition »
 const replays = (await getReplays({ discipline: 'bowling' })).slice(0, 8);
 const fmtDate = (iso?: string) =>
   iso ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`)) : '';
@@ -28,11 +29,13 @@ const fmtDate = (iso?: string) =>
     <div class="bpt-pins" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap bpt-hero-in">
       <div class="bpt-crumb"><a href="/disciplines/">Disciplines</a><span aria-hidden="true">›</span>Bowling</div>
-      <div class="bpt-eyebrow">{ed.editionLabel} · {ed.approved}</div>
+      <div class="bpt-eyebrow">{ed.editionLabel} · {past ? `Édition ${ed.year} terminée` : ed.approved}</div>
       <h1 class="bpt-h">Bowling<br />Pro-Motion Tour<span>{ed.datesLabel} · de Fontaine-le-Comte à Cap Malo</span></h1>
-      <p class="bpt-sub">{ed.blurb}</p>
+      <p class="bpt-sub">{past ? `Le Tour ${ed.year} s'est refermé à Cap Malo. Retrouvez les matchs filmés par LSEI et le palmarès du Tour depuis 2010 — rendez-vous pour la prochaine édition.` : ed.blurb}</p>
       <div class="bpt-cta">
-        <a class="bpt-btn p" href="/direct/">▸ Regarder le direct</a>
+        {past
+          ? <a class="bpt-btn p" href="#videos">▸ Les matchs en vidéo</a>
+          : <a class="bpt-btn p" href="/direct/">▸ Regarder le direct</a>}
         <a class="bpt-btn g" href="#programme">Le programme</a>
         {ed.status === 'upcoming' && <span class="bpt-cd" data-bpt-count={ed.startIso}><b>—</b><small>avant le coup d'envoi</small></span>}
       </div>
@@ -66,8 +69,8 @@ const fmtDate = (iso?: string) =>
   <section class="section bpt-alt">
     <div class="wrap">
       <div class="bpt-sechead">
-        <div class="eyebrow">Les favoris 2026</div>
-        <h2>Qui pour <em>le titre</em> ?</h2>
+        <div class="eyebrow">Les favoris {ed.year}</div>
+        <h2>{past ? <Fragment>Les favoris <em>annoncés</em></Fragment> : <Fragment>Qui pour <em>le titre</em> ?</Fragment>}</h2>
       </div>
       <div class="bpt-favs">
         {ed.favorites.map((f, i) => (
@@ -106,7 +109,7 @@ const fmtDate = (iso?: string) =>
   {replays.length > 0 && (
     <section class="section bpt-alt">
       <div class="wrap">
-        <div class="bpt-sechead">
+        <div class="bpt-sechead" id="videos" style="scroll-margin-top:90px">
           <div class="eyebrow">Vidéothèque</div>
           <h2>Les matchs <em>en vidéo</em></h2>
         </div>

@@ -1,0 +1,18 @@
+---
+// /clubs/ → les clubs NM1 sont présentés sur le hub Basket (section « Les clubs »).
+// Avant (audit 01/12/2026) : l'adresse affichait « 403 Forbidden » (dossier sans page d'accueil).
+const target = '/basket/#clubs';
+---
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL('/basket/', Astro.site).href} />
+    <script is:inline set:html={`location.replace(${JSON.stringify(target)})`}></script>
+    <style>html,body{margin:0;min-height:100vh;background:#0C0E13}</style>
+    <title>Les clubs — LSEI</title>
+  </head>
+  <body></body>
+</html>

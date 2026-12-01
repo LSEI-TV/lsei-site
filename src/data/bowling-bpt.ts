@@ -26,6 +26,7 @@ export interface BptEdition {
   editionLabel: string;   // "17ᵉ édition"
   datesLabel: string;     // "21 → 30 novembre 2026"
   startIso: string;       // 1re action (compte à rebours)
+  endIso?: string;        // fin du Tour : au-delà, la page passe en « Revivez l'édition » (calculé au build)
   status: 'upcoming' | 'live' | 'past';
   approved: string;       // "Épreuve de classement PBA France"
   tvMatches: number;
@@ -44,6 +45,7 @@ export const editions: BptEdition[] = [
     editionLabel: '17ᵉ édition',
     datesLabel: '21 → 30 novembre 2026',
     startIso: '2026-11-21T09:00:00+01:00',
+    endIso: '2026-11-30T23:59:00+01:00',
     status: 'upcoming',
     approved: 'Épreuve de classement PBA France',
     tvMatches: 12,
@@ -94,4 +96,10 @@ export const mediaFigures = {
 
 export const contact = { email: 'bowlingpromotion@gmail.com', site: 'bowlingpromotiontour.com' };
 
-export const currentEdition = () => editions[0];
+// Audit 01/12/2026 (lot C) : le statut suit la date (au build, 2×/jour) au lieu d'être écrit à la main.
+export const currentEdition = (): BptEdition => {
+  const e = editions[0];
+  const now = Date.now();
+  const status = now < Date.parse(e.startIso) ? 'upcoming' : e.endIso && now > Date.parse(e.endIso) ? 'past' : 'live';
+  return { ...e, status };
+};

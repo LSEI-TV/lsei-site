@@ -14,6 +14,7 @@ import ClubShowcase from '../../../components/ClubShowcase.astro';
 import { clubForDiscipline } from '../../../data/clubs';
 import SportIcon from '../../../components/SportIcon.astro';
 import { parseProgTitle } from '../../../lib/programmeTitle';
+import { niceCase } from '../../../lib/niceTitle';
 import { latestChampion } from '../../../data/palets/tournoi-champions';
 
 export const getStaticPaths = (async ({ paginate }) => {
@@ -50,6 +51,20 @@ const seasonOptions = [
   ...seasonCounts.map((s) => ({ label: `${s.season} · ${s.count}`, value: `/disciplines/${disc.slug}/saison/${seasonSlug(s.season)}` })),
 ];
 
+// Audit navigation 01/12/2026 (lot A) : raccourcis « Compétitions » tirés des titres YouTube
+// (ex. palets : « Coupe de France Palet Double », « Tournoi des Champions ») → page de recherche.
+const _compOf = (t: string) => {
+  const parts = (t || '').split('|').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '').trim()).filter(Boolean)
+    .filter((x) => !/^(\d{2}[-/]\d{2}|\d{4}([-/ ]+\d{4})?|\d{2}\/\d{2}\/\d{4})$/.test(x))
+    .filter((x) => !/\svs\.?\s/i.test(x) && !/^(\d|1\/|finale|demi|quart|poule|r[ée]sum|interview|journ[ée]e)/i.test(x));
+  if (parts.length < 2) return '';
+  const c = parts[0].replace(/\s*[-–]?\s*journ[ée]e\s*\d+.*$/i, '').replace(/\s+\d{4}([/-]\d{4})?$/, '').trim();
+  return c.length >= 3 && c.length <= 40 ? niceCase(c) : '';
+};
+const _compCount = new Map<string, number>();
+for (const v of allVids) { const c = _compOf(v.title); if (c) _compCount.set(c, (_compCount.get(c) || 0) + 1); }
+const compChips = disc.slug === 'billard' ? [] : [..._compCount.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
 // Catégories (billard uniquement)
 const catCounts = disc.slug === 'billard' ? await getBillardCategories() : [];
 const categoryOptions = [
@@ -57,7 +72,7 @@ const categoryOptions = [
   ...catCounts.map((c) => ({ label: `${c.category} · ${c.count}`, value: `/disciplines/billard/categorie/${categorySlug(c.category)}` })),
 ];
 ---
-<Base title={`${club ? club.name : disc.name}${pg}`} description={`${club ? club.blurb : disc.blurb}${pg}`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
+<Base title={`${club ? `${disc.name} · toutes les vidéos · ${club.name}` : disc.name}${pg}`} description={`${club ? club.blurb : disc.blurb}${pg}`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
   <LiveNow sport={disc.slug} />
   {disc.slug === 'billard' && <HubNav season={LANDING_SEASON} dataSeason={DEFAULT_SEASON} active="videos" />}
 
@@ -149,8 +164,17 @@ const categoryOptions = [
           {catCounts.length > 0 && <FilterMenu label="Catégorie" options={categoryOptions} colorVar={disc.colorVar} />}
         </div>
       )}
+      {compChips.length > 1 && (
+        <div class="comp-chips" aria-label="Compétitions">
+          <span class="comp-k">Compétitions</span>
+          {compChips.map(([c, n]) => <a href={`/recherche/?q=${encodeURIComponent(c)}`}>{c} <span>{n}</span></a>)}
+        </div>
+      )}
+      {disc.hub && disc.hub !== `/disciplines/${disc.slug}` && (
+        <a class="to-hub" href={disc.hub}>{disc.slug === 'basket' ? 'Nationale 1 : classement, calendrier et les 13 clubs' : (disc.slug === 'billard' ? 'Le hub Blackball : compétitions, classements, joueurs' : `Le hub ${disc.name}`)} <span aria-hidden="true">→</span></a>
+      )}
       <div class="sec-head">
-        <div class="eyebrow">Vidéothèque{page.total > 0 && ` · ${page.total} vidéos`}</div>
+        <div class="eyebrow">{club ? `Toutes les vidéos ${disc.name}` : 'Vidéothèque'}{page.total > 0 && ` · ${page.total} vidéos`}</div>
         <DisciplineNav active={disc.slug} />
       </div>
 

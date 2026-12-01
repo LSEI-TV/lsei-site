@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import { niceTitle } from '../../../../lib/niceTitle';
 import HubNav from '../../../../components/HubNav.astro';
 import SeasonHero from '../../../../components/SeasonHero.astro';
 import { seasonNext } from '../../../../lib/seasonNext';
@@ -247,7 +248,7 @@ if (!hasData) {
     <div class="wrap hub-hero">
       <div class="hub-lead">
         {featured ? (
-          <VideoPlayer id={featured.id} from={d.from} to={d.to} caption={featured.caption} title={featured.title} image={featured.thumb} />
+          <VideoPlayer id={featured.id} from={d.from} to={d.to} caption={featured.caption} title={niceTitle(featured.title)} image={featured.thumb} />
         ) : hasData ? (
           <div class="season-empty">
             <div class="hub-kick">Blackball Master · {season.label}</div>
@@ -262,7 +263,7 @@ if (!hasData) {
           </div>
         )}
         {featured && <div class="hub-kick">À la une · Dernière vidéo</div>}
-        {featured && <h2 class="hub-h1">{featured.title}</h2>}
+        {featured && <h2 class="hub-h1">{niceTitle(featured.title)}</h2>}
 
         {calSeason.calendar.length > 0 && (
           <div class="parcours parcours-box">

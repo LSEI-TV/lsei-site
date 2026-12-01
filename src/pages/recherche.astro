@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getReplays } from '../lib/youtube';
+import { niceTitle } from '../lib/niceTitle';
 import { getCollection } from 'astro:content';
 import { getDiscipline, type DisciplineSlug } from '../data/site';
 import { articleCover } from '../lib/articles';
@@ -75,7 +76,7 @@ const items: Item[] = [
     return {
       t: 'v',
       url: `/replay/${v.id}`,
-      title: v.title,
+      title: niceTitle(v.title),
       discLabel: v.caption || d.label,
       color: d.colorVar,
       meta: v.kicker || 'Replay',

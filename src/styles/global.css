@@ -2658,3 +2658,17 @@ a.nbh-row:hover { background: var(--surface-2); }
 .hub-up { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px 0 0; margin-right: -8px; border-right: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
 .hub-up:hover { color: var(--accent-ink, var(--accent)); }
 @media (max-width: 600px) { .hub-up { font-size: 22px; line-height: 1; padding-right: 10px; margin-right: -12px; } .hub-up-w { display: none; } }
+/* Pages vidéos des sports (VideoGrid) : 2 vignettes par ligne sur téléphone, textes resserrés */
+@media (max-width: 620px) {
+  .vgrid .card h3 { font-size: 14.5px; line-height: 1.28; }
+  .vgrid .card .kicker { margin-top: 9px; font-size: 10.5px; }
+  .vgrid .card .ex { display: none; }
+  .vgrid .card .meta { font-size: 11.5px; flex-wrap: wrap; gap: 4px 8px; }
+}
+.comp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 18px; }
+.comp-k { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-right: 4px; }
+.comp-chips a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 700; color: var(--ink); }
+.comp-chips a span { font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+.comp-chips a:hover { border-color: var(--dc, var(--accent)); color: var(--dc, var(--accent)); }
+.to-hub { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--dc, var(--accent)); background: var(--surface); font-weight: 750; color: var(--ink); }
+.to-hub:hover { border-color: var(--dc, var(--accent)); color: var(--dc, var(--accent)); }

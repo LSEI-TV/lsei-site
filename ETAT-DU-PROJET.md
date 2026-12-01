@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-01 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Navigation : menu Vidéothèque + accès direct sports, Billard → hub Blackball, page tournoi (vainqueur + vidéos en haut), titres de match propres |
+| **Dernier push** | Pages sports : titres propres, 2 colonnes téléphone, boutons Compétitions ; /clubs/ ; titres catégories ; bowling « édition terminée » |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (TN2 ordinateur + téléphone, menu téléphone, classement, pages de match) |
+| **Build local** | aperçu dev vérifié (14 pages : palets téléphone, bowling, basket, catégories billard, recherche) |
+
+## 🟢 Mise à jour du 01/12/2026 (3) — audit des pages sports, lots A à C
+**Lot A** : nouveau `src/lib/niceTitle.ts` (`niceTitle()` : titre YouTube → titre lisible, affiche « A vs B » en tête, saison/dates retirées ; `niceCase()` : MAJUSCULES → casse normale, sigles FC/CDF/NM1/TN2 gardés, petits mots en minuscules ; un morceau déjà en casse normale n'est pas retouché). Utilisé par `VideoGrid.astro` (toutes les pages vidéos : sports, vidéothèque, catégories billard) et `recherche.astro` (titres des résultats ; la recherche porte toujours sur le titre brut). `VideoGrid` : classe `cards--v vgrid` → 2 vignettes par ligne sur téléphone (palets : 11 300 → 5 700 px). Pages sport (`disciplines/[slug]/[...page].astro`, hors billard) : boutons « Compétitions » (`compChips`, compétition = 1er morceau du titre, ≥ 2 vidéos, ≥ 2 compétitions, 6 max) → `/recherche/?q=…`. Le filtre Saison existait déjà.
+**Lot B** : `/clubs/` (avant : 403) → `src/pages/clubs/index.astro` redirige vers `/basket/#clubs` (ancre ajoutée dans `basket.astro`, exclu du sitemap). 9 pages saison des catégories billard : titre de la vidéo à la une via `niceTitle`. Page vidéos basket : titre « Basketball · toutes les vidéos · Pays de Fougères Basket » + bandeau `.to-hub` vers la NM1 (même bandeau vers le hub Blackball sur la page vidéos billard).
+**Lot C** : `bowling-bpt.ts` : `endIso` + `currentEdition()` calcule le statut par la date (au build) ; `bowling.astro` : après la fin → « Édition 2026 terminée », phrase de clôture, bouton « Les matchs en vidéo » (#videos), « Les favoris annoncés ». Édition 2027 : renseigner `startIso`/`endIso`.
 
 ## 🟢 Mise à jour du 01/12/2026 (2) — audit navigation, lots 1 à 3
 **Lot 1 — menu** : `Header.astro` : « Vidéothèque » dans le menu (ordinateur + téléphone, actif = `replays`) ; menu téléphone : ligne « Accès direct » (Billard Blackball, Basket NM1, Palets — `.mn-sports`). `site.ts` : `hub` du billard = `/billard/blackball/` (Disciplines, bas de page) ; `/billard/` redirige vers le hub Blackball ; hub Blackball : ligne « Aussi en billard » (snooker, américain, toutes les vidéos billard — `.bb-also`). `/billard/hub/` existe toujours (fil d'Ariane). `Footer.astro` : + Programme, Week-ends sport, Actualités, Rechercher.

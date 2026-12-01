@@ -17,7 +17,7 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/admin') &&
         !/\/joueur\/\d+\/?$/.test(page) &&
-        !/^https:\/\/lsei\.tv\/(billard|espoir|femmes|junior|mixte|palets|para-billard|para-billard-malvoyants|prestige|veteran|recherche)\/$/.test(page),
+        !/^https:\/\/lsei\.tv\/(billard|espoir|femmes|junior|mixte|palets|para-billard|para-billard-malvoyants|prestige|veteran|recherche|clubs)\/$/.test(page),
     }),
   ],
   // Rendu statique : le site est pré-généré au build (rapide, SEO, hébergement gratuit).

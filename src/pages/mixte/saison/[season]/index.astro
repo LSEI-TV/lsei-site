@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import { niceTitle } from '../../../../lib/niceTitle';
 import HubNav from '../../../../components/HubNav.astro';
 import SeasonHero from '../../../../components/SeasonHero.astro';
 import { seasonNext } from '../../../../lib/seasonNext';
@@ -80,9 +81,9 @@ const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
       <div class="hub-lead">
         {featured ? (
           <>
-            <VideoPlayer id={featured.id} from={d.from} to={d.to} caption={featured.caption} title={featured.title} image={featured.thumb} />
+            <VideoPlayer id={featured.id} from={d.from} to={d.to} caption={featured.caption} title={niceTitle(featured.title)} image={featured.thumb} />
             <div class="hub-kick">À la une · Dernière vidéo</div>
-            <h2 class="hub-h1">{featured.title}</h2>
+            <h2 class="hub-h1">{niceTitle(featured.title)}</h2>
           </>
         ) : hasData ? (
           <>

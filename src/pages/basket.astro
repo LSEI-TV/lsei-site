@@ -108,7 +108,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
       )}
 
       <!-- CLUBS -->
-      <div class="sec-head"><div><div class="eyebrow" style={`color:${d.colorVar}`}>Les clubs</div><h2>Les {nmClubs.length} clubs de la <em>{NM1_POOL}</em></h2></div></div>
+      <div class="sec-head" id="clubs" style="scroll-margin-top:90px"><div><div class="eyebrow" style={`color:${d.colorVar}`}>Les clubs</div><h2>Les {nmClubs.length} clubs de la <em>{NM1_POOL}</em></h2></div></div>
       <div class="nb-clubs">
         {nmClubs.map((c) => {
           const href = clubHref(c.slug);
