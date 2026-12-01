@@ -8,6 +8,7 @@ import SportIcon from '../components/SportIcon.astro';
 import WeekendBlock from '../components/WeekendBlock.astro';
 import { currentWeekend } from '../lib/weekend';
 import { getLiveFeature, getBroadcasts, getReplays, getChannelStats, tagStyle } from '../lib/youtube';
+import { nextDirect } from '../lib/nextDirect';
 import { parseProgTitle } from '../lib/programmeTitle';
 import { getCollection } from 'astro:content';
 import { PLATFORMS } from '../lib/social';
@@ -109,6 +110,9 @@ const femTop = femRanked.slice(0, 4);
 const { slugOf: femSlug } = playerSlugs(getFemmesSeasons());
 
 const rawLive = await getLiveFeature();
+// Image de partage : affiche du prochain direct (maquette 1A) ; ?v= change avec le direct annoncé.
+const _og = await nextDirect();
+const ogHome = `/og/home.jpg?v=${_og ? _og.key : 'lsei'}`;
 // `live` (la « une » du header) est finalisé PLUS BAS, une fois `programme` construit :
 // s'il n'y a aucun direct détecté, on met en avant la VIDÉO du prochain rendez-vous
 // programmé (ex. la première YouTube du prochain match), et à défaut seulement une
@@ -340,7 +344,7 @@ const slides = programme
     };
   });
 ---
-<Base active="direct" image="/og/home.jpg">
+<Base active="direct" image={ogHome}>
   <!-- Titre principal STABLE de l'accueil (SEO) : dit ce qu'est LSEI. Masqué visuellement ;
        le titre de la vidéo à la une (qui change à chaque direct) est un <h2>. -->
   <h1 class="vh">LSEI — Le Sport en Image : la web TV des sports authentiques, en direct et en replay</h1>

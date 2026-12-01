@@ -158,3 +158,72 @@ export async function renderClubCard(name: string, subtitle: string, city: strin
 
   return await sharp(Buffer.from(svg)).jpeg({ quality: 86 }).toBuffer();
 }
+
+// Carte de partage « AFFICHE DU PROCHAIN DIRECT » (accueil, maquette 1A validée par Marc le 01/12/2026) :
+// pastille « Bientôt en direct » (ou « En direct »), intitulé de la compétition, les 2 logos de clubs
+// (basket) ou les 2 photos détourées (billard) face à face avec « VS », date/heure en bas à droite.
+// Sans affiche reconnue (autre sport), le titre du direct s'affiche en grand à la place des logos.
+export async function renderAfficheCard(d: {
+  live: boolean; kicker: string; when: string; headline?: string;
+  sides: { name: string; img: string | null; cut: boolean }[];
+}): Promise<Buffer> {
+  const load = async (src: string | null, w: number, h: number) => {
+    if (!src) return null;
+    try {
+      const file = join('public', decodeURI(src.split('?')[0]).replace(/^\//, ''));
+      const img = sharp(readFileSync(file)).resize(w, h, { fit: 'contain', position: 'bottom', background: { r: 0, g: 0, b: 0, alpha: 0 } });
+      return (await img.png().toBuffer()).toString('base64');
+    } catch { return null; }
+  };
+  const two = d.sides.length === 2 && !d.headline;
+  const cut = two && d.sides.every((s) => s.cut);
+  let middle = '';
+  if (two) {
+    const cx = [330, 870];
+    const boxW = cut ? 280 : 230, boxH = cut ? 300 : 230, imgY = cut ? 148 : 170;
+    const nameY = cut ? 490 : 450;
+    for (let i = 0; i < 2; i++) {
+      const s = d.sides[i];
+      const b64 = await load(s.img, boxW, boxH);
+      const name = (s.name || '').toUpperCase();
+      const fs = fitSize(name, 380, 38, 0.6);
+      if (b64) middle += `<image x="${cx[i] - boxW / 2}" y="${imgY}" width="${boxW}" height="${boxH}" xlink:href="data:image/png;base64,${b64}"/>`;
+      middle += `<text x="${cx[i]}" y="${nameY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fs}" font-weight="800" fill="#ffffff">${esc(name)}</text>`;
+    }
+    middle += `<text x="600" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#ffffff" opacity="0.35">VS</text>`;
+  } else {
+    const t = (d.headline || '').toUpperCase();
+    middle = `<text x="600" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(t, 1040, 72, 0.6)}" font-weight="800" fill="#ffffff">${esc(t)}</text>`;
+  }
+  const pill = d.live ? '● EN DIRECT' : '● BIENTÔT EN DIRECT';
+  const pillW = Math.round(pill.length * 13.5 + 40);
+  const kick = (d.kicker || '').toUpperCase();
+  const when = (d.when || '').toUpperCase();
+  const whenFs = fitSize(when, 640, 46, 0.6);
+  let lseiLogo = '';
+  try {
+    const lsei = readFileSync(join('public', 'LOGO LSEI', 'LOGO LSEI EN 300 DPI - EN VERTICAL - LE SPORT EN IMAGE  EN BLANC.png'));
+    const png = await sharp(lsei).resize(90, 90, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } }).png().toBuffer();
+    lseiLogo = `<image x="48" y="512" width="90" height="90" xlink:href="data:image/png;base64,${png.toString('base64')}"/>`;
+  } catch { /* logo indisponible -> ignoré */ }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1530"/><stop offset="0.6" stop-color="#0f1f4e"/><stop offset="1" stop-color="#0A1128"/></linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.2" r="0.75"><stop offset="0" stop-color="#1b3a8f" stop-opacity="0.9"/><stop offset="1" stop-color="#1b3a8f" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="80" height="${H}" patternUnits="userSpaceOnUse"><rect width="1" height="${H}" fill="#ffffff" opacity="0.03"/></pattern>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>
+  <rect width="${W}" height="${H}" fill="url(#glow)"/>
+  <rect width="${W}" height="${H}" fill="url(#grid)"/>
+  <rect x="0" y="0" width="300" height="10" fill="#2FA84F"/><rect x="300" y="0" width="300" height="10" fill="#1E9BE0"/>
+  <rect x="600" y="0" width="300" height="10" fill="#E0218A"/><rect x="900" y="0" width="300" height="10" fill="#F0A020"/>
+  <rect x="${600 - pillW / 2}" y="44" width="${pillW}" height="44" rx="22" fill="#E5243B"/>
+  <text x="600" y="74" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5" fill="#ffffff">${esc(pill)}</text>
+  <text x="600" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(kick, 1000, 21, 0.68)}" font-weight="800" letter-spacing="2.5" fill="#8FB4FF">${esc(kick)}</text>
+  ${middle}
+  ${lseiLogo}
+  <text x="1152" y="560" text-anchor="end" font-family="Arial, sans-serif" font-size="${whenFs}" font-weight="800" fill="#ffffff">${esc(when)}</text>
+  <text x="1152" y="596" text-anchor="end" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff" opacity="0.62">À regarder en direct et gratuitement sur lsei.tv</text>
+</svg>`;
+  return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
+}

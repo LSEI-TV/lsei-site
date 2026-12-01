@@ -4,11 +4,16 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-11-30 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-01 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Bloc « Le week-end sport » façon télé + cadre TN3 du hub Blackball → classement |
+| **Dernier push** | Image de partage de l'accueil = affiche du prochain direct (maquette 1A) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (ordinateur 1280 px, téléphone 375 px, 10 pages /week-end/) |
+| **Build local** | aperçu dev vérifié (/og/home.jpg : basket réel, essai billard détourés, essai sans affiche) |
+
+## 🟢 Mise à jour du 01/12/2026 — aperçus Facebook réparés + affiche du prochain direct
+- **Aperçus Facebook cassés** (cadre gris, débogueur « 418 ») : l'origine OVH répondait **429** au robot `facebookexternalhit` (rafales). Corrigé **dans Cloudflare** (rien dans le code) : Cache Rule « Aperçus Facebook… » (UA facebookexternalhit/facebot/meta-externalfetcher → cache 24 h, 3xx-5xx non gardés, hors /admin et /live.json) + Smart Tiered Cache ; réglage « Accès aux bots IA » : Agents = Autoriser, Entraînement = Interdire. Débogueur Facebook : 206 + image OK.
+- **Image de partage de l'accueil = affiche du prochain direct** (maquette 1A choisie par Marc) : `src/lib/nextDirect.ts` (direct en cours, sinon prochain annoncé ≤ 14 j via `getBroadcasts` ; affiche via `matchAffiche` : logos NM1 ou détourés billard ; sans affiche → titre en grand) ; `renderAfficheCard()` dans `src/lib/ogCard.ts` ; `src/pages/og/home.jpg.ts` choisit affiche ou carte marque ; `index.astro` : `image=/og/home.jpg?v=<id vidéo>` (la version change avec le direct → Facebook/Cloudflare reprennent la nouvelle image). Recalculé à chaque build (2×/j).
+- Maquettes des autres images (week-end, tournoi, saison, programme) faites mais **non retenues** pour l'instant (Marc : « 1A seulement »).
 
 ## 🟢 Mise à jour du 30/11/2026 — bloc week-end « façon télé » + lien du hub Blackball
 - **Bloc « Le week-end sport »** (`src/components/WeekendBlock.astro`, accueil + pages `/week-end/`) refait sur la **maquette A choisie par Marc** : bandeau sombre façon tableau d'affichage télé (même rendu en thème clair et sombre) ; **finales Masters et Femmes en grand** (vainqueur + score sur fond bleu, finaliste en gris) ; autres catégories + basket en petit (3 colonnes ordinateur, 2 tablette, 1 ligne par catégorie sur téléphone) ; vidéos avec **étiquette du tour** sur la miniature (« Masters · 1/2 finale », « Femmes · 1/16 finale », « Basket · NM1 · J13 », couleur rose Femmes / orange basket), noms en minuscules (« Lambert vs Coz »), vidéo sans affiche → « 1/8 finale · Albi ». Défilement au doigt conservé (≤ 860 px). Lien « Basket : classement et calendrier » seulement sur la page du week-end. Plus de composant `Thumb` dans ce bloc (miniature en fond).
