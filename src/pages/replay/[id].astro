@@ -87,9 +87,18 @@ const sameEvent = info && info.season && (hint.level || hint.kind)
   ? all.filter((v) => v.id !== video.id && compKeyOf(v.title) === info.compKey && seasonOf(v.title, v.date) === info.season!.slug
       && JSON.stringify(tournamentHint(v.title)) === JSON.stringify(hint)).slice(0, 6)
   : [];
+// Audit navigation 01/12/2026 (lot 3) : titre LISIBLE au lieu du titre YouTube brut
+// (« 🎱 26-27 | BLACKBALL MASTERS | 1/2 Finale – TN2 | LAMBERT vs COZ » → « Christophe Lambert – Pierre Damien Coz · 1/2 finale · TN2 Albi »).
+const _ctx = affiche?.sport === 'basket'
+  ? (affiche.round ? `NM1 · Journée ${affiche.round}` : '')
+  : info?.match ? [info.match.phase, info.match.tournament].filter(Boolean).join(' · ') : '';
+const _rawClean = (video.title || '').split('|').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '').trim()).filter((x) => x && !/^\d{2}[-/]\d{2}$/.test(x)).join(' · ');
+// Mots tout en MAJUSCULES (noms Cuescore, titres YouTube) → « Lambert », sans toucher aux sigles avec chiffres (TN2, NM1).
+const _nice = (x: string) => x.replace(/(^|[\s'’(-])([A-ZÀ-ÖØ-Þ])([A-ZÀ-ÖØ-Þ]+)(?=$|[\s'’),·-])/g, (_m, p, a, b) => p + a + b.toLowerCase());
+const niceTitle = _nice(affiche ? `${affiche.sides[0].name} – ${affiche.sides[1].name}${_ctx ? ` · ${_ctx}` : ''}` : (_rawClean || video.title));
 const pageTitle = upcoming
   ? `${affiche ? `${affiche.sides[0].name} – ${affiche.sides[1].name}` : _main} en direct · ${startLong}${startHour ? ` à ${startHour}` : ''}`
-  : (dupTag ? `${video.title} · ${dupTag}` : video.title);
+  : (dupTag ? `${niceTitle} · ${dupTag}` : niceTitle);
 const gcal = upcoming && startD
   ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(pageTitle.split(' en direct')[0] + ' — en direct sur LSEI')}&dates=${startD.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}/${new Date(startD.valueOf() + 2 * 3600 * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}&details=${encodeURIComponent(shareUrl)}`
   : '';
@@ -160,7 +169,7 @@ const videoLd = {
       </div>
       <div class="rp-head">
         <div class="rp-kick"><a href={`/disciplines/${d.slug}`}>{d.name}</a><span>{video.kicker}</span></div>
-        <h1>{upcoming ? pageTitle : video.title}</h1>
+        <h1>{upcoming ? pageTitle : niceTitle}</h1>
         <ul class="rp-meta">
           <li>{upcoming ? `${startLong} · ${startHour}` : video.when}</li>
           {rpSeason && <li>Saison {rpSeason}</li>}

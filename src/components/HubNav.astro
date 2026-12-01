@@ -63,6 +63,8 @@ const items = [
 ---
 <div class="hub-nav" style="--dc:var(--c-billard)">
   <div class="wrap">
+    {/* Audit navigation 01/12/2026 : remonter au hub Blackball en un clic depuis toute page de compétition */}
+    <a class="hub-up" href="/billard/blackball/" title="Toutes les compétitions Blackball" aria-label="Retour au hub Blackball"><span aria-hidden="true">‹</span><span class="hub-up-w"> Blackball</span></a>
     <details class="hub-pick">
       <summary class="hub-brand" aria-label={`${brand} ${sub} — changer de compétition`}><span class="hub-dot"></span>{brand} <em>{sub}</em><span class="hub-caret" aria-hidden="true"></span></summary>
       <nav class="hub-pick-menu" aria-label="Changer de compétition Blackball">

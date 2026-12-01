@@ -31,13 +31,13 @@ const ph = (id: number, name: string) => photoOf({ id, name } as any, season.slu
 //     – TN1 | A vs B »). On relie un match à SA vidéo par saison + compétition + tour + paire de noms.
 const _vidRound = (t2: string) => (/1\s*\/\s*2/.test(t2) ? 'Demi-finales' : /1\s*\/\s*4/.test(t2) ? 'Quarts de finale' : /1\s*\/\s*8/.test(t2) ? '8es de finale' : /1\s*\/\s*16/.test(t2) ? '16es de finale' : /finale?/i.test(t2) ? 'Finale' : null);
 const _compFemme = /femme/i.test(compLabel);
-const _seasonKey = nk(season.label);
+const _seasonKey = nk(season.label).replace(/\s+/g, ''); // « 2026 / 2027 » = « 2026/2027 » (01/12/2026 : sans ça, aucune vidéo n'était reliée)
 // Séparateur des 2 joueurs : « vs », « v », « vs. », « v. » (entouré d'espaces).
 const _VS = /\s+vs?\.?\s+/i;
 const _vidEntries = (videos || []).filter((v: any) => {
   const ti = v.title || '';
   const aff = (ti.split('|').pop() || '');
-  return nk(v.season || '') === _seasonKey && (_compFemme ? /femme/i.test(ti) : /master/i.test(ti)) && _VS.test(aff);
+  return nk(v.season || '').replace(/\s+/g, '') === _seasonKey && (_compFemme ? /femme/i.test(ti) : /master/i.test(ti)) && _VS.test(aff);
 }).map((v: any) => {
   const aff = (v.title.split('|').pop() || '').replace(/\(.*/, '');
   const [pa, pb] = aff.split(_VS).map((x: string) => (x || '').trim());
@@ -133,11 +133,26 @@ const champPath = matches
     const champA = m.aId === champId;
     return { round: labelOf(m.roundNo), roundNo: m.roundNo, opp: { id: champA ? m.bId : m.aId, name: champA ? m.bName : m.aName }, champSc: champA ? m.sA : m.sB, oppSc: champA ? m.sB : m.sA };
   });
+
+// --- Audit navigation 01/12/2026 (lot 2) : le RÉSULTAT en haut de page (vainqueur, finale,
+//     demi-finalistes) puis les matchs filmés du tournoi — le tableau et les poules ensuite.
+const runnerId = finalM.aId === champId ? finalM.bId : finalM.aId;
+const runnerName = finalM.aId === champId ? finalM.bName : finalM.aName;
+const finalSc = finalM.aId === champId ? `${finalM.sA}-${finalM.sB}` : `${finalM.sB}-${finalM.sA}`;
+const semiLosers = matches.filter((m: any) => labelOf(m.roundNo) === 'Demi-finales')
+  .map((m: any) => { const w = winnerOf(m); return w === m.aId ? { id: m.bId, name: m.bName } : { id: m.aId, name: m.aName }; });
+const ROUND_ORDER = ['Finale', 'Demi-finales', 'Quarts de finale', '8es de finale', '16es de finale'];
+const ROUND_CHIP: Record<string, string> = { 'Finale': 'Finale', 'Demi-finales': '1/2 finale', 'Quarts de finale': '1/4 finale', '8es de finale': '1/8 finale', '16es de finale': '1/16 finale' };
+const _vidById = new Map((videos || []).map((v: any) => [v.id, v]));
+const tnVideos = _vidEntries
+  .filter((e) => e.lvl === t.level && _vidById.has(e.id))
+  .sort((a, b) => ROUND_ORDER.indexOf(a.round || '') - ROUND_ORDER.indexOf(b.round || ''))
+  .map((e) => { const v: any = _vidById.get(e.id); return { id: e.id, thumb: v.thumb || `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg`, chip: ROUND_CHIP[e.round || ''] || 'Match', name: `${e.pa} vs ${e.pb}`.replace(/\b([A-ZÀ-ÖØ-Þ])([A-ZÀ-ÖØ-Þ'’-]+)\b/g, (_m: string, a: string, b: string) => a + b.toLowerCase()) }; });
 ---
 <Base title={`Billard — ${t.level} ${t.city} — ${compLabel} ${season.label}`} description={`Le tournoi ${t.name} (${compLabel} ${season.label}) : poules, phase finale et parcours du vainqueur — tous les matchs, scores et joueurs.`} active="disciplines">
   <section class="section tn-sec" style="--dc:var(--c-billard)">
     <div class="wrap">
-      <a href={base} class="link" style="display:inline-block;margin-bottom:14px">← Saison {season.label}</a>
+      <nav class="tn-crumb" aria-label="Fil d'Ariane"><a href="/disciplines/">Disciplines</a><span aria-hidden="true">›</span><a href="/billard/blackball/">Billard Blackball</a><span aria-hidden="true">›</span><a href={base}>{compLabel.replace(/^Blackball\s*/, '')} {season.label}</a><span aria-hidden="true">›</span><span>{t.level}</span></nav>
 
       <div class="tn-top">
         <div class="fil-head">
@@ -147,6 +162,39 @@ const champPath = matches
         <h1 class="tn-title">{titleTxt} · {t.city}</h1>
         <div class="tn-meta">{fmtDate(t.date)} · {matches.length} matchs · tableau à {nPlayers} joueurs</div>
       </div>
+
+      <div class="tn-sum">
+        <a class="tn-sum-champ" href={`${ficheBase}${slugOf(champId)}`}>
+          <span class="tn-sum-ph"><span class="bavatar">{champName.slice(0, 1)}</span>{champPhoto && <img src={champPhoto} alt="" onerror="this.remove()" />}</span>
+          <span class="tn-sum-tx">
+            <span class="tn-sum-k">🏆 {_compFemme ? 'Vainqueure' : 'Vainqueur'}</span>
+            <span class="tn-sum-n">{champName}</span>
+            <span class="tn-sum-f">Finale <b>{finalSc}</b> contre {runnerName}</span>
+          </span>
+        </a>
+        <div class="tn-sum-side">
+          <div><span class="tn-sum-lab">Finaliste</span><a href={`${ficheBase}${slugOf(runnerId)}`}>{runnerName}</a></div>
+          {semiLosers.length > 0 && (
+            <div><span class="tn-sum-lab">Demi-finalistes</span>{semiLosers.map((p, i) => (<>{i > 0 && ' · '}<a href={`${ficheBase}${slugOf(p.id)}`}>{p.name}</a></>))}</div>
+          )}
+        </div>
+      </div>
+
+      {tnVideos.length > 0 && (
+        <div class="tn-vids">
+          <h2 class="tn-vids-h">Les matchs filmés <span>· {tnVideos.length}</span></h2>
+          <div class="tn-vids-row">
+            {tnVideos.map((v) => (
+              <a class="tn-vid" href={`/replay/${v.id}/`}>
+                <span class="tn-vid-th" style={`background-image:url(${v.thumb})`}><span class="tn-vid-chip">{v.chip}</span></span>
+                <span class="tn-vid-n">{v.name}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <h2 class="tn-board-h">Le tableau complet</h2>
 
       <input type="radio" name="tnview" id="tnv-parcours" class="tv-radio" />
       <input type="radio" name="tnview" id="tnv-tableau" class="tv-radio" checked />
@@ -443,4 +491,47 @@ const champPath = matches
   .fil-opp-body { padding: 0 14px 12px; }
   .fil-start { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); padding-top: 4px; }
   .fil-hint { margin-top: 18px; font-size: 12.5px; color: var(--ink-faint); text-align: center; }
+  /* Audit navigation 01/12/2026 : fil d'Ariane, résultat en haut, matchs filmés */
+  .tn-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 16px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+  .tn-crumb a { color: var(--accent-ink, var(--accent)); }
+  .tn-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tn-sum { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; margin: 22px 0 8px; }
+  .tn-sum-champ { display: flex; align-items: center; gap: 18px; padding: 18px 20px; border-radius: 18px; color: #fff; text-decoration: none;
+    background: linear-gradient(135deg, #0B1530, #14306e); box-shadow: 0 10px 26px rgba(11,21,48,.2); }
+  .tn-sum-ph { position: relative; width: 92px; height: 92px; flex: none; border-radius: 50%; overflow: hidden; border: 3px solid #F6C453; background: #1d2a52; display: grid; place-items: center; }
+  .tn-sum-ph > .bavatar { width: 100%; height: 100%; font-family: var(--display); font-size: 36px; background: transparent; color: rgba(255,255,255,.7); }
+  .tn-sum-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .tn-sum-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tn-sum-k { font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #F6C453; }
+  .tn-sum-n { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3vw, 34px); line-height: 1.02; text-transform: uppercase; }
+  .tn-sum-f { font-size: 15px; color: rgba(255,255,255,.78); }
+  .tn-sum-f b { color: #fff; font-family: var(--display); font-size: 18px; margin: 0 2px; }
+  .tn-sum-champ:hover .tn-sum-n { text-decoration: underline; text-underline-offset: 4px; }
+  .tn-sum-side { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); font-size: 15px; font-weight: 700; }
+  .tn-sum-side a { color: var(--ink); }
+  .tn-sum-side a:hover { color: var(--accent-ink, var(--accent)); }
+  .tn-sum-lab { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 2px; }
+  .tn-vids { margin: 22px 0 6px; }
+  .tn-vids-h, .tn-board-h { font-family: var(--display); font-size: 22px; text-transform: uppercase; margin: 0 0 12px; text-align: left; }
+  .tn-vids-h span { color: var(--ink-soft); font-weight: 600; }
+  .tn-board-h { margin-top: 26px; }
+  .tn-vids-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tn-vid { display: flex; flex-direction: column; gap: 7px; color: var(--ink); text-decoration: none; }
+  .tn-vid-th { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0A0E1A center / cover no-repeat; }
+  .tn-vid-th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85);
+    background: rgba(0,0,0,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center / 20px no-repeat; }
+  .tn-vid-chip { position: absolute; left: 7px; top: 7px; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: rgba(10,14,26,.85); padding: 2px 7px; border-radius: 4px; }
+  .tn-vid-n { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+  .tn-vid:hover .tn-vid-n { color: var(--accent-ink, var(--accent)); }
+  @media (max-width: 860px) {
+    .tn-sum { grid-template-columns: minmax(0, 1fr); }
+    .tn-vids-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
+    .tn-vids-row::-webkit-scrollbar { display: none; }
+    .tn-vid { flex: 0 0 46%; scroll-snap-align: start; }
+  }
+  @media (max-width: 480px) {
+    .tn-sum-champ { gap: 14px; padding: 14px 16px; }
+    .tn-sum-ph { width: 72px; height: 72px; }
+    .tn-vid { flex-basis: 62%; }
+  }
 </style>

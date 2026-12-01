@@ -36,6 +36,7 @@ today = today.charAt(0).toUpperCase() + today.slice(1);
     <nav class="main">
       <a href="/" class={active === 'direct' ? 'active' : ''}>Accueil</a>
       <a href="/programme" class={active === 'programme' ? 'active' : ''}>Programme</a>
+      <a href="/videotheque" class={active === 'replays' ? 'active' : ''}>Vidéothèque</a>
       <a href="/disciplines" class={active === 'disciplines' ? 'active' : ''}>Disciplines</a>
       <a href="/actualites" class={active === 'actualites' ? 'active' : ''}>Actualités</a>
     </nav>
@@ -53,9 +54,17 @@ today = today.charAt(0).toUpperCase() + today.slice(1);
   <nav class="mobile-nav" id="mobile-nav">
     <a href="/" class={active === 'direct' ? 'active' : ''}>Accueil</a>
     <a href="/programme" class={active === 'programme' ? 'active' : ''}>Programme</a>
+    <a href="/videotheque" class={active === 'replays' ? 'active' : ''}>Vidéothèque</a>
     <a href="/disciplines" class={active === 'disciplines' ? 'active' : ''}>Disciplines</a>
     <a href="/actualites" class={active === 'actualites' ? 'active' : ''}>Actualités</a>
     <a href="/recherche" class={active === 'recherche' ? 'active' : ''}>Rechercher</a>
+    {/* Audit navigation 01/12/2026 : accès direct aux sports les plus suivis, sans passer par « Disciplines » */}
+    <div class="mn-sports">
+      <span class="mn-k">Accès direct</span>
+      <a href="/billard/blackball/">Billard Blackball</a>
+      <a href="/basket/">Basket NM1</a>
+      <a href="/disciplines/palets/">Palets</a>
+    </div>
     <a href="/direct">▸ Regarder le direct</a>
   </nav>
 </header>

@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-01 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Image de partage de l'accueil = affiche du prochain direct (maquette 1A) |
+| **Dernier push** | Navigation : menu Vidéothèque + accès direct sports, Billard → hub Blackball, page tournoi (vainqueur + vidéos en haut), titres de match propres |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/og/home.jpg : basket réel, essai billard détourés, essai sans affiche) |
+| **Build local** | aperçu dev vérifié (TN2 ordinateur + téléphone, menu téléphone, classement, pages de match) |
+
+## 🟢 Mise à jour du 01/12/2026 (2) — audit navigation, lots 1 à 3
+**Lot 1 — menu** : `Header.astro` : « Vidéothèque » dans le menu (ordinateur + téléphone, actif = `replays`) ; menu téléphone : ligne « Accès direct » (Billard Blackball, Basket NM1, Palets — `.mn-sports`). `site.ts` : `hub` du billard = `/billard/blackball/` (Disciplines, bas de page) ; `/billard/` redirige vers le hub Blackball ; hub Blackball : ligne « Aussi en billard » (snooker, américain, toutes les vidéos billard — `.bb-also`). `/billard/hub/` existe toujours (fil d'Ariane). `Footer.astro` : + Programme, Week-ends sport, Actualités, Rechercher.
+**Lot 2 — page tournoi** (`TournamentBoard.astro`, les 7 compétitions) : en haut, carte vainqueur (photo, score de finale) + finaliste et demi-finalistes ; « Les matchs filmés » (vidéos du TN, ordre finale → 1/16, défilement au doigt ≤ 860 px) ; puis « Le tableau complet ». **Bug corrigé** : comparaison de saison « 2026 / 2027 » ≠ « 2026/2027 » → aucune vidéo n'était reliée aux matchs du tableau (▶ « match filmé » absent partout).
+**Lot 3** : pages de match (`replay/[id].astro`) : titre lisible `niceTitle` (affiche « A – B · phase · tournoi », basket « NM1 · Journée N », sinon titre YouTube nettoyé ; MAJUSCULES → casse normale) dans le `<h1>` et le `<title>` ; fil d'Ariane sur la page tournoi ; `HubNav` : lien « ‹ Blackball » (flèche seule ≤ 600 px) ; pastilles d'initiale qui remplissent le rond (global.css). Fiches joueurs non redessinées.
 
 ## 🟢 Mise à jour du 01/12/2026 — aperçus Facebook réparés + affiche du prochain direct
 - **Aperçus Facebook cassés** (cadre gris, débogueur « 418 ») : l'origine OVH répondait **429** au robot `facebookexternalhit` (rafales). Corrigé **dans Cloudflare** (rien dans le code) : Cache Rule « Aperçus Facebook… » (UA facebookexternalhit/facebot/meta-externalfetcher → cache 24 h, 3xx-5xx non gardés, hors /admin et /live.json) + Smart Tiered Cache ; réglage « Accès aux bots IA » : Agents = Autoriser, Entraînement = Interdire. Débogueur Facebook : 206 + image OK.

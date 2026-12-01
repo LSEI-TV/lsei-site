@@ -94,7 +94,7 @@ export const disciplines: Discipline[] = [
       "La précision faite spectacle : Masters, championnats et démonstrations, filmés au plus près de la bande avec l'analyse de nos experts.",
     statsHub: '/billard/saison/2025-2026/classement',
     statsTitle: 'Blackball Master',
-    hub: '/billard/hub',
+    hub: '/billard/blackball/',
   },
   {
     slug: 'palets',

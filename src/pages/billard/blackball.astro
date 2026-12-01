@@ -207,6 +207,8 @@ const nbActive = arbitres.filter((a) => a.active).length;
           <div><b>{cal2627.length}</b><span>rendez-vous en 26/27</span></div>
           <div><b>{vidCount}</b><span>vidéos billard</span></div>
         </div>
+        {/* Audit navigation 01/12/2026 : « Billard » mène ici directement ; les autres billards restent à un clic */}
+        <p class="bb-also">Aussi en billard : <a href="/disciplines/billard/categorie/snooker/">Snooker</a> · <a href="/disciplines/billard/categorie/billard-americain/">Billard américain</a> · <a href="/disciplines/billard/">Toutes les vidéos billard</a></p>
       </div>
       {nextEv && (
         <a class="bb-next" href={`/billard/saison/${m.slug}/classement/`}>

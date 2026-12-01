@@ -1023,6 +1023,10 @@ footer { background: var(--surface); border-top: 1px solid var(--line); margin-t
 }
 .mobile-nav a:first-child { border-top: 0; }
 .mobile-nav a:hover { background: var(--surface-2); color: var(--accent); }
+/* Audit navigation 01/12/2026 : raccourcis sports dans le menu téléphone */
+.mobile-nav .mn-sports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px 14px; border-top: 1px solid var(--line); }
+.mobile-nav .mn-k { width: 100%; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.mobile-nav .mn-sports a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong, var(--line)); border-radius: 999px; font-size: 14px; font-weight: 700; }
 @media (max-width: 940px) {
   .menu-btn { display: inline-flex; }
   .masthead .btn { display: none; }
@@ -2643,3 +2647,14 @@ a.nbh-row:hover { background: var(--surface-2); }
 /* ==== Lot B — moins d'animations : les blocs s'affichent directement (plus de fondu à chaque section).
    Le seul moment animé reste l'en-tête de l'accueil. ==== */
 .has-reveal .reveal-fade, .has-reveal .reveal-up { opacity: 1; transform: none; transition: none; }
+
+/* ===== Audit navigation 01/12/2026 ===== */
+.bb-also { margin: 18px 0 0; font-size: 14.5px; color: rgba(255,255,255,.72); }
+.bb-also a { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; }
+.bb-also a:hover { text-decoration-color: #fff; }
+/* Pastilles « initiale » (joueur sans photo) : le carré coloré remplit tout le rond (avant : petit rectangle autour de la lettre) */
+.mm-ph > .bavatar, .pool-qual-ph > .bavatar, .fil-ph > .bavatar, .fil-champ-ph > .bavatar, .cf-ph > .bavatar,
+.hub-pod-ph > .bavatar, .bchoose-pod-ph > .bavatar { width: 100%; height: 100%; }
+.hub-up { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px 0 0; margin-right: -8px; border-right: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.hub-up:hover { color: var(--accent-ink, var(--accent)); }
+@media (max-width: 600px) { .hub-up { font-size: 22px; line-height: 1; padding-right: 10px; margin-right: -12px; } .hub-up-w { display: none; } }
