@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Programme : « Direct annoncé » seulement sur le prochain week-end de directs, « Diffusion prévue » pour les suivants, bandeau, tri corrigé |
+| **Dernier push** | Programme : ajout du Tournoi des Champions palets (2/01/2027) et des finales Coupe de Région Bretagne foot (12-13/06/2027, Ploufragan) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/programme/ : badges, bandeau, passage au direct suivant simulé) |
+| **Build local** | aperçu dev vérifié (/programme/ : 2 nouveaux rendez-vous « Au calendrier ») |
+
+## 🟢 Mise à jour du 04/12/2026 (2) — Programme : rendez-vous ajoutés
+- Tournoi des Champions (palets) : les éditions `upcoming` de `src/data/palets/tournoi-champions.ts` s'affichent seules sur /programme/ (lien « Voir le tournoi »).
+- Nouveau `src/data/calendrier.ts` : rendez-vous saisis à la main (« Au calendrier », confirmés par un direct YouTube du même sport). 1er : finales Coupe de Région Bretagne (Ligue de Bretagne de football), 12-13 juin 2027, Ploufragan.
 
 ## 🟢 Mise à jour du 04/12/2026 — Programme : un seul « Direct annoncé »
 - `src/pages/programme.astro` : badge rouge « ● Direct annoncé » uniquement sur le PROCHAIN week-end de directs (1er direct programmé + 3 jours) ; les directs plus lointains = « Diffusion prévue » (contour rouge) ; dates non confirmées = « Au calendrier ». Légende à 3 états.
