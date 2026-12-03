@@ -4,11 +4,18 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-03 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Bloc « Le week-end sport » : plus de trou le vendredi, date avec le vendredi, basket en grand, matchs de semaine rattachés |
+| **Dernier push** | Programme : « Direct annoncé » seulement sur le prochain week-end de directs, « Diffusion prévue » pour les suivants, bandeau, tri corrigé |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/week-end/2026-10-09/ ordinateur + téléphone, liste des week-ends, accueil) |
+| **Build local** | aperçu dev vérifié (/programme/ : badges, bandeau, passage au direct suivant simulé) |
+
+## 🟢 Mise à jour du 04/12/2026 — Programme : un seul « Direct annoncé »
+- `src/pages/programme.astro` : badge rouge « ● Direct annoncé » uniquement sur le PROCHAIN week-end de directs (1er direct programmé + 3 jours) ; les directs plus lointains = « Diffusion prévue » (contour rouge) ; dates non confirmées = « Au calendrier ». Légende à 3 états.
+- Bandeau au-dessus de la liste : « Direct annoncé · Vendredi 4 décembre » ou « 3 directs annoncés · 18-20 déc ».
+- Dans le navigateur (toutes les 60 s) : un direct terminé (vu en direct puis absent de live.json, ou 3 h après son début) disparaît et le badge rouge passe au week-end de directs suivant, sans attendre un build.
+- Cadre « Prochain rendez-vous » : « ● Direct annoncé » (au lieu de « En direct sur LSEI »).
+- Tri corrigé : `live` undefined (calendrier) vs false (YouTube) cassait l'ordre (29 janv. avant le TN4 du 15 janv.).
 
 ## 🟢 Mise à jour du 03/12/2026 — bloc « Le week-end sport » (avant Fougères – Challans du 4/12)
 `src/lib/weekend.ts` : (1) `currentWeekend()` garde le dernier week-end **21 jours** (avant 14) → le bloc ne disparaît plus le vendredi soir pendant le direct, il est remplacé dès que le week-end suivant a un résultat ou une vidéo ; (2) `weekendLabel(k, fromFriday)` : « 4-6 décembre » s'il y a un match ou une vidéo le vendredi ; (3) basket : `fridayOf(date, 2)` → un match du mardi/mercredi est rattaché au week-end précédent, avec son jour dans l'intitulé (« · mardi 15 ») ; vidéos rattachées jusqu'au mercredi ; `WeekendGame` porte `date`, `homeLogo`, `awayLogo`. `WeekendBlock.astro` : sans finale de billard, les matchs de Fougères passent **en grand** (cartes avec logos, score, vainqueur en orange, `.wk-bug--bas`).

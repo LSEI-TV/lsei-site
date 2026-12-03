@@ -85,7 +85,7 @@ for (const c of calendar) {
   if (hit) { hit.title = c.title; hit.kicker = c.kicker; hit.place = c.place; hit.when = hit.when || c.when; hit.endDay = c.endDay; if (c.teams) hit.teams = c.teams; continue; }
   items.push(c);
 }
-items.sort((a, b) => (a.live === b.live ? (a.day === b.day ? (a.date?.valueOf() ?? 0) - (b.date?.valueOf() ?? 0) : a.day < b.day ? -1 : 1) : a.live ? -1 : 1));
+items.sort((a, b) => (!!a.live === !!b.live ?(a.day === b.day ? (a.date?.valueOf() ?? 0) - (b.date?.valueOf() ?? 0) : a.day < b.day ? -1 : 1) : a.live ? -1 : 1));
 
 // ---- mise en forme ----
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -142,6 +142,22 @@ for (const e of pastEvents) { let m = pastMonths.find((x) => x.key === e.month);
 const pastCounts = Object.fromEntries(disciplines.map((d) => [d.slug, pastEvents.filter((e) => e.sport === d.slug).length]));
 const counts = Object.fromEntries(disciplines.map((d) => [d.slug, events.filter((e) => e.sport === d.slug).length]));
 const next = events[0] || null;
+// « Direct annoncé » (badge rouge) : uniquement le PROCHAIN week-end de directs (le 1er direct
+// programmé + ceux des 3 jours suivants) ; les directs plus lointains = « Diffusion prévue ».
+// Côté navigateur, le badge passe au week-end suivant dès que ce direct est terminé.
+const HOT_SPAN = 3;
+const firstDirect = events.find((e) => e.confirmed && e.date && !e.live);
+const hotEnd = firstDirect ? addDays(firstDirect.day, HOT_SPAN) : '';
+const isHot = (e: Ev) => !!(e.live || (firstDirect && e.confirmed && e.date && e.day >= firstDirect.day && e.day <= hotEnd));
+const hotList = events.filter((e) => isHot(e) && !e.live);
+const hotLabel = (list: Ev[]) => {
+  if (!list.length) return '';
+  const d0 = list[0], d1 = list[list.length - 1];
+  const when = d0.day === d1.day ? d0.whenTxt.split(' · ')[0] : `${d0.num}-${d1.num} ${dMon.format(asDate(d1.day)).replace('.', '')}`;
+  return `${list.length > 1 ? `${list.length} directs annoncés` : 'Direct annoncé'} · ${when}`;
+};
+const badgeTxt = (e: Ev) => (e.live ? '● En direct' : isHot(e) ? '● Direct annoncé' : e.confirmed ? 'Diffusion prévue' : 'Au calendrier');
+const badgeCls = (e: Ev) => (e.live || isHot(e) ? 'is-on' : e.confirmed ? 'is-plan' : '');
 
 // Données structurées (SEO) : chaque rendez-vous (SportsEvent), enrichi des champs
 // recommandés par Google (description, image, endDate, offers, performer) pour éviter
@@ -200,7 +216,7 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
             {next.thumb ? <img src={next.thumb} alt="" onerror={onerr(next.thumb)} />
               : next.tm ? <span class="pg-next-vs">{next.tm.map((t, i) => <Fragment>{i === 1 && <i>VS</i>}<span class="pg-next-lg">{t.logo ? <img src={t.logo} alt="" /> : <b>{t.short}</b>}</span></Fragment>)}</span>
               : <span class="pg-next-ico"><SportIcon slug={next.sport} /></span>}
-            <span class={`pg-badge ${next.confirmed ? 'is-on' : ''}`}>{next.live ? '● En direct' : next.confirmed ? '● En direct sur LSEI' : 'Au calendrier'}</span>
+            <span class={`pg-badge ${badgeCls(next)}`}>{badgeTxt(next)}</span>
           </span>
           <span class="pg-next-body">
             <span class="pg-next-sport">{next.kicker}</span>
@@ -226,10 +242,11 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
         {disciplines.filter((d) => counts[d.slug] || pastCounts[d.slug]).map((d) => (
           <button type="button" class="pg-fbtn" data-sport={d.slug} data-up={counts[d.slug]} data-past={pastCounts[d.slug]} style={`--dc:${d.colorVar}`} hidden={!counts[d.slug]}><SportIcon slug={d.slug} class="pg-fic" />{d.label} <b>{counts[d.slug]}</b></button>
         ))}
-        <span class="pg-legend"><span class="pg-dot is-on"></span>Direct annoncé <span class="pg-dot"></span>Au calendrier</span>
+        <span class="pg-legend"><span class="pg-dot is-on"></span>Direct annoncé <span class="pg-dot is-plan"></span>Diffusion prévue <span class="pg-dot"></span>Au calendrier</span>
       </div>
 
       <div id="pg-up" data-pane="up">
+        <p id="pg-hot" class="pg-hot" hidden={!hotList.length}><span class="pg-hot-dot"></span><b id="pg-hot-t">{hotLabel(hotList)}</b></p>
       <div id="pg-rt" class="pg-month" hidden>
         <h2 class="pg-month-h"><span>En ce moment</span></h2>
         <div id="pg-rt-list" class="pg-list"></div>
@@ -243,7 +260,7 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
           <h2 class="pg-month-h"><span>{m.label}</span><small>{m.list.length} rendez-vous</small></h2>
           <div class="pg-list">
             {m.list.map((e) => (
-              <article class={`pg-ev ${e.confirmed ? 'is-on' : ''}`} data-sport={e.sport} data-vid={e.vid} data-start={e.confirmed && e.date ? e.date.toISOString() : undefined} style={`--dc:${e.disc.colorVar}`}>
+              <article class={`pg-ev ${isHot(e) ? 'is-on' : ''}`} data-sport={e.sport} data-vid={e.vid} data-ev-day={e.day} data-start={e.confirmed && e.date ? e.date.toISOString() : undefined} data-when={e.date ? e.whenTxt.split(' · ')[0] : undefined} style={`--dc:${e.disc.colorVar}`}>
                 <div class="pg-date"><span class="pg-dow">{e.dow}</span><b>{e.num}</b><span class="pg-mon">{e.mon}</span></div>
                 {e.thumb && <a class="pg-thumb" href={e.link} target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"><img src={e.thumb} alt="" loading="lazy" onerror={onerr(e.thumb)} /></a>}
                 <div class="pg-body">
@@ -258,7 +275,7 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
                   <span class="pg-w">{e.whenTxt}{e.place && <> · <span class="pg-place">📍 {e.place}</span></>}</span>
                 </div>
                 <div class="pg-side">
-                  <span class={`pg-badge ${e.confirmed ? 'is-on' : ''}`}>{e.live ? '● En direct' : e.confirmed ? '● Direct annoncé' : 'Au calendrier'}</span>
+                  <span class={`pg-badge ${badgeCls(e)}`}>{badgeTxt(e)}</span>
                   {!e.live && <span class="pg-j" data-day={e.day}>J-<b data-j>—</b></span>}
                   <span class="pg-actions">
                     {e.page ? <a class="pg-btn pg-btn--go" href={e.page}>▸ {e.live ? 'Regarder' : 'Voir le match'}</a>
@@ -403,6 +420,13 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
     .pg-side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
     .pg-badge { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); white-space: nowrap; }
     .pg-badge.is-on { background: #e5231b; border-color: #e5231b; color: #fff; }
+    .pg-badge.is-plan { background: transparent; border-color: color-mix(in srgb, #e5231b 45%, transparent); color: #c41d16; }
+    .pg-dot.is-plan { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, #e5231b 55%, transparent); }
+    .pg-ev.pg-gone, .pg-month.pg-gone { display: none !important; }
+    .pg-hot { display: flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 10px 16px; border-radius: 10px; background: color-mix(in srgb, #e5231b 8%, var(--surface)); border: 1px solid color-mix(in srgb, #e5231b 30%, transparent); font-size: 15px; }
+    .pg-hot[hidden] { display: none; }
+    .pg-hot b { font-weight: 800; color: var(--ink); }
+    .pg-hot-dot { width: 10px; height: 10px; border-radius: 50%; background: #e5231b; flex: none; box-shadow: 0 0 0 4px color-mix(in srgb, #e5231b 20%, transparent); }
     .pg-j { font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--ink-faint); }
     .pg-j b { font-size: 26px; color: var(--ink); }
     .pg-actions { display: flex; gap: 6px; }
@@ -514,11 +538,48 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
           delete ev.dataset.badge0;
         });
       }
+      // « Direct annoncé » : seulement le PROCHAIN week-end de directs. Un direct terminé (vu en
+      // direct puis disparu de live.json, ou 3 h après son début) quitte la liste et le badge rouge
+      // passe aux directs suivants. Le bandeau au-dessus de la liste suit (« 3 directs annoncés »).
+      var seenLive = {}, lastLive = {};
+      function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+      function promote() {
+        var now = Date.now(), cards = [].slice.call(document.querySelectorAll('#pg-up .pg-month[data-month] .pg-ev[data-start]'));
+        var rest = cards.filter(function (ev) {
+          var t = new Date(ev.getAttribute('data-start')).getTime(), v = ev.getAttribute('data-vid');
+          var ended = now >= t + 3 * 3600000 || (reliable && v && seenLive[v] && !lastLive[v]);
+          ev.classList.toggle('pg-gone', !!ended); return !ended;
+        });
+        document.querySelectorAll('#pg-up .pg-month[data-month]').forEach(function (mo) {
+          var evs = mo.querySelectorAll('.pg-ev'); mo.classList.toggle('pg-gone', evs.length > 0 && mo.querySelectorAll('.pg-ev.pg-gone').length === evs.length);
+        });
+        var isLive = function (ev) { var b = ev.querySelector('.pg-badge'); return !!(b && b.textContent.indexOf('En direct') !== -1); };
+        var first = rest.filter(function (ev) { return !isLive(ev); })[0], d0 = first ? first.getAttribute('data-ev-day') : '', d1 = d0 ? addDays(d0, 3) : '';
+        var hot = [];
+        rest.forEach(function (ev) {
+          var day = ev.getAttribute('data-ev-day'), live = isLive(ev), on = live || (d0 && day >= d0 && day <= d1);
+          ev.classList.toggle('is-on', !!on);
+          if (on && !live) hot.push(ev);
+          if (live) return;
+          var bd = ev.querySelector('.pg-badge'); if (!bd) return;
+          bd.textContent = on ? '● Direct annoncé' : 'Diffusion prévue';
+          bd.classList.toggle('is-on', !!on); bd.classList.toggle('is-plan', !on);
+          if (ev.dataset.badge0) ev.dataset.badge0 = bd.textContent;
+        });
+        var box = document.getElementById('pg-hot'), tx = document.getElementById('pg-hot-t'); if (!box || !tx) return;
+        if (!hot.length) { box.hidden = true; return; }
+        var a = hot[0], z = hot[hot.length - 1], when;
+        if (a.getAttribute('data-ev-day') === z.getAttribute('data-ev-day')) when = a.getAttribute('data-when') || '';
+        else when = a.querySelector('.pg-date b').textContent + '-' + z.querySelector('.pg-date b').textContent + ' ' + z.querySelector('.pg-mon').textContent.toLowerCase();
+        tx.textContent = (hot.length > 1 ? hot.length + ' directs annoncés' : 'Direct annoncé') + ' · ' + when;
+        box.hidden = false;
+      }
       function sync() {
         fetch('/live.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
           reliable = !!d && d.error !== true;
-          if (!d) { markStarted(); return; }
+          if (!d) { markStarted(); promote(); return; }
           var liveIds = {}; (d.lives || []).forEach(function (l) { liveIds[l.id] = 1; });
+          if (reliable) { lastLive = liveIds; Object.keys(liveIds).forEach(function (k) { seenLive[k] = 1; }); }
           var known = {}; document.querySelectorAll('.pg-ev[data-vid]').forEach(function (x) { var v = x.getAttribute('data-vid'); if (v) known[v] = x; });
           list.innerHTML = ''; var added = 0;
           (d.lives || []).forEach(function (l) {
@@ -537,11 +598,11 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
           });
           host.hidden = !added;
           if (reliable) restoreEnded(liveIds);
-          markStarted();
-        }).catch(function () { reliable = false; markStarted(); });
+          markStarted(); promote();
+        }).catch(function () { reliable = false; markStarted(); promote(); });
       }
       sync(); setInterval(sync, 60000);
-      markStarted(); setInterval(markStarted, 60000);
+      markStarted(); promote(); setInterval(function () { markStarted(); promote(); }, 60000);
     })();
   </script>
 </Base>
