@@ -4,11 +4,15 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-01 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-03 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Pages sports : titres propres, 2 colonnes téléphone, boutons Compétitions ; /clubs/ ; titres catégories ; bowling « édition terminée » |
+| **Dernier push** | Bloc « Le week-end sport » : plus de trou le vendredi, date avec le vendredi, basket en grand, matchs de semaine rattachés |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (14 pages : palets téléphone, bowling, basket, catégories billard, recherche) |
+| **Build local** | aperçu dev vérifié (/week-end/2026-10-09/ ordinateur + téléphone, liste des week-ends, accueil) |
+
+## 🟢 Mise à jour du 03/12/2026 — bloc « Le week-end sport » (avant Fougères – Challans du 4/12)
+`src/lib/weekend.ts` : (1) `currentWeekend()` garde le dernier week-end **21 jours** (avant 14) → le bloc ne disparaît plus le vendredi soir pendant le direct, il est remplacé dès que le week-end suivant a un résultat ou une vidéo ; (2) `weekendLabel(k, fromFriday)` : « 4-6 décembre » s'il y a un match ou une vidéo le vendredi ; (3) basket : `fridayOf(date, 2)` → un match du mardi/mercredi est rattaché au week-end précédent, avec son jour dans l'intitulé (« · mardi 15 ») ; vidéos rattachées jusqu'au mercredi ; `WeekendGame` porte `date`, `homeLogo`, `awayLogo`. `WeekendBlock.astro` : sans finale de billard, les matchs de Fougères passent **en grand** (cartes avec logos, score, vainqueur en orange, `.wk-bug--bas`).
+Calendrier des mises à jour automatiques : 10 h 30 et 17 h (refresh-data.yml) ; score basket = nm1.ffbb.com.
 
 ## 🟢 Mise à jour du 01/12/2026 (3) — audit des pages sports, lots A à C
 **Lot A** : nouveau `src/lib/niceTitle.ts` (`niceTitle()` : titre YouTube → titre lisible, affiche « A vs B » en tête, saison/dates retirées ; `niceCase()` : MAJUSCULES → casse normale, sigles FC/CDF/NM1/TN2 gardés, petits mots en minuscules ; un morceau déjà en casse normale n'est pas retouché). Utilisé par `VideoGrid.astro` (toutes les pages vidéos : sports, vidéothèque, catégories billard) et `recherche.astro` (titres des résultats ; la recherche porte toujours sur le titre brut). `VideoGrid` : classe `cards--v vgrid` → 2 vignettes par ligne sur téléphone (palets : 11 300 → 5 700 px). Pages sport (`disciplines/[slug]/[...page].astro`, hors billard) : boutons « Compétitions » (`compChips`, compétition = 1er morceau du titre, ≥ 2 vidéos, ≥ 2 compétitions, 6 max) → `/recherche/?q=…`. Le filtre Saison existait déjà.

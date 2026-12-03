@@ -24,7 +24,11 @@ for (const ev of w.billard) {
     else smalls.push({ cat: f.comp, sport: 'billard', win: f.winner.name, winHref: f.winner.href, lose: f.runner.name, loseHref: f.runner.href, score: `${f.sW}-${f.sL}` });
   }
 }
+// 03/12/2026 : sans finale de billard ce week-end, le basket passe EN GRAND (logos + score),
+// au lieu d'une petite ligne seule dans le bandeau.
+const basketBig = bigs.length === 0 ? w.basket.slice(0, 2) : [];
 for (const g of w.basket) {
+  if (basketBig.includes(g)) continue;
   const homeWon = g.homeScore >= g.awayScore;
   smalls.push({
     cat: `Basket · ${g.label.replace(/Journée\s*/i, 'J')}`, sport: 'basket',
@@ -32,7 +36,7 @@ for (const g of w.basket) {
     score: homeWon ? `${g.homeScore}-${g.awayScore}` : `${g.awayScore}-${g.homeScore}`,
   });
 }
-const hasResults = bigs.length > 0 || smalls.length > 0;
+const hasResults = bigs.length > 0 || basketBig.length > 0 || smalls.length > 0;
 const evTitles = [...new Set(w.billard.map((e) => [e.title, e.city].filter(Boolean).join(' · ')))];
 const kick = ['Le week-end sport', ...evTitles].join(' · ');
 
@@ -84,6 +88,25 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
           </div>
         </div>
       ))}
+    </div>
+  )}
+
+  {basketBig.length > 0 && (
+    <div class:list={['wk-big', { 'wk-big--one': basketBig.length === 1 }]}>
+      {basketBig.map((g) => {
+        const hW = g.homeScore > g.awayScore;
+        return (
+          <div class="wk-bug wk-bug--bas">
+            <div class="wk-bug-c">{g.label}<em>Basket</em></div>
+            <div class="wk-bug-r">
+              <span class:list={['wk-bug-n', { 'is-lo': !hW }]}>{g.homeLogo && <img class="wk-bug-lg" src={g.homeLogo} alt="" />}{g.home}</span>
+              <span class:list={['wk-bug-s', { 'is-w': hW }]}>{g.homeScore}</span>
+              <span class:list={['wk-bug-n', { 'is-lo': hW }]}>{g.awayLogo && <img class="wk-bug-lg" src={g.awayLogo} alt="" />}{g.away}</span>
+              <span class:list={['wk-bug-s', { 'is-w': !hW }]}>{g.awayScore}</span>
+            </div>
+          </div>
+        );
+      })}
     </div>
   )}
 
@@ -171,6 +194,11 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
   a.wk-bug-n:hover { text-decoration: underline; text-underline-offset: 4px; }
   .wk-bug-s { font-family: var(--display); font-weight: 700; font-size: 26px; min-width: 46px; text-align: center; padding: 2px 0; border-radius: 8px; background: rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
   .wk-bug-s.is-w { background: var(--accent); }
+  .wk-bug--bas .wk-bug-c { color: #FFB27A; }
+  .wk-bug--bas .wk-bug-s.is-w { background: #C2561A; }
+  .wk-bug--bas .wk-bug-n { display: inline-flex; align-items: center; gap: 12px; }
+  .wk-bug-lg { width: 40px; height: 40px; object-fit: contain; flex: none; background: rgba(255,255,255,.92); border-radius: 50%; padding: 4px; }
+  @media (max-width: 600px) { .wk-bug-lg { width: 32px; height: 32px; } }
 
   /* autres catégories + basket */
   .wk-small { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }

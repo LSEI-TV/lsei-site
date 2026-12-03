@@ -10,6 +10,7 @@
 // ============================================================
 import { getReplays, isResume, type Video } from './youtube';
 import { poolCalendar, cdfCalendar, nmClubBy } from '../data/basket';
+import { assetExists } from './publicAssets';
 
 /** Premier week-end pris en compte (saison 2026-2027) : évite des centaines de pages d'archives. */
 export const WEEKEND_START = '2026-09-01';
@@ -32,7 +33,7 @@ const COMPS: { key: string; label: string; root: string }[] = [
 export interface WeekendPerson { name: string; href?: string }
 export interface WeekendFinal { comp: string; winner: WeekendPerson; runner: WeekendPerson; sW: number; sL: number }
 export interface WeekendEvent { title: string; city?: string; finals: WeekendFinal[] }
-export interface WeekendGame { home: string; away: string; homeScore: number; awayScore: number; label: string; fougeresWon: boolean }
+export interface WeekendGame { home: string; away: string; homeScore: number; awayScore: number; label: string; fougeresWon: boolean; date: string; homeLogo?: string; awayLogo?: string }
 export interface Weekend {
   key: string;          // vendredi du week-end, AAAA-MM-JJ (adresse de la page)
   label: string;        // « 21-22 novembre 2026 »
@@ -54,9 +55,11 @@ function fridayOf(day: string, extraDays = 0): string | null {
 }
 /** Saison sportive d'un jour, au format des vidéos : « 2026/2027 » (bascule au 1er août). */
 const seasonOfDay = (day: string) => { const d = parse(day), y = d.getUTCFullYear(), s = d.getUTCMonth() >= 7 ? y : y - 1; return `${s}/${s + 1}`; };
+const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-function weekendLabel(fri: string): string {
-  const s = new Date(parse(fri).getTime() + DAY), u = new Date(s.getTime() + DAY);
+function weekendLabel(fri: string, fromFriday = false): string {
+  // 03/12/2026 : « 4-6 décembre » quand il y a du sport le vendredi (match de Fougères), sinon « 5-6 ».
+  const s = new Date(parse(fri).getTime() + (fromFriday ? 0 : DAY)), u = new Date(parse(fri).getTime() + 2 * DAY);
   const same = s.getUTCMonth() === u.getUTCMonth();
   return same
     ? `${s.getUTCDate()}-${u.getUTCDate()} ${MONTHS[u.getUTCMonth()]} ${u.getUTCFullYear()}`
@@ -118,13 +121,19 @@ function basketByWeekend(): Map<string, WeekendGame[]> {
   ];
   for (const m of games) {
     if (m.homeScore == null || m.awayScore == null || m.date < WEEKEND_START) continue;
-    const fri = fridayOf(m.date);
+    // 03/12/2026 : un match du mardi ou du mercredi (ex. Fougères – Angers, mardi 15/12) est
+    // rattaché au week-end qui le précède, avec son jour dans l'intitulé.
+    const fri = fridayOf(m.date, 2);
     if (!fri) continue;
+    const back = Math.round((parse(m.date).getTime() - parse(fri).getTime()) / DAY);
+    const midweek = back >= 4 ? ` · ${DAYS[parse(m.date).getUTCDay()]} ${parse(m.date).getUTCDate()}` : '';
     const homeF = m.homeSlug === 'fougeres';
+    const logo = (sl: string) => { const l = nmClubBy(sl)?.logo; return l && assetExists(l) ? l : undefined; };
     const g: WeekendGame = {
       home: nmClubBy(m.homeSlug)?.name ?? m.homeSlug, away: nmClubBy(m.awaySlug)?.name ?? m.awaySlug,
-      homeScore: m.homeScore, awayScore: m.awayScore, label: m.lab,
+      homeScore: m.homeScore, awayScore: m.awayScore, label: m.lab + midweek,
       fougeresWon: homeF ? m.homeScore > m.awayScore : m.awayScore > m.homeScore,
+      date: m.date.slice(0, 10), homeLogo: logo(m.homeSlug), awayLogo: logo(m.awaySlug),
     };
     out.set(fri, [...(out.get(fri) ?? []), g]);
   }
@@ -139,7 +148,7 @@ export function getWeekends(): Promise<Weekend[]> {
     const vids = new Map<string, Video[]>();
     for (const v of await getReplays()) {
       if (!v.date || v.date.slice(0, 10) < WEEKEND_START) continue;
-      const fri = fridayOf(v.date.slice(0, 10), 1);   // vidéos publiées jusqu'au mardi
+      const fri = fridayOf(v.date.slice(0, 10), 2);   // vidéos publiées jusqu'au mercredi (match du mardi compris)
       // Archives mises en ligne ce week-end-là (autre saison dans le titre/playlist) : ce ne sont
       // pas des matchs du week-end → exclues (ex. 41 vidéos d'archives le 5-6 septembre 2026).
       if (fri && v.season && v.season !== seasonOfDay(fri)) continue;
@@ -152,8 +161,10 @@ export function getWeekends(): Promise<Weekend[]> {
       .sort((a, b) => (a < b ? 1 : -1))
       .map((k) => {
         const v = (vids.get(k) ?? []).sort((a, b) => (a.date! < b.date! ? 1 : -1));
+        const bsk_ = bsk.get(k) ?? [];
+        const friday = bsk_.some((g) => g.date === k) || v.some((x) => x.date!.slice(0, 10) === k);
         return {
-          key: k, label: weekendLabel(k),
+          key: k, label: weekendLabel(k, friday),
           billard: bil.get(k) ?? [], basket: bsk.get(k) ?? [],
           resumes: v.filter((x) => isResume(x)), matches: v.filter((x) => !isResume(x)),
         };
@@ -161,12 +172,13 @@ export function getWeekends(): Promise<Weekend[]> {
   })());
 }
 
-/** Week-end à mettre en avant sur l'accueil : le dernier qui a des résultats ou des vidéos,
- *  pendant 2 semaines au plus (un week-end sans sport ne vide donc pas l'accueil aussitôt). */
+/** Week-end à mettre en avant sur l'accueil : le dernier qui a des résultats ou des vidéos.
+ *  03/12/2026 : il reste affiché jusqu'à ce que le week-end suivant ait du contenu (21 jours au plus,
+ *  avant : 14) — sinon le bloc disparaissait le vendredi soir, pendant le direct du week-end. */
 export async function currentWeekend(): Promise<Weekend | null> {
   const [w] = await getWeekends();
   if (!w) return null;
-  return Date.now() - parse(w.key).getTime() < 14 * DAY ? w : null;
+  return Date.now() - parse(w.key).getTime() < 21 * DAY ? w : null;
 }
 
 // ---------- lien résumé ↔ match en intégral (même match) ----------
