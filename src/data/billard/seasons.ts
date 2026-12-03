@@ -114,19 +114,33 @@ export const roster2627: RosterEntry[] = [
 // l'étape précédente) — voir ./mastersGuests. Clé = slug de l'étape (cf. cal2627).
 export { mastersGuests2627 } from './mastersGuests';
 
+// FICHES EN DOUBLE : un même joueur peut avoir deux identifiants Cuescore (ancien compte / nouveau
+// compte). On rattache l'ancien au nouveau pour n'avoir qu'UNE fiche carrière. Fusion validée par
+// Marc au cas par cas (04/12/2026 : Levent Afyon, 134323 → 35337961).
+const PLAYER_ID_ALIASES: Record<number, number> = { 134323: 35337961 };
+function fixIds<T>(node: T): T {
+  if (Array.isArray(node)) return node.map(fixIds) as unknown as T;
+  if (node && typeof node === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) out[k] = typeof v === 'number' && PLAYER_ID_ALIASES[v] ? PLAYER_ID_ALIASES[v] : fixIds(v);
+    return out as T;
+  }
+  return node;
+}
+
 // La plus récente en premier.
 export const seasons: Season[] = [
-  { slug: '2026-2027', label: '2026 / 2027', short: '26/27', status: 'current', competition: 'Blackball Master', calendar: cal2627, roster: roster2627, results: r2627 as ResultsData },
-  { slug: '2025-2026', label: '2025 / 2026', short: '25/26', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2526 as ResultsData), results: r2526 as ResultsData },
-  { slug: '2024-2025', label: '2024 / 2025', short: '24/25', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2425 as ResultsData), results: r2425 as ResultsData },
-  { slug: '2023-2024', label: '2023 / 2024', short: '23/24', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2324 as ResultsData), results: r2324 as ResultsData },
-  { slug: '2022-2023', label: '2022 / 2023', short: '22/23', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2223 as ResultsData), results: r2223 as ResultsData },
-  { slug: '2021-2022', label: '2021 / 2022', short: '21/22', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2122 as ResultsData), results: r2122 as ResultsData },
-  { slug: '2019-2020', label: '2019 / 2020', short: '19/20', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1920 as ResultsData), results: r1920 as ResultsData },
-  { slug: '2018-2019', label: '2018 / 2019', short: '18/19', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1819 as ResultsData), results: r1819 as ResultsData },
-  { slug: '2017-2018', label: '2017 / 2018', short: '17/18', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1718 as ResultsData), results: r1718 as ResultsData },
-  { slug: '2016-2017', label: '2016 / 2017', short: '16/17', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1617 as ResultsData), results: r1617 as ResultsData },
-  { slug: '2015-2016', label: '2015 / 2016', short: '15/16', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1516 as ResultsData), results: r1516 as ResultsData },
+  { slug: '2026-2027', label: '2026 / 2027', short: '26/27', status: 'current', competition: 'Blackball Master', calendar: cal2627, roster: roster2627, results: fixIds(r2627 as ResultsData) },
+  { slug: '2025-2026', label: '2025 / 2026', short: '25/26', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2526 as ResultsData), results: fixIds(r2526 as ResultsData) },
+  { slug: '2024-2025', label: '2024 / 2025', short: '24/25', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2425 as ResultsData), results: fixIds(r2425 as ResultsData) },
+  { slug: '2023-2024', label: '2023 / 2024', short: '23/24', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2324 as ResultsData), results: fixIds(r2324 as ResultsData) },
+  { slug: '2022-2023', label: '2022 / 2023', short: '22/23', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2223 as ResultsData), results: fixIds(r2223 as ResultsData) },
+  { slug: '2021-2022', label: '2021 / 2022', short: '21/22', status: 'past', competition: 'Blackball Master', calendar: calFrom(r2122 as ResultsData), results: fixIds(r2122 as ResultsData) },
+  { slug: '2019-2020', label: '2019 / 2020', short: '19/20', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1920 as ResultsData), results: fixIds(r1920 as ResultsData) },
+  { slug: '2018-2019', label: '2018 / 2019', short: '18/19', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1819 as ResultsData), results: fixIds(r1819 as ResultsData) },
+  { slug: '2017-2018', label: '2017 / 2018', short: '17/18', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1718 as ResultsData), results: fixIds(r1718 as ResultsData) },
+  { slug: '2016-2017', label: '2016 / 2017', short: '16/17', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1617 as ResultsData), results: fixIds(r1617 as ResultsData) },
+  { slug: '2015-2016', label: '2015 / 2016', short: '15/16', status: 'past', competition: 'Blackball Master', calendar: calFrom(r1516 as ResultsData), results: fixIds(r1516 as ResultsData) },
 ];
 
 // Saison par défaut = la plus récente qui a des résultats.

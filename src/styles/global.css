@@ -175,6 +175,17 @@ nav.main a {
 }
 nav.main a:hover { color: var(--ink); border-color: var(--line-strong); }
 nav.main a.active { color: var(--ink); border-color: var(--accent); }
+/* Menu déroulant « Disciplines » (ordinateur) — survol ou focus clavier. */
+.nav-dd { position: relative; display: flex; align-items: center; align-self: stretch; }
+.nav-dd-ar { font-size: 10px; opacity: .6; }
+.nav-dd-panel { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: none; grid-template-columns: repeat(3, max-content); gap: 6px 34px; padding: 20px 24px 14px; background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 18px 40px rgba(10,14,26,.16); z-index: 50; }
+.nav-dd:hover .nav-dd-panel, .nav-dd:focus-within .nav-dd-panel { display: grid; }
+.nav-dd-col { display: flex; flex-direction: column; gap: 2px; }
+nav.main .nav-dd-panel a { border: 0; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; text-transform: none; letter-spacing: 0; }
+nav.main .nav-dd-panel a:hover, nav.main .nav-dd-panel a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+nav.main .nav-dd-panel .nav-dd-h { font-size: 15px; font-weight: 800; color: var(--ink); padding: 0 0 6px 10px; margin-bottom: 4px; border-left: 4px solid var(--dc, var(--line-strong)); border-radius: 0; }
+.nav-dd-h--plain { display: block; }
+nav.main .nav-dd-panel .nav-dd-all { grid-column: 1 / -1; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); border-radius: 0; font-weight: 700; color: var(--ink); }
 .mast-actions { display: flex; align-items: center; gap: 14px; }
 .search-link {
   display: inline-flex; align-items: center; justify-content: center;

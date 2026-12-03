@@ -11,6 +11,7 @@ import channelBillard from '../../data/billard/channel-billard.json';
 import { replayInfo, compKeyOf, seasonOf, tournamentHint } from '../../lib/replayMatch';
 import { matchAffiche } from '../../lib/matchAffiche';
 import MatchAffiche from '../../components/MatchAffiche.astro';
+import { niceTitle as niceVid } from '../../lib/niceTitle';
 
 export async function getStaticPaths() {
   const videos = await getReplays();
@@ -83,14 +84,15 @@ const pageDesc = upcoming
 const all = await getReplays({ discipline: video.discipline });
 // « Autres vidéos de ce tournoi » : même catégorie, même saison, même tournoi (TNx / Championnat de France).
 const hint = info ? tournamentHint(video.title) : {};
-const sameEvent = info && info.season && (hint.level || hint.kind)
+const sameEventAll = info && info.season && (hint.level || hint.kind)
   ? all.filter((v) => v.id !== video.id && compKeyOf(v.title) === info.compKey && seasonOf(v.title, v.date) === info.season!.slug
-      && JSON.stringify(tournamentHint(v.title)) === JSON.stringify(hint)).slice(0, 6)
+      && JSON.stringify(tournamentHint(v.title)) === JSON.stringify(hint))
   : [];
+const sameEvent = sameEventAll.slice(0, 6);
 // Audit navigation 01/12/2026 (lot 3) : titre LISIBLE au lieu du titre YouTube brut
 // (« 🎱 26-27 | BLACKBALL MASTERS | 1/2 Finale – TN2 | LAMBERT vs COZ » → « Christophe Lambert – Pierre Damien Coz · 1/2 finale · TN2 Albi »).
 const _ctx = affiche?.sport === 'basket'
-  ? (affiche.round ? `NM1 · Journée ${affiche.round}` : '')
+  ? (affiche.round ? `NM1 · Journée ${affiche.round}` : (video.when || ''))
   : info?.match ? [info.match.phase, info.match.tournament].filter(Boolean).join(' · ') : '';
 const _rawClean = (video.title || '').split('|').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '').trim()).filter((x) => x && !/^\d{2}[-/]\d{2}$/.test(x)).join(' · ');
 // Mots tout en MAJUSCULES (noms Cuescore, titres YouTube) → « Lambert », sans toucher aux sigles avec chiffres (TN2, NM1).
@@ -109,6 +111,26 @@ const rpSeason = seasonOf(video.title, video.date)?.replace('-', '/') ?? null;
 const isRes = !upcoming && isResume(video);
 const twin = upcoming ? null : await counterpartOf(video);
 const rpDur = (() => { const m = String(video.duration || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?/); if (!m || (!m[1] && !m[2])) return null; const h = +(m[1] || 0), mn = +(m[2] || 0); return h ? `${h} h ${String(mn).padStart(2, '0')}` : `${mn} min`; })();
+// Navigation 04/12/2026 : « match précédent / suivant » dans la même série (billard : même tournoi ;
+// basket : matchs de la saison ; autres sports : même compétition et même saison), par date.
+const _isMatch = (v: any) => /\svs?\.?\s/i.test(v.title || '') && !isResume(v);
+const _comp = (t: string) => (t || '').split('|').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '').trim()).filter((x) => x && !/^\d{2}[-/]\d{2}$|^\d{4}$/.test(x))[0] || '';
+const _series = upcoming || isRes ? [] : (
+  info ? [video, ...sameEventAll].filter(_isMatch)
+  : video.discipline === 'basket' ? all.filter((v) => _isMatch(v) && seasonOf(v.title, v.date) === seasonOf(video.title, video.date))
+  : all.filter((v) => seasonOf(v.title, v.date) === seasonOf(video.title, video.date) && _comp(v.title) && _comp(v.title) === _comp(video.title))
+).filter((v, i, a) => v.date && a.findIndex((x) => x.id === v.id) === i).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.id.localeCompare(b.id));
+const _pos = _series.findIndex((v) => v.id === video.id);
+const prevV = _pos > 0 ? _series[_pos - 1] : null;
+const nextV = _pos >= 0 && _pos < _series.length - 1 ? _series[_pos + 1] : null;
+// Retour vers la compétition (tournoi, classement, page du championnat).
+const backLinks: { label: string; href: string }[] = info
+  ? [
+      ...(info.match ? [{ label: info.match.tournament, href: info.match.tHref }] : info.event ? [{ label: info.event.tournament, href: info.event.tHref }] : []),
+      ...(info.season ? [{ label: `Classement ${info.compLabel}`, href: `${info.season.href}classement/` }] : []),
+    ]
+  : video.discipline === 'basket' ? [{ label: 'Basket NM1 : classement et calendrier', href: '/basket/' }]
+  : [{ label: `${d.name} : toutes les vidéos`, href: `/disciplines/${d.slug}/` }];
 const related = all.filter((v) => v.id !== video.id && !sameEvent.some((x) => x.id === v.id)).slice(0, 3);
 
 // Données structurées vidéo (SEO) : permet à Google d'afficher la vidéo
@@ -182,6 +204,9 @@ const videoLd = {
             {fiches.map((f) => <a class="rp-fiche" href={f.href} style={`--c:${d.colorVar}`}>{f.name}<span aria-hidden="true">→</span></a>)}
           </nav>
         )}
+        <nav class="rp-back" aria-label="Retour à la compétition">
+          {backLinks.map((b) => <a href={b.href}><span aria-hidden="true">‹</span> {b.label}</a>)}
+        </nav>
         <div class="rp-actions">
           {twin && <a class="rp-twin" href={`/replay/${twin.id}/`}>{isRes ? 'Voir le match en intégral' : 'Voir le résumé'}</a>}
           <a class="rp-yt" href={`https://www.youtube.com/watch?v=${video.id}`} rel="noopener">Voir sur YouTube</a>
@@ -190,6 +215,14 @@ const videoLd = {
       </div>
     </div>
   </section>
+  {(prevV || nextV) && (
+    <nav class="rp-pn" aria-label="Match précédent et match suivant" style={`--c:${d.colorVar}`}>
+      <div class="wrap rp-pn-in">
+        {prevV ? <a class="rp-pn-a" href={`/replay/${prevV.id}/`}><span class="rp-pn-k">‹ Match précédent</span><b>{niceVid(prevV.title)}</b></a> : <span></span>}
+        {nextV ? <a class="rp-pn-a rp-pn-a--next" href={`/replay/${nextV.id}/`}><span class="rp-pn-k">Match suivant ›</span><b>{niceVid(nextV.title)}</b></a> : <span></span>}
+      </div>
+    </nav>
+  )}
   <section class="section rp-below">
     <div class:list={['wrap', 'watch', { 'watch--solo': !hasMain }]}>
       {hasMain && <div class="watch-main">
@@ -250,7 +283,7 @@ const videoLd = {
           <Fragment>
             <h2>Autres vidéos de ce tournoi</h2>
             <ul class="rp-event">
-              {sameEvent.map((v) => <li><a href={`/replay/${v.id}`}>{v.title.replace(/^\S*\s*\d{2}-\d{2}\s*\|\s*/, '')}</a></li>)}
+              {sameEvent.map((v) => <li><a href={`/replay/${v.id}`}>{niceVid(v.title)}</a></li>)}
             </ul>
           </Fragment>
         )}
@@ -260,7 +293,7 @@ const videoLd = {
             <a href={`/replay/${v.id}`} class="card" style={`--dc:${d.colorVar}`}>
               <Thumb from={d.from} to={d.to} caption={v.caption} image={v.thumb} alt={v.title} />
               <div class="kicker">{v.kicker}</div>
-              <h3>{v.title}</h3>
+              <h3>{niceVid(v.title)}</h3>
               <div class="meta"><span>{v.when}</span>{v.views && <Fragment><span class="sep"></span><span class="mono">{v.views} vues</span></Fragment>}</div>
             </a>
           ))}
@@ -311,6 +344,17 @@ const videoLd = {
   .rp-stage .rp-fiches { margin-top: 16px; }
   .rp-stage .rp-fiches-k { color: rgba(255,255,255,.65); }
   .rp-stage .rp-fiche { color: #fff; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
+  .rp-back { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .rp-back a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .rp-back a:hover, .rp-back a:focus-visible { background: #fff; color: #0A0E1A; border-color: #fff; }
+  .rp-pn { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .rp-pn-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  .rp-pn-a { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .rp-pn-a--next { text-align: right; }
+  .rp-pn-a:hover, .rp-pn-a:focus-visible { border-color: var(--c); }
+  .rp-pn-k { font-size: 12px; font-weight: 800; color: var(--c); }
+  .rp-pn-a b { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 600px) { .rp-pn-a b { white-space: normal; font-size: 13px; } }
   .rp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; }
   .rp-yt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; color: #0A0E1A; font-weight: 800; font-size: 14px; text-decoration: none; }
   .rp-yt:hover { background: color-mix(in srgb, #fff 85%, var(--c)); }

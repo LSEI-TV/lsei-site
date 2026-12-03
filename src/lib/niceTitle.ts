@@ -32,10 +32,10 @@ export function niceCase(s: string): string {
 export function niceTitle(title: string): string {
   const parts = (title || '').split('|').map(clean).filter((p) => p && !isSeasonOrDate(p));
   if (!parts.length) return niceCase(clean(title || ''));
-  const head = parts.find((p) => /\svs\.?\s/i.test(p)) ?? parts[parts.length - 1];
+  const head = parts.find((p) => /\svs?\.?\s/i.test(p)) ?? parts[parts.length - 1];
   const rest = parts.filter((p) => p !== head);
   // Un morceau déjà écrit en casse normale (« Pays de Fougères Basket vs JSA Bordeaux ») reste tel quel ;
   // seuls les morceaux tout en MAJUSCULES (hors « vs ») sont remis en casse normale.
-  const fix = (p: string) => (/\p{Ll}/u.test(p.replace(/\bvs\.?\b/gi, '')) ? p : niceCase(p));
+  const fix = (p: string) => (/\p{Ll}/u.test(p.replace(/\bvs?\.?\b/gi, '')) ? p : niceCase(p));
   return [head, ...rest].map(fix).join(' · ');
 }

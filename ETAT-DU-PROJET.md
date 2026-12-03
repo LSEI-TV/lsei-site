@@ -6,9 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Programme : ajout du Tournoi des Champions palets (2/01/2027) et des finales Coupe de Région Bretagne foot (12-13/06/2027, Ploufragan) |
+| **Dernier push** | Navigation (3 lots) : pages de match, menu Disciplines déroulant, page Basket, Recherche allégée + fusion des fiches Levent Afyon |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/programme/ : 2 nouveaux rendez-vous « Au calendrier ») |
+| **Build local** | aperçu dev vérifié (replay basket/billard, menu déroulant, /basket/ téléphone, /recherche/?q=lambert, fiche levent-afyon) |
+
+## 🟢 Mise à jour du 04/12/2026 (3) — navigation, 3 lots + fusion Levent Afyon
+- **Pages de match** (`src/pages/replay/[id].astro`) : titres lisibles (niceTitle) dans « Autres vidéos de ce tournoi » et « Dans la même discipline » ; bandeau « Match précédent / Match suivant » (`.rp-pn` : billard = même tournoi, basket = saison, autres = même compétition) ; liens de retour `.rp-back` (tournoi, classement, hub basket) ; basket sans journée → date dans le titre (plus de titres en double). `niceTitle.ts` reconnaît aussi « A v B ».
+- **Menu « Disciplines » déroulant** sur ordinateur (`Header.astro` `.nav-dd`, styles dans `global.css`) : Billard Blackball (classements Masters/Femmes de la saison vitrine), Basket NM1, autres sports.
+- **Page Basket** : raccourcis `.nb-jump` (Clubs, Classement, Matchs, Vidéos, Pays de Fougères) ; calendrier ouvert sur « En ce moment » (−10 j / +14 j), bouton « Toute la saison ». Ancres `#classement`, `#matchs`.
+- **Recherche** : index sorti de la page → `src/pages/recherche-index.json.ts` (chargé par fetch).
+- **Levent Afyon** : 2 identifiants Cuescore (134323 ancien, 35337961 actuel) fusionnés via `PLAYER_ID_ALIASES` + `fixIds()` dans `src/data/billard/seasons.ts` (validé par Marc). Fiche unique `/billard/joueur/levent-afyon/` ; `levent-afyon-2` redirigée en 301 dans `public/.htaccess`.
 
 ## 🟢 Mise à jour du 04/12/2026 (2) — Programme : rendez-vous ajoutés
 - Tournoi des Champions (palets) : les éditions `upcoming` de `src/data/palets/tournoi-champions.ts` s'affichent seules sur /programme/ (lien « Voir le tournoi »).

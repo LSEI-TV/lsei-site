@@ -7,3 +7,6 @@
 # expose l'arborescence et se fait indexer par Google. Un dossier d'assets sans
 # index renvoie désormais 403 (les fichiers eux-mêmes restent accessibles).
 Options -Indexes
+
+# Fiches joueurs fusionnees : l ancienne adresse renvoie vers la fiche unique (04/12/2026).
+RedirectMatch 301 ^/billard/joueur/levent-afyon-2/?$ /billard/joueur/levent-afyon/

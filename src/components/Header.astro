@@ -1,9 +1,13 @@
 ---
 import SocialLinks from './SocialLinks.astro';
 import Logo from './Logo.astro';
+import { showcaseSeason } from '../data/billard/seasons';
+import { femmesShowcaseSeason } from '../data/billard/seasonsFemmes';
 
 interface Props { active?: string }
 const { active } = Astro.props;
+// Menu « Disciplines » : liens directs vers le classement de la saison vitrine (Masters, Femmes).
+const _ms = showcaseSeason(), _fs = femmesShowcaseSeason();
 
 // Date du jour, format « Dim. 12 juil. »
 const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -37,7 +41,33 @@ today = today.charAt(0).toUpperCase() + today.slice(1);
       <a href="/" class={active === 'direct' ? 'active' : ''}>Accueil</a>
       <a href="/programme" class={active === 'programme' ? 'active' : ''}>Programme</a>
       <a href="/videotheque" class={active === 'replays' ? 'active' : ''}>Vidéothèque</a>
-      <a href="/disciplines" class={active === 'disciplines' ? 'active' : ''}>Disciplines</a>
+      {/* Navigation 04/12/2026 : menu déroulant (survol ou clavier) → accès direct aux sports, sans page intermédiaire */}
+      <div class="nav-dd">
+        <a href="/disciplines" class={active === 'disciplines' ? 'active' : ''} aria-haspopup="true">Disciplines <span class="nav-dd-ar" aria-hidden="true">▾</span></a>
+        <div class="nav-dd-panel">
+          <div class="nav-dd-col">
+            <a class="nav-dd-h" href="/billard/blackball/" style="--dc:var(--c-billard)">Billard Blackball</a>
+            <a href={`/billard/saison/${_ms.slug}/classement/`}>Masters : classement</a>
+            <a href={`/femmes/saison/${_fs.slug}/classement/`}>Femmes : classement</a>
+            <a href="/billard/blackball/">Toutes les catégories</a>
+          </div>
+          <div class="nav-dd-col">
+            <a class="nav-dd-h" href="/basket/" style="--dc:var(--c-basket)">Basket NM1</a>
+            <a href="/clubs/fougeres/">Pays de Fougères</a>
+            <a href="/basket/#classement">Classement</a>
+            <a href="/basket/#matchs">Calendrier et résultats</a>
+          </div>
+          <div class="nav-dd-col">
+            <span class="nav-dd-h nav-dd-h--plain">Autres sports</span>
+            <a href="/disciplines/palets/">Palets bretons</a>
+            <a href="/disciplines/football/">Football</a>
+            <a href="/disciplines/beach/">Beach-volley</a>
+            <a href="/disciplines/bowling/">Bowling</a>
+            <a href="/disciplines/subbuteo/">Subbuteo</a>
+          </div>
+          <a class="nav-dd-all" href="/disciplines">Toutes les disciplines</a>
+        </div>
+      </div>
       <a href="/actualites" class={active === 'actualites' ? 'active' : ''}>Actualités</a>
     </nav>
     <div class="mast-actions">
