@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Navigation (3 lots) : pages de match, menu Disciplines déroulant, page Basket, Recherche allégée + fusion des fiches Levent Afyon |
+| **Dernier push** | Programme : bouton « ＋ Agenda » retiré des cartes |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (replay basket/billard, menu déroulant, /basket/ téléphone, /recherche/?q=lambert, fiche levent-afyon) |
+| **Build local** | aperçu dev vérifié (/programme/ sans bouton Agenda) |
+
+## 🟢 Mise à jour du 04/12/2026 (4) — Programme sans bouton Agenda
+- `src/pages/programme.astro` : bouton « ＋ Agenda » (Google Agenda) retiré des cartes, à la demande de Marc. Le bouton « Ajouter à mon agenda » des pages de direct à venir (/replay/) est conservé.
 
 ## 🟢 Mise à jour du 04/12/2026 (3) — navigation, 3 lots + fusion Levent Afyon
 - **Pages de match** (`src/pages/replay/[id].astro`) : titres lisibles (niceTitle) dans « Autres vidéos de ce tournoi » et « Dans la même discipline » ; bandeau « Match précédent / Match suivant » (`.rp-pn` : billard = même tournoi, basket = saison, autres = même compétition) ; liens de retour `.rp-back` (tournoi, classement, hub basket) ; basket sans journée → date dans le titre (plus de titres en double). `niceTitle.ts` reconnaît aussi « A v B ».

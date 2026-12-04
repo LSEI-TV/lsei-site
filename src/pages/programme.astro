@@ -108,20 +108,15 @@ const dNum = fmt({ day: 'numeric' }), dMon = fmt({ month: 'short' }), dDow = fmt
 const monthLbl = fmt({ month: 'long', year: 'numeric' });
 const heure = (d: Date) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(d).replace(':', 'h');
 const asDate = (iso: string) => new Date(`${iso}T12:00:00Z`);
-const gcalDay = (iso: string) => iso.replace(/-/g, '');
-const gcalTime = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 const events = items.map((it) => {
   const disc = getDiscipline(it.sport as any);
   const d0 = asDate(it.day);
   const whenTxt = it.date ? `${cap(dLong.format(d0))} · ${it.live ? 'en direct' : heure(it.date)}` : (it.when || cap(dLong.format(d0)));
-  const gcal = it.date
-    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(it.title + ' — LSEI')}&dates=${gcalTime(it.date)}/${gcalTime(new Date(it.date.valueOf() + 2 * 3600 * 1000))}&details=${encodeURIComponent('En direct sur LSEI · https://lsei.tv/direct')}`
-    : `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(it.title)}&dates=${gcalDay(it.day)}/${gcalDay(addDays(it.endDay || it.day, 1))}${it.place ? `&location=${encodeURIComponent(it.place)}` : ''}&details=${encodeURIComponent('Programme LSEI · ' + programmeUrl)}`;
   const vid = /[?&]v=([\w-]+)/.exec(it.link || '')?.[1] || '';
   const page = vid ? `/replay/${vid}/` : (it.page || '');   // page du match (créée dès l'annonce du direct), sinon page du tournoi
   const tm = it.teams?.map((sl) => { const c = nmClubBy(sl); return { name: c?.name ?? sl, short: c?.short ?? '', logo: c && assetExists(c.logo) ? assetUrl(c.logo!) : null }; });
-  return { ...it, disc, tm, page, num: dNum.format(d0), mon: dMon.format(d0).replace('.', '').toUpperCase(), dow: dDow.format(d0).replace('.', ''), whenTxt, gcal, vid,
+  return { ...it, disc, tm, page, num: dNum.format(d0), mon: dMon.format(d0).replace('.', '').toUpperCase(), dow: dDow.format(d0).replace('.', ''), whenTxt, vid,
     month: it.day.slice(0, 7), monthLabel: cap(monthLbl.format(d0)) };
 });
 type Ev = (typeof events)[number];
@@ -294,7 +289,6 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
                   <span class="pg-actions">
                     {e.page ? <a class="pg-btn pg-btn--go" href={e.page}>▸ {e.live ? 'Regarder' : e.vid ? 'Voir le match' : 'Voir le tournoi'}</a>
                       : e.link && <a class="pg-btn pg-btn--go" href={e.link} target="_blank" rel="noopener">▸ {e.live ? 'Regarder' : 'Voir'}</a>}
-                    <a class="pg-btn" href={e.gcal} target="_blank" rel="noopener" title="Ajouter à mon agenda Google">＋ Agenda</a>
                   </span>
                 </div>
               </article>
