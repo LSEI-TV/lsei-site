@@ -6,12 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-05 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Rafraîchissement YouTube : 3ᵉ passage automatique le soir (~21h hiver) |
+| **Dernier push** | Rafraîchissement YouTube : passages du soir (~21h) et tard le soir (~23h hiver) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | n/a (modif de planification du workflow uniquement) |
 
-## 🟢 05/12/2026 — 3ᵉ rafraîchissement quotidien (vidéos/posts du soir)
-`refresh-data.yml` tournait 2×/jour (08h30 + 15h00 UTC). Ajout d'un **3ᵉ cron à 20h00 UTC** (~21h hiver / ~22h été) pour que les vidéos YouTube et posts mis en ligne **après le travail** sortent le soir même sans attendre le lendemain matin. Rappel : l'onglet GitHub **Actions → « Rafraîchir les vidéos YouTube » → Run workflow** force une publication immédiate (~3-4 min).
+## 🟢 05/12/2026 — Rafraîchissements du soir (vidéos/posts)
+`refresh-data.yml` tournait 2×/jour (08h30 + 15h00 UTC). Passé à **4×/jour** : ajout de **20h00 UTC** (~21h hiver, après le travail) et **22h00 UTC** (~23h hiver, fin de soirée). Objectif : une vidéo YouTube ou un post mis en ligne le soir sort le soir même, sans attendre le lendemain matin. Quota YouTube OK (reset à ~08h UTC, les 4 passages sont dans la même journée de quota). Rappel : **Actions → « Rafraîchir les vidéos YouTube » → Run workflow** force une publication immédiate (~3-4 min).
 
 ## 🟢 Mise à jour du 04/12/2026 (8) — Alignements téléphone / tablette
 Demande de Marc : « rien n'est aligné » sur téléphone, regarder aussi la tablette. Règles regroupées en fin de `src/styles/global.css` (bloc « Alignements téléphone / tablette »).

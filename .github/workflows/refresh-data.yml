@@ -8,6 +8,7 @@ on:
     - cron: '30 8 * * *'    # matin   : 08h30 UTC → ~9h30 (hiver) / ~10h30 (été) France
     - cron: '0 15 * * *'    # a-midi  : 15h00 UTC → ~16h00 (hiver) / ~17h00 (été) France
     - cron: '0 20 * * *'    # soirée  : 20h00 UTC → ~21h00 (hiver) / ~22h00 (été) France (vidéos postées après le travail)
+    - cron: '0 22 * * *'    # tard    : 22h00 UTC → ~23h00 (hiver) / ~00h00 (été) France (vidéos postées en fin de soirée)
   workflow_dispatch:        # bouton "Run workflow" pour lancer à la demande
 
 concurrency:
