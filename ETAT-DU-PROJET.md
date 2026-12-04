@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Pages « rendez-vous » (une par événement du Programme), lignes du Programme cliquables, titres SEO « vidéos blackball » |
+| **Dernier push** | Recherche : résultats en liste compacte sur téléphone |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/rendez-vous/ TN1, TN2, TN3, foot ; /programme/ ; titres des pages disciplines, hub Blackball, vidéothèque) |
+| **Build local** | aperçu dev vérifié (/recherche/?q=Lambert téléphone + ordinateur) |
+
+## 🟢 Mise à jour du 04/12/2026 (6) — Recherche sur téléphone
+- `src/pages/recherche.astro` : sur téléphone (≤640px) les résultats passent en liste compacte (vignette à gauche, texte à droite ; joueur = photo ronde), styles `is:global` préfixés `#results` (cartes créées par le script). Croix native du champ masquée (doublon). Ordinateur inchangé.
 
 ## 🟢 Mise à jour du 04/12/2026 (5) — pages « rendez-vous » + titres SEO
 - **Une page par événement** : `src/lib/rendezVous.ts` + `src/pages/rendez-vous/[slug].astro`. Créées seules depuis `cal2627` (TN1→TN8, Coupe, Championnats de France) et `src/data/calendrier.ts` (foot Ploufragan). Adresse fixe, 3 temps : avant (dates, lieu, J-x, directs YouTube du même sport pendant les jours de l'événement), pendant (« En direct » via live.json), après (vainqueurs par catégorie via `getWeekends()`, vidéos rangées par compétition). JSON-LD SportsEvent. Pas de page ici pour le basket (/replay/<id>/) ni le Tournoi des Champions (page dédiée).
