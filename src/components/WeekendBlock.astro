@@ -135,9 +135,8 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
           const x = videoInfo(v);
           return (
             <a class:list={['wk-card', { 'wk-card--x': !full && i >= 4 }]} href={`/replay/${v.id}/`}>
-              <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}>
-                <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
-              </span>
+              <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}></span>
+              <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
               <span class="wk-ct">{x.name}</span>
             </a>
           );
@@ -152,9 +151,8 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
           <div class="wk-cards">
             {more.map((v) => { const x = videoInfo(v); return (
               <a class="wk-card" href={`/replay/${v.id}/`}>
-                <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}>
-                  <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
-                </span>
+                <span class="wk-th" style={v.thumb ? `background-image:url(${v.thumb})` : undefined}></span>
+                <span class:list={['wk-chip', x.tone && `is-${x.tone}`]}>{x.chip}</span>
                 <span class="wk-ct">{x.name}</span>
               </a>); })}
           </div>
@@ -220,7 +218,7 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
   .wk-more { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 700; }
   .wk-more:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wk-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .wk-card { display: flex; flex-direction: column; gap: 7px; }
+  .wk-card { position: relative; display: flex; flex-direction: column; gap: 7px; }
   .wk-card--x { display: none; }
   .wk-th { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0A0E1A center / cover no-repeat; }
   .wk-th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%;
@@ -260,14 +258,26 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
     .wk-bug-r { gap: 6px 12px; margin-top: 6px; }
     .wk-bug-n { font-size: 18px; }
     .wk-bug-s { font-size: 20px; min-width: 36px; padding: 0; }
-    /* une ligne par catégorie : « Arthur Crespin 6-4 Cedric Angelier » */
+    /* une ligne par catégorie, en tableau de scores : vainqueur | score | finaliste — les scores s'alignent
+       d'une ligne à l'autre (04/12/2026 ; avant, le score suivait le nom et la colonne dansait). */
     .wk-small { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
-    .wk-sm { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "c c c" "w s l"; align-items: baseline; gap: 1px 8px; padding: 8px 0; font-size: 14px; }
-    .wk-sm-s { align-self: baseline; }
-    .wk-sm-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wk-sm { grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); grid-template-areas: "c c c" "w s l"; align-items: baseline; gap: 2px 8px; padding: 9px 0; font-size: 14px; }
+    .wk-sm-s { align-self: baseline; text-align: center; white-space: nowrap; }
+    .wk-sm-w, .wk-sm-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* vidéos : le libellé (« Masters · 1/2 finale ») passe SOUS la vignette (il recouvrait le titre de l'image) ;
+       le lien « Voir les N vidéos » devient un bouton sous le carrousel. */
+    .wk-chip, .wk-chip.is-fem, .wk-chip.is-bas { position: static; max-width: 100%; background: none; padding: 0; border-radius: 0; font-size: 10.5px; letter-spacing: .06em; color: var(--wk-k); }
+    .wk-chip.is-fem { color: #FF9CCB; }
+    .wk-chip.is-bas { color: #FFB27A; }
+    .wk-card { gap: 4px; }
+    .wk-th { margin-bottom: 3px; }
+    .wk-vids { display: flex; flex-direction: column; }
+    .wk-vh { display: contents; }
+    .wk-vh h3 { margin-bottom: 12px; letter-spacing: .08em; }
+    .wk-vh--2 h3 { margin-top: 20px; }
+    .wk-more { order: 5; justify-content: center; min-height: 44px; margin-top: 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
     .wk-sm-c { font-size: 10.5px; }
     .wk-sm-s { font-size: 15px; }
     .wk-vids { margin-top: 18px; }
-    .wk-chip { left: 5px; top: 5px; max-width: calc(100% - 10px); font-size: 9.5px; letter-spacing: .02em; padding: 2px 5px; }
   }
 </style>

@@ -63,6 +63,7 @@ import Base from '../layouts/Base.astro';
         if (it.thumb) {
           var img = document.createElement('img');
           img.className = 'photo'; img.loading = 'lazy'; img.alt = ''; img.src = it.thumb;
+          if (it.cut) { frame.classList.add('has-cut'); frame.style.background = 'linear-gradient(160deg,' + it.from + ',' + it.to + ')'; }
           if (it.fb) { img.addEventListener('error', function () { this.onerror = null; this.src = it.fb; }); }
           frame.appendChild(img);
         } else {
@@ -169,6 +170,9 @@ import Base from '../layouts/Base.astro';
 <style is:global>
   /* Résultats de recherche (cartes créées par le script → styles globaux, préfixés #results). */
   #results .k-disc { display: none; }
+  /* Joueur : photo détourée sur la couleur de sa fiche (plus de fond noir). */
+  #results .card-player .frame.has-cut .photo { object-fit: contain; object-position: 50% 100%; }
+  #results .card-player .frame.has-cut .grad { display: none; }
   /* La croix native du navigateur faisait doublon avec notre bouton « Effacer ». */
   #q::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
   @media (max-width: 640px) {
@@ -187,7 +191,7 @@ import Base from '../layouts/Base.astro';
     #results .card .meta { font-size: 12px; }
     #results .card-player { grid-template-columns: 62px minmax(0, 1fr); }
     #results .card-player .frame { aspect-ratio: 1; border-radius: 50%; }
-    #results .card-player .frame .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+    #results .card-player .frame .photo, #results .card-player .frame.has-cut .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
   }
 </style>
 

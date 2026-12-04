@@ -13,6 +13,8 @@ import { getSeasons } from '../data/billard/seasons';
 import { getFemmesSeasons } from '../data/billard/seasonsFemmes';
 import { getParaSeasons } from '../data/billard/seasonsPara';
 import { getParaMvSeasons } from '../data/billard/seasonsParaMalvoyants';
+import playerCutouts from '../data/billard/player-cutouts.json';
+import playerColors from '../data/billard/player-colors.json';
 
 // Normalisation : minuscules, sans accents, ponctuation → espace. Sert à comparer
 // la requête et le contenu indexé de façon tolérante (« fougeres » trouve « Fougères »).
@@ -33,6 +35,8 @@ interface Item {
   sub: string;
   thumb: string;
   fb?: string;
+  /** joueur : photo détourée (fond transparent) posée sur la couleur de sa fiche */
+  cut?: boolean;
   from: string;
   to: string;
   /** chaîne de recherche pré-normalisée (haystack) */
@@ -62,10 +66,14 @@ for (const c of playerComps) {
   for (const { id, slug } of entries) {
     const name = nameById.get(id) || slug;
     const photo = photoOf({ name } as any, seasonById.get(id)) || '';
+    // Même habillage que la fiche du joueur : photo détourée sur la couleur de son polo (sinon bleu feutre).
+    const cutKey = (playerCutouts as Record<string, string>)[String(id)];
+    const pc = (playerColors as Record<string, { band: string; band2: string }>)[String(id)];
     playerItems.push({
       t: 'p', url: `${c.base}/${slug}`, title: name, discLabel: c.label,
-      color: billardD.colorVar, meta: c.role, sub: 'Fiche carrière', thumb: photo,
-      from: billardD.from, to: billardD.to,
+      color: billardD.colorVar, meta: c.role, sub: 'Fiche carrière', thumb: cutKey ? `/billard/cutouts/thumb/${cutKey}.webp` : photo,
+      ...(cutKey ? { cut: true } : {}),
+      from: pc ? pc.band : '#1d5176', to: pc ? pc.band2 : '#103349',
       s: norm([name, c.label, c.role, 'joueur joueuse fiche carriere billard blackball'].join(' ')),
     });
   }

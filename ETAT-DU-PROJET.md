@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Recherche : résultats en liste compacte sur téléphone |
+| **Dernier push** | Accueil : bloc week-end sur téléphone + recherche : joueur sur la couleur de sa fiche |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/recherche/?q=Lambert téléphone + ordinateur) |
+| **Build local** | aperçu dev vérifié (accueil 375px, /recherche/ téléphone + ordinateur) |
+
+## 🟢 Mise à jour du 04/12/2026 (7) — Bloc week-end sur téléphone + couleur du joueur en recherche
+- `src/components/WeekendBlock.astro` (≤600px) : scores alignés dans une colonne fixe (noms coupés proprement), étiquette de la vidéo sous la vignette (ne masque plus l'image), « Voir les N vidéos » en bouton sous le carrousel.
+- Recherche : le joueur s'affiche sur la couleur de sa fiche (`band`/`band2` de `player-colors.json`) au lieu du fond noir. Miniatures légères `public/billard/cutouts/thumb/<slug>.webp` (260px, ~8 Ko) générées par `scripts/build-player-assets.mjs` (en même temps que le détourage). `recherche-index.json.ts` : `thumb`, `cut`, `from`, `to`.
 
 ## 🟢 Mise à jour du 04/12/2026 (6) — Recherche sur téléphone
 - `src/pages/recherche.astro` : sur téléphone (≤640px) les résultats passent en liste compacte (vignette à gauche, texte à droite ; joueur = photo ronde), styles `is:global` préfixés `#results` (cartes créées par le script). Croix native du champ masquée (doublon). Ordinateur inchangé.
