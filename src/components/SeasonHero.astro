@@ -47,7 +47,7 @@ const leadLabel = complete ? (feminine ? 'Championne de la saison' : 'Champion d
         {R && <div><b>{nRanked}</b><span>{rankedLabel}</span></div>}
         {R && <div><b>{nMatches}</b><span>matchs disputés</span></div>}
       </div>
-      {nextEv && <div class="sz-next"><span class="sz-next-jx">{nextJx}</span>Prochaine étape : <b>{(nextEv as any).name}</b> · {(nextEv as any).date} · {(nextEv as any).place}</div>}
+      {nextEv && <div class="sz-next"><span class="sz-next-jx">{nextJx}</span>Prochaine étape : <b>{(nextEv as any).name}</b><i class="sz-next-sep" aria-hidden="true"> · </i><span class="sz-next-d">{(nextEv as any).date} · {(nextEv as any).place}</span></div>}
     </div>
     {spot && (
       <a class="sz-lead" href={spotHref}>

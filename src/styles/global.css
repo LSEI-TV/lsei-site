@@ -2622,6 +2622,20 @@ a.nbh-row:hover { background: var(--surface-2); }
 .dz-jump-ico { width: 28px; height: 28px; border-radius: 50%; background: var(--dc); display: grid; place-items: center; }
 .dz-jump-ico svg { width: 16px; height: 16px; color: #fff; }
 .dz-jump b { font-size: 11px; font-weight: 800; background: rgba(255,255,255,.14); padding: 1px 7px; border-radius: 999px; }
+/* Tablette : quatre colonnes égales (plus de rangées de largeurs différentes). */
+@media (min-width: 601px) and (max-width: 940px) {
+  .dz-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dz-jump a { display: flex; min-width: 0; white-space: nowrap; }
+  .dz-jump b { margin-left: auto; }
+}
+/* Téléphone : les sports sur deux colonnes égales, nombre calé à droite (plus de lignes en escalier). */
+@media (max-width: 600px) {
+  .dz-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+  .dz-jump a { display: flex; gap: 8px; padding: 7px 10px 7px 7px; font-size: 13.5px; white-space: nowrap; min-width: 0; }
+  .dz-jump a:hover { transform: none; }
+  .dz-jump-ico { flex: none; }
+  .dz-jump b { margin-left: auto; flex: none; }
+}
 
 
 /* ==== Lot B (29/11/2026) — choix de la compétition Blackball dans la barre du hub (menu déroulant) ==== */
@@ -2663,6 +2677,13 @@ a.nbh-row:hover { background: var(--surface-2); }
 .bb-also { margin: 18px 0 0; font-size: 14.5px; color: rgba(255,255,255,.72); }
 .bb-also a { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; }
 .bb-also a:hover { text-decoration-color: #fff; }
+.bb-also i { font-style: normal; }
+@media (max-width: 620px) {
+  .bb-also { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+  .bb-also-l { flex-basis: 100%; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .bb-also i, .bb-also-x { display: none; }
+  .bb-also a { text-decoration: none; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); white-space: nowrap; }
+}
 /* Pastilles « initiale » (joueur sans photo) : le carré coloré remplit tout le rond (avant : petit rectangle autour de la lettre) */
 .mm-ph > .bavatar, .pool-qual-ph > .bavatar, .fil-ph > .bavatar, .fil-champ-ph > .bavatar, .cf-ph > .bavatar,
 .hub-pod-ph > .bavatar, .bchoose-pod-ph > .bavatar { width: 100%; height: 100%; }
@@ -2683,3 +2704,58 @@ a.nbh-row:hover { background: var(--surface-2); }
 .comp-chips a:hover { border-color: var(--dc, var(--accent)); color: var(--dc, var(--accent)); }
 .to-hub { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--dc, var(--accent)); background: var(--surface); font-weight: 750; color: var(--ink); }
 .to-hub:hover { border-color: var(--dc, var(--accent)); color: var(--dc, var(--accent)); }
+
+
+/* ============================================================
+   Alignements téléphone / tablette (04/12/2026)
+   ============================================================ */
+@media (max-width: 940px) {
+  /* Sélecteur de compétition Blackball : une seule ligne qui défile, pas de bouton orphelin à la ligne. */
+  .hub-switch .wrap { flex-wrap: nowrap; }
+  .hub-switch-lab { flex: none; }
+  .hub-switch-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; min-width: 0; }
+  .hub-switch-nav::-webkit-scrollbar { display: none; }
+  .hub-switch-nav a { flex: none; white-space: nowrap; }
+  /* Nombre impair de disciplines : la dernière carte prend toute la largeur. */
+  .discs > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  /* Titres de section : le lien « Tout voir » passe sous le titre au lieu de l'écraser. */
+  .sec-head { flex-wrap: wrap; align-items: flex-start; row-gap: 8px; }
+  .sec-head > div, .sec-head > h2 { flex: 1 1 100%; }
+  /* Bandeau des prochains rendez-vous : libellé sur une ligne, décompte plus compact. */
+  .rdv-card { gap: 10px; padding-left: 14px; }
+  .rdv-k { font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+  .rdv-t { font-size: 14px; }
+  .rdv-cd b { font-size: 22px; }
+  /* Chiffres LSEI : grille de deux colonnes, tout est visible (plus de chiffre coupé au bord). */
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; overflow: visible; }
+  .stat { max-width: none; padding-right: 0; gap: 10px; }
+  .stats-sec--dark .stat-ic, .stat-ic { width: 38px; height: 38px; }
+  .stat-ic svg { width: 18px; height: 18px; }
+  .stats-sec--dark .stat .num, .stat .num { font-size: 27px; }
+  .stats-sec--dark .stat .lab, .stat .lab { font-size: 10.5px; letter-spacing: .04em; }
+}
+.sz-next-sep { font-style: normal; }
+@media (max-width: 620px) {
+  /* Sous-menu des hubs (Accueil, Vidéothèque, Classement…) : grille de trois colonnes égales, libellés centrés. */
+  .hub-nav .wrap { gap: 4px 12px; }
+  .hub-nav .hub-links { margin-left: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .hub-nav .hub-links a { text-align: center; padding: 8px 4px; font-size: 12.5px; white-space: nowrap; }
+  /* En-tête de saison : fil d'Ariane sur une ligne, trois chiffres en colonnes égales, prochaine étape sur deux lignes nettes. */
+  .sz-hero-txt .sz-crumb { gap: 6px; font-size: 10.5px; letter-spacing: .06em; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .sz-hero-txt .sz-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sz-hero-txt .sz-kpis b { font-size: 30px; }
+  .sz-hero-txt .sz-kpis span { font-size: 10px; letter-spacing: .06em; line-height: 1.3; }
+  .sz-hero-txt .sz-next { display: flex; border-radius: 14px; padding: 10px 12px; gap: 4px 8px; }
+  .sz-next-sep { display: none; }
+  .sz-next-d { flex-basis: 100%; }
+}
+@media (max-width: 620px) {
+  /* Calendrier des étapes : le lieu en entier sur sa propre ligne (plus de nom coupé), date à droite de l'étiquette. */
+  .parcours-grid .etape:not(.etape--acc), .parcours-grid .etape--acc > .et-row { flex-wrap: wrap; row-gap: 5px; column-gap: 10px; }
+  .parcours-grid .etape .et-date { order: 2; margin-left: auto; min-width: 0; }
+  .parcours-grid .etape .et-chev { order: 3; }
+  .parcours-grid .etape .et-go { order: 3; }
+  .parcours-grid .etape .et-city { order: 5; flex: 1 1 100%; white-space: normal; overflow: visible; text-overflow: clip; font-size: 15px; line-height: 1.25; }
+}

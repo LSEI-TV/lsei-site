@@ -49,7 +49,7 @@ const [L, R] = a.sides;
   .ma::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--brand-bars, var(--dc)); }
   .ma-in { padding-top: 30px; padding-bottom: 30px; text-align: center; }
   .ma-k { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--dc) 55%, #fff); }
-  .ma-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; margin-top: 18px; }
+  .ma-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
   .ma-side { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; color: #fff; min-width: 0; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
   a.ma-side:hover { transform: translateY(-3px); }
   a.ma-side:hover .ma-name { text-decoration: underline; }
@@ -65,7 +65,7 @@ const [L, R] = a.sides;
   .ma-rank { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.65); }
   .ma-side.is-win .ma-img { border-color: #E4B23C; box-shadow: 0 0 0 4px rgba(228,178,60,.25), 0 16px 36px -14px rgba(0,0,0,.7); }
   .ma-side.is-loss .ma-name { opacity: .7; }
-  .ma-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ma-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; align-self: center; }
   .ma-score { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: clamp(40px, 6vw, 72px); line-height: 1; }
   .ma-score b { color: rgba(255,255,255,.7); font-weight: 800; }
   .ma-score b.w { color: #fff; }

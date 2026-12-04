@@ -208,7 +208,7 @@ const nbActive = arbitres.filter((a) => a.active).length;
           <div><b>{vidCount}</b><span>vidéos billard</span></div>
         </div>
         {/* Audit navigation 01/12/2026 : « Billard » mène ici directement ; les autres billards restent à un clic */}
-        <p class="bb-also">Aussi en billard : <a href="/disciplines/billard/categorie/snooker/">Snooker</a> · <a href="/disciplines/billard/categorie/billard-americain/">Billard américain</a> · <a href="/disciplines/billard/">Toutes les vidéos billard</a></p>
+        <p class="bb-also"><span class="bb-also-l">Aussi en billard :</span> <a href="/disciplines/billard/categorie/snooker/">Snooker</a><i aria-hidden="true"> · </i><a href="/disciplines/billard/categorie/billard-americain/">Billard américain</a><i aria-hidden="true"> · </i><a href="/disciplines/billard/">Toutes les vidéos<span class="bb-also-x"> billard</span></a></p>
       </div>
       {nextEv && (
         <a class="bb-next" href={`/billard/saison/${m.slug}/classement/`}>
@@ -398,11 +398,16 @@ const nbActive = arbitres.filter((a) => a.active).length;
   .bb-vlib:hover .bb-vlib-cta { background: var(--c-billard); color: #fff; }
 
   @media (max-width: 940px) {
-    .bb-hero-in { grid-template-columns: 1fr; gap: 26px; padding-top: 36px; padding-bottom: 32px; }
+    .bb-hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 36px; padding-bottom: 32px; }
     .bb-circuit { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
   }
   @media (max-width: 620px) {
     .bb-hero-media { background-position: 70% center; }
+    /* Téléphone : texte sans césure, trois chiffres sur une même ligne, liens « aussi en billard » en boutons alignés. */
+    .bb-p { hyphens: none; -webkit-hyphens: none; }
+    .bb-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+    .bb-kpis b { font-size: 30px; }
+    .bb-kpis span { font-size: 10px; letter-spacing: .06em; line-height: 1.3; }
     .bb-vlib { flex-wrap: wrap; padding: 16px; }
     .bb-vlib-img { width: 100%; }
     .bb-vlib-cta { flex-basis: 100%; text-align: center; }

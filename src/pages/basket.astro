@@ -65,7 +65,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         <h1 class="nb-h">Basketball<span>{NM1_LABEL}</span></h1>
         <p class="nb-p">Saison {SEASON} · {NM1_POOL}. Les clubs du championnat, le classement et le calendrier complet. Cliquez sur un club pour entrer dans son espace.</p>
         <nav class="nb-jump" aria-label="Aller à">
-          <a href="#clubs">Clubs</a><a href="#classement">Classement</a><a href="#matchs">Matchs</a><a href="/disciplines/basket/">Vidéos</a><a href="/clubs/fougeres/">Pays de Fougères</a>
+          <a href="#clubs">Clubs</a><a href="#classement">Classement</a><a href="#matchs">Matchs</a><a href="/disciplines/basket/">Vidéos</a><a href="/clubs/fougeres/"><span class="nb-x">Pays de </span>Fougères</a>
         </nav>
         <div class="nb-kpis">
           <div><b>{nmClubs.length}</b><span>clubs</span></div>
@@ -398,7 +398,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
   .nb-rank-src a { color: var(--ink-soft); text-decoration: underline; }
 
   @media (max-width: 960px) {
-    .nb-hero-in { grid-template-columns: 1fr; gap: 28px; padding-top: 34px; padding-bottom: 32px; }
+    .nb-hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 34px; padding-bottom: 32px; }
     .nb-cols { grid-template-columns: 1fr; }
     .nb-cols .nb-standings { position: static; }
   }
@@ -436,6 +436,18 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
   .fc-loc[hidden] { display: none; }
   .fc-loc.dom { color: #1c8a4e; background: rgba(46,158,82,.12); border-color: rgba(46,158,82,.35); }
   .fc-loc.ext { color: #b9791a; background: rgba(224,165,60,.14); border-color: rgba(224,165,60,.4); }
+  @media (max-width: 620px) {
+    /* Téléphone : raccourcis sur une ligne (défile au doigt), trois chiffres en colonnes égales. */
+    .nb-p { hyphens: none; -webkit-hyphens: none; }
+    .nb-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 6px; }
+    .nb-jump::-webkit-scrollbar { display: none; }
+    .nb-jump { gap: 5px; }
+    .nb-jump a { flex: none; white-space: nowrap; padding: 7px 9px; font-size: 12px; }
+    .nb-x { display: none; }
+    .nb-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .nb-kpis b { font-size: 30px; }
+    .nb-kpis span { font-size: 10px; letter-spacing: .06em; line-height: 1.3; }
+  }
   @media (max-width: 620px) { .fc-loc { display: none; } .fc-badge { width: 22px; height: 22px; } .fc-tn { font-size: 12px; } }
   /* Filtres du calendrier */
   .fc-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 2px 0 18px; }

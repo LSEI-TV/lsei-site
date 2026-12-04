@@ -6,9 +6,21 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Accueil : bloc week-end sur téléphone + recherche : joueur sur la couleur de sa fiche |
+| **Dernier push** | Alignements téléphone / tablette (Programme, Vidéothèque, Disciplines, Blackball, Basket, saison, matchs, accueil) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (accueil 375px, /recherche/ téléphone + ordinateur) |
+| **Build local** | aperçu dev vérifié à 375 px, 768 px et ordinateur (14 pages sans débordement) |
+
+## 🟢 Mise à jour du 04/12/2026 (8) — Alignements téléphone / tablette
+Demande de Marc : « rien n'est aligné » sur téléphone, regarder aussi la tablette. Règles regroupées en fin de `src/styles/global.css` (bloc « Alignements téléphone / tablette »).
+- **Programme** : onglets pleine largeur, sports sur une ligne (`.pg-fbar` > `.pg-filter` + légende ; icônes et compteurs masqués ≤560px).
+- **Vidéothèque / Disciplines** (`.dz-jump`) : 2 colonnes égales sur téléphone, 4 sur tablette, nombre calé à droite.
+- **Hub Blackball** : 3 chiffres en colonnes, « Aussi en billard » en boutons, `.hub-switch` sur une ligne défilante (≤940px).
+- **Basket** : raccourcis sur une ligne (« Pays de » masqué sur téléphone), 3 chiffres en colonnes ; `grid-template-columns: minmax(0, 1fr)` sur le héros (sinon débordement).
+- **Saison billard** : sous-menu `.hub-links` en grille 3 colonnes, fil d'Ariane sur une ligne, 3 chiffres en colonnes, « Prochaine étape » sur 2 lignes (`SeasonHero.astro`) ; calendrier `.etape` : lieu en entier sur sa ligne.
+- **Pages de match** (`MatchAffiche.astro`) : photos alignées en haut.
+- **Accueil** : `.sec-head` passe le lien sous le titre, dernière discipline impaire en pleine largeur, chiffres LSEI en grille 2 colonnes (plus de carrousel), bandeau `.rdv-card` compact.
+- **Texte justifié** : Marc veut les paragraphes justifiés, y compris sur téléphone. `.club-txt p` et `.cl-intro p` repassés en `justify`. Les courtes accroches de héros restent à gauche.
+- ⚠️ Dev : après une écriture par script, faire `touch` du fichier, sinon le serveur de dev garde l'ancien CSS.
 
 ## 🟢 Mise à jour du 04/12/2026 (7) — Bloc week-end sur téléphone + couleur du joueur en recherche
 - `src/components/WeekendBlock.astro` (≤600px) : scores alignés dans une colonne fixe (noms coupés proprement), étiquette de la vidéo sous la vignette (ne masque plus l'image), « Voir les N vidéos » en bouton sous le carrousel.
