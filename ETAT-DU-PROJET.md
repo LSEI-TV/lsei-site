@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-04 (heure de Paris) |
 | **Machine** | PC2 |
-| **Dernier push** | Programme : bouton « ＋ Agenda » retiré des cartes |
+| **Dernier push** | Pages « rendez-vous » (une par événement du Programme), lignes du Programme cliquables, titres SEO « vidéos blackball » |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu dev vérifié (/programme/ sans bouton Agenda) |
+| **Build local** | aperçu dev vérifié (/rendez-vous/ TN1, TN2, TN3, foot ; /programme/ ; titres des pages disciplines, hub Blackball, vidéothèque) |
+
+## 🟢 Mise à jour du 04/12/2026 (5) — pages « rendez-vous » + titres SEO
+- **Une page par événement** : `src/lib/rendezVous.ts` + `src/pages/rendez-vous/[slug].astro`. Créées seules depuis `cal2627` (TN1→TN8, Coupe, Championnats de France) et `src/data/calendrier.ts` (foot Ploufragan). Adresse fixe, 3 temps : avant (dates, lieu, J-x, directs YouTube du même sport pendant les jours de l'événement), pendant (« En direct » via live.json), après (vainqueurs par catégorie via `getWeekends()`, vidéos rangées par compétition). JSON-LD SportsEvent. Pas de page ici pour le basket (/replay/<id>/) ni le Tournoi des Champions (page dédiée).
+- ⚠️ Non testé en réel : l'affichage d'un direct de billard programmé (aucun annoncé le 04/12) → à vérifier au 1er direct du TN3.
+- **Programme** : toute la ligne est cliquable (`.pg-btn--go::after`) ; les lignes billard/foot mènent à `/rendez-vous/<slug>/` (« Voir le rendez-vous »).
+- **Référencement « vidéos blackball »** : `/disciplines/<sport>/` → titre « Vidéos de blackball et de billard : N replays (…) » (table `SEO`, nombre automatique) + ligne visible `.dh-count` ; hub Blackball → « Blackball : classements, résultats et vidéos du circuit national FFB » ; vidéothèque → « Vidéothèque : N vidéos de sport en replay ».
 
 ## 🟢 Mise à jour du 04/12/2026 (4) — Programme sans bouton Agenda
 - `src/pages/programme.astro` : bouton « ＋ Agenda » (Google Agenda) retiré des cartes, à la demande de Marc. Le bouton « Ajouter à mon agenda » des pages de direct à venir (/replay/) est conservé.

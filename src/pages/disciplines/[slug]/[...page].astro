@@ -42,6 +42,20 @@ const last = allVids[0];
 const lastMain = last ? (parseProgTitle(last.title).main || last.title) : '';
 const lastDate = last?.date ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${last.date.slice(0, 10)}T12:00:00Z`)) : '';
 const heroImg = assetExists(disc.hero) ? disc.hero : null;
+// Référencement (04/12/2026) : le titre et la description disent ce que la page contient, avec les
+// mots que les gens tapent (« vidéos blackball », « vidéos palets »…). Le nombre se met à jour seul.
+const SEO: Record<string, { what: string; extra: string }> = {
+  billard: { what: 'Vidéos de blackball et de billard', extra: 'Masters, Femmes, Tournois Nationaux, championnats de France' },
+  basket: { what: 'Vidéos de basket NM1', extra: 'matchs de Pays de Fougères en intégral et en résumé' },
+  palets: { what: 'Vidéos de palets bretons', extra: 'Coupe de France, Tournoi des Champions, championnats' },
+  football: { what: 'Vidéos de football breton', extra: 'finales de la Coupe de Région Bretagne' },
+  beach: { what: 'Vidéos de beach-volley', extra: 'Coupe de France' },
+  subbuteo: { what: 'Vidéos de Subbuteo', extra: 'football de table, compétitions FISTF' },
+};
+const seo = SEO[disc.slug];
+const nVid = allVids.length;
+const seoTitle = seo ? `${seo.what} : ${nVid} replay${nVid > 1 ? 's' : ''} (${seo.extra.split(',').slice(0, 3).join(',')})` : disc.name;
+const seoDesc = seo ? `${nVid} vidéo${nVid > 1 ? 's' : ''} à revoir gratuitement sur LSEI : ${seo.extra}. ${disc.blurb}` : disc.blurb;
 // Bandeau « Tournoi des Champions » : vainqueur de la dernière édition.
 const featChamp = disc.slug === 'palets' ? latestChampion() : null;
 
@@ -72,7 +86,7 @@ const categoryOptions = [
   ...catCounts.map((c) => ({ label: `${c.category} · ${c.count}`, value: `/disciplines/billard/categorie/${categorySlug(c.category)}` })),
 ];
 ---
-<Base title={`${club ? `${disc.name} · toutes les vidéos · ${club.name}` : disc.name}${pg}`} description={`${club ? club.blurb : disc.blurb}${pg}`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
+<Base title={`${club ? `${disc.name} · toutes les vidéos · ${club.name}` : seoTitle}${pg}`} description={`${club ? club.blurb : seoDesc}${pg}`} preloadImage={club?.hero ?? (assetExists(disc.hero) ? disc.hero : undefined)} active="disciplines" image={`/og/discipline/${disc.slug}.jpg`}>
   <LiveNow sport={disc.slug} />
   {disc.slug === 'billard' && <HubNav season={LANDING_SEASON} dataSeason={DEFAULT_SEASON} active="videos" />}
 
@@ -89,6 +103,7 @@ const categoryOptions = [
             <div class="dh-ico"><SportIcon slug={disc.slug} /></div>
             <h1 class="dh-h">{disc.name}</h1>
             <div class="dh-sub">{disc.sub}</div>
+            {seo && <p class="dh-count">{seo.what} : <b>{nVid}</b> à revoir</p>}
             <p class="dh-p">{disc.blurb}</p>
             <div class="dh-kpis">
               <div><b>{page.total}</b><span>vidéo{page.total > 1 ? 's' : ''}</span></div>
@@ -200,6 +215,7 @@ const categoryOptions = [
   .dh-ico svg { width: 24px; height: 24px; }
   .dh-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; font-size: clamp(42px, 6.4vw, 84px); line-height: .92; margin: 14px 0 0; color: #fff; }
   .dh-sub { margin-top: 10px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dc); filter: brightness(1.25); }
+  .dh-count { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: #fff; }
   .dh-p { color: rgba(255,255,255,.8); font-size: 16px; line-height: 1.55; margin: 14px 0 0; max-width: 54ch; text-align: start; }
   .dh-kpis { display: flex; flex-wrap: wrap; gap: 12px 34px; margin-top: 24px; }
   .dh-kpis div { display: flex; flex-direction: column; }

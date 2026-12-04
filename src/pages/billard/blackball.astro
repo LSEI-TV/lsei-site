@@ -191,7 +191,7 @@ const arbitres = (arbitresData as { slug: string; file: string; seasons: string[
   .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, 'fr'));
 const nbActive = arbitres.filter((a) => a.active).length;
 ---
-<Base title="Billard — Le hub Blackball" description="Le hub Blackball de LSEI : choisissez la compétition Masters (hommes), Femmes, Mixte National, Espoir, Junior, Vétéran, Prestige Vétéran, Para-billard fauteuil ou Para-billard malvoyants." preloadImage="/billard/blackball-hero.webp" active="disciplines" image="/og/discipline/billard.jpg">
+<Base title="Blackball : classements, résultats et vidéos du circuit national FFB" description="Tout le blackball français sur LSEI : classements, résultats, calendrier et vidéos des Tournois Nationaux FFB. Masters, Femmes, Mixte National, Espoir, Junior, Vétéran, Prestige Vétéran et para-billard." preloadImage="/billard/blackball-hero.webp" active="disciplines" image="/og/discipline/billard.jpg">
   <LiveNow sport="billard" />
   <HubSwitch />
 

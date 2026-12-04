@@ -22,7 +22,7 @@ const seasonOptions = [
   ...seasonCounts.map((s) => ({ label: `${s.season} · ${s.count}`, value: `/videotheque/saison/${seasonSlug(s.season)}` })),
 ];
 ---
-<Base title={`Vidéothèque${pg}`} description={`Tous les replays LSEI, par discipline et par saison${pg}.`} active="replays">
+<Base title={`Vidéothèque : ${page.total} vidéos de sport en replay${pg}`} description={`${page.total} vidéos à revoir gratuitement sur LSEI : blackball, basket NM1, palets bretons, football, beach-volley, bowling et Subbuteo, par discipline et par saison${pg}.`} active="replays">
   <LibraryHero kick="À revoir" title="La vidéothèque" text="Tous nos directs et replays, du plus récent au plus ancien. Choisissez un sport ou une saison." />
 
   <section class="section">

@@ -20,6 +20,7 @@ import { nm1Calendar, nmClubBy, nmClubs } from '../data/basket';
 import { assetExists, assetUrl } from '../lib/publicAssets';
 import { editions as tdcEditions } from '../data/palets/tournoi-champions';
 import { extraCalendar } from '../data/calendrier';
+import { rendezVousHref } from '../lib/rendezVous';
 
 const now = Date.now();
 const TZ = 'Europe/Paris';
@@ -114,7 +115,9 @@ const events = items.map((it) => {
   const d0 = asDate(it.day);
   const whenTxt = it.date ? `${cap(dLong.format(d0))} · ${it.live ? 'en direct' : heure(it.date)}` : (it.when || cap(dLong.format(d0)));
   const vid = /[?&]v=([\w-]+)/.exec(it.link || '')?.[1] || '';
-  const page = vid ? `/replay/${vid}/` : (it.page || '');   // page du match (créée dès l'annonce du direct), sinon page du tournoi
+  // page du rendez-vous (/rendez-vous/<slug>/) : tournois de billard, événements saisis à la main
+  const rv = it.page ? null : rendezVousHref(it.sport, it.day);
+  const page = vid && !rv ? `/replay/${vid}/` : (it.page || rv || (vid ? `/replay/${vid}/` : ''));   // page du match (créée dès l'annonce du direct), sinon page du tournoi
   const tm = it.teams?.map((sl) => { const c = nmClubBy(sl); return { name: c?.name ?? sl, short: c?.short ?? '', logo: c && assetExists(c.logo) ? assetUrl(c.logo!) : null }; });
   return { ...it, disc, tm, page, num: dNum.format(d0), mon: dMon.format(d0).replace('.', '').toUpperCase(), dow: dDow.format(d0).replace('.', ''), whenTxt, vid,
     month: it.day.slice(0, 7), monthLabel: cap(monthLbl.format(d0)) };
@@ -287,7 +290,7 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
                   <span class={`pg-badge ${badgeCls(e)}`}>{badgeTxt(e)}</span>
                   {!e.live && <span class="pg-j" data-day={e.day}>J-<b data-j>—</b></span>}
                   <span class="pg-actions">
-                    {e.page ? <a class="pg-btn pg-btn--go" href={e.page}>▸ {e.live ? 'Regarder' : e.vid ? 'Voir le match' : 'Voir le tournoi'}</a>
+                    {e.page ? <a class="pg-btn pg-btn--go" href={e.page}>▸ {e.live ? 'Regarder' : e.page.startsWith('/replay/') ? 'Voir le match' : 'Voir le rendez-vous'}</a>
                       : e.link && <a class="pg-btn pg-btn--go" href={e.link} target="_blank" rel="noopener">▸ {e.live ? 'Regarder' : 'Voir'}</a>}
                   </span>
                 </div>
@@ -430,6 +433,9 @@ const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=
     .pg-badge.is-on { background: #e5231b; border-color: #e5231b; color: #fff; }
     .pg-badge.is-plan { background: transparent; border-color: color-mix(in srgb, #e5231b 45%, transparent); color: #c41d16; }
     .pg-dot.is-plan { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, #e5231b 55%, transparent); }
+    .pg-ev { position: relative; }
+    .pg-ev .pg-btn--go::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+    .pg-ev:has(.pg-btn--go):hover { border-color: var(--dc); }
     .pg-ev.pg-gone, .pg-month.pg-gone { display: none !important; }
     .pg-hot { display: flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 10px 16px; border-radius: 10px; background: color-mix(in srgb, #e5231b 8%, var(--surface)); border: 1px solid color-mix(in srgb, #e5231b 30%, transparent); font-size: 15px; }
     .pg-hot[hidden] { display: none; }

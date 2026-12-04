@@ -1,0 +1,249 @@
+---
+// ============================================================
+//  Page d'un RENDEZ-VOUS du Programme (04/12/2026) — voir src/lib/rendezVous.ts.
+//  Une adresse fixe par événement, qui s'enrichit toute seule : directs annoncés sur YouTube
+//  (même sport, pendant les jours de l'événement), puis vainqueurs et vidéos rangées par compétition.
+// ============================================================
+import Base from '../../layouts/Base.astro';
+import Thumb from '../../components/Thumb.astro';
+import SportIcon from '../../components/SportIcon.astro';
+import ShareLinks from '../../components/ShareLinks.astro';
+import { getDiscipline } from '../../data/site';
+import { getReplays, getBroadcasts, isResume, type Video } from '../../lib/youtube';
+import { getWeekends } from '../../lib/weekend';
+import { tournamentHint } from '../../lib/replayMatch';
+import { niceTitle, niceCase } from '../../lib/niceTitle';
+import { parseProgTitle } from '../../lib/programmeTitle';
+import { allRendezVous, type RendezVous } from '../../lib/rendezVous';
+
+export function getStaticPaths() {
+  return allRendezVous().map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: RendezVous };
+const d = getDiscipline(r.sport);
+const TZ = 'Europe/Paris';
+const addDays = (iso: string, n: number) => { const x = new Date(`${iso}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dayOf = (x: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: TZ }).format(x);
+const today = dayOf(new Date());
+const phase: 'avant' | 'pendant' | 'apres' = today < r.day ? 'avant' : today <= r.endDay ? 'pendant' : 'apres';
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const longDay = (iso: string) => cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)));
+const heure = (x: Date) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(x).replace(':', ' h ');
+const shareUrl = new URL(`/rendez-vous/${r.slug}/`, Astro.site).href;
+
+// DIRECTS annoncés ou en cours : même sport, pendant les jours de l'événement.
+const directs = (await getBroadcasts())
+  .filter((b) => b.discipline === r.sport && (b.live || (dayOf(new Date(b.date)) >= r.day && dayOf(new Date(b.date)) <= r.endDay)))
+  .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+  .map((b) => { const pt = parseProgTitle(b.title); return { ...b, main: pt.main || b.title, kick: [pt.kicker, ...pt.badges].filter(Boolean).join(' · '), when: `${longDay(dayOf(new Date(b.date))).replace(/ \d{4}$/, '')} · ${heure(new Date(b.date))}` }; });
+const directIds = new Set(directs.map((b) => b.id));
+
+// VIDÉOS de l'événement : publiées pendant l'événement (jusqu'à 3 jours après) ; billard : aussi
+// celles dont le titre cite le tournoi (« TN3 ») pour la même saison, même mises en ligne plus tard.
+const seasonLabel = r.season ? r.season.replace('-', '/') : null;
+const inWindow = (v: Video) => !!v.date && v.date.slice(0, 10) >= r.day && v.date.slice(0, 10) <= addDays(r.endDay, 3) && (!seasonLabel || !v.season || v.season === seasonLabel);
+const byHint = (v: Video) => {
+  if (r.sport !== 'billard' || !seasonLabel || v.season !== seasonLabel) return false;
+  const h = tournamentHint(v.title);
+  return (!!r.level && h.level === r.level) || (r.kind === 'france' && h.kind === 'france');
+};
+const videos = (await getReplays({ discipline: r.sport })).filter((v) => !directIds.has(v.id) && (inWindow(v) || byHint(v)))
+  .sort((a, b) => (a.date! < b.date! ? 1 : -1));
+// Rangées par compétition = 1er morceau du titre YouTube (hors saison) : « Blackball Masters », « Blackball Femmes »…
+const compOf = (t: string) => {
+  const p = (t || '').split('|').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '').trim()).filter((x) => x && !/^(\d{2}[-/]\d{2}|\d{4}([-/ ]+\d{4})?)$/.test(x));
+  return p.length > 1 ? niceCase(p[0]) : 'Autres vidéos';
+};
+const groups: { label: string; list: Video[] }[] = [];
+for (const v of videos) { const k = compOf(v.title); let g = groups.find((x) => x.label === k); if (!g) { g = { label: k, list: [] }; groups.push(g); } g.list.push(v); }
+groups.sort((a, b) => (a.label === 'Autres vidéos' ? 1 : 0) - (b.label === 'Autres vidéos' ? 1 : 0) || b.list.length - a.list.length);
+
+// BILLARD : les finales du week-end (une par compétition), dès que les résultats sont connus.
+const wk = r.sport === 'billard' ? (await getWeekends()).find((w) => w.key >= addDays(r.day, -1) && w.key <= r.endDay) : null;
+const finals = wk ? wk.billard.flatMap((e) => e.finals) : [];
+// Compétitions disputées sur un Tournoi National (liens vers chaque circuit).
+const circuits = r.sport === 'billard' && r.season ? [
+  { label: 'Masters', root: '/billard' }, { label: 'Femmes', root: '/femmes' }, { label: 'Mixte National', root: '/mixte' },
+  { label: 'Espoir', root: '/espoir' }, { label: 'Junior', root: '/junior' }, { label: 'Vétéran', root: '/veteran' }, { label: 'Prestige Vétéran', root: '/prestige' },
+].map((c) => ({ label: c.label, href: `${c.root}/saison/${r.season}/` })) : [];
+const hub = r.sport === 'billard' ? { label: 'Billard Blackball', href: '/billard/blackball/' } : { label: d.name, href: `/disciplines/${d.slug}/` };
+
+const stateTxt = phase === 'avant' ? 'À venir' : phase === 'pendant' ? 'En cours' : 'Terminé';
+const title = `${r.title}${r.place ? ` · ${r.place.replace(/\s*\(\d+\)$/, '')}` : ''} · ${r.when}`;
+const desc = phase === 'apres'
+  ? `${r.title} (${r.when}${r.place ? `, ${r.place}` : ''}) sur LSEI : ${finals.length ? `les vainqueurs de ${finals.length} compétition${finals.length > 1 ? 's' : ''} et ` : ''}${videos.length} vidéo${videos.length > 1 ? 's' : ''} à revoir.`
+  : `${r.title}, ${r.when}${r.place ? ` à ${r.place}` : ''} : les directs, les résultats et les vidéos sur LSEI, Le Sport en Image.`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'SportsEvent', name: r.title, sport: d.name,
+  startDate: r.day, endDate: r.endDay, eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: `https://schema.org/${r.place ? 'Mixed' : 'Online'}EventAttendanceMode`,
+  location: r.place ? [{ '@type': 'Place', name: r.place, address: r.place }, { '@type': 'VirtualLocation', url: shareUrl }] : { '@type': 'VirtualLocation', url: shareUrl },
+  description: desc, url: shareUrl, image: [new URL(d.hero || '/og-image.jpg', Astro.site).href],
+  organizer: { '@type': 'Organization', name: 'LSEI — Le Sport en Image', url: new URL('/', Astro.site).href },
+};
+---
+<Base title={title} description={desc} active="programme">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <section class="rv-hero" style={`--dc:${d.colorVar}`}>
+    <div class="wrap">
+      <nav class="rv-crumb" aria-label="Fil d'Ariane"><a href="/programme/">Programme</a><span aria-hidden="true">›</span><a href={hub.href}>{hub.label}</a></nav>
+      <div class="rv-kick"><SportIcon slug={r.sport} class="rv-ic" />{r.kicker}</div>
+      <h1 class="rv-h">{r.title}</h1>
+      <p class="rv-when">{r.when}{r.place && <> · <span>{r.place}</span></>}</p>
+      <div class="rv-state">
+        <span class={`rv-chip rv-chip--${phase}`}>{stateTxt}</span>
+        {phase === 'avant' && <span class="rv-cd" data-day={r.day}>J-<b data-j>—</b></span>}
+        <span class="rv-share"><ShareLinks url={shareUrl} title={`${r.title} — LSEI`} compact /></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rv-body" style={`--dc:${d.colorVar}`}>
+    <div class="wrap">
+      {(directs.length > 0 || phase !== 'apres' || videos.length === 0) && <div class="rv-block" id="directs">
+        <h2 class="rv-h2">Les directs</h2>
+        {directs.length > 0 ? (
+          <div class="rv-directs">
+            {directs.map((b) => (
+              <a class="rv-direct" href={`/replay/${b.id}/`} data-vid={b.id}>
+                <span class="rv-direct-th"><img src={`https://i.ytimg.com/vi/${b.id}/hqdefault.jpg`} alt="" loading="lazy" /></span>
+                <span class="rv-direct-b">
+                  <span class="rv-badge" data-badge>{b.live ? '● En direct' : '● Direct annoncé'}</span>
+                  {b.kick && <span class="rv-direct-k">{b.kick}</span>}
+                  <b>{b.main}</b>
+                  <span class="rv-direct-w">{b.when}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : phase === 'apres' ? (
+          <p class="rv-p">Le rendez-vous est terminé. {videos.length > 0 ? 'Les vidéos sont à revoir ci-dessous.' : 'Aucune vidéo n\'est en ligne pour le moment.'}</p>
+        ) : (
+          <p class="rv-p">Les directs s'afficheront ici dès qu'ils seront programmés sur notre chaîne YouTube. En attendant, <a href="/programme/">tout le programme</a> est à jour.</p>
+        )}
+      </div>}
+
+      {finals.length > 0 && (
+        <div class="rv-block" id="resultats">
+          <h2 class="rv-h2">Les vainqueurs</h2>
+          <ul class="rv-finals">
+            {finals.map((f) => (
+              <li>
+                <span class="rv-f-c">{f.comp}</span>
+                <span class="rv-f-w">{f.winner.href ? <a href={f.winner.href}>{f.winner.name}</a> : f.winner.name}</span>
+                <span class="rv-f-s"><b>{f.sW}</b> – {f.sL}</span>
+                <span class="rv-f-r">{f.runner.href ? <a href={f.runner.href}>{f.runner.name}</a> : f.runner.name}</span>
+              </li>
+            ))}
+          </ul>
+          {wk && <p class="rv-p"><a href={`/week-end/${wk.key}/`}>Tout le week-end sport du {wk.label}</a></p>}
+        </div>
+      )}
+
+      {groups.length > 0 && (
+        <div class="rv-block" id="videos">
+          <h2 class="rv-h2">Les vidéos <small>{videos.length}</small></h2>
+          {groups.length > 1 && <nav class="rv-jump" aria-label="Compétitions">{groups.map((g, i) => <a href={`#v-${i}`}>{g.label} <b>{g.list.length}</b></a>)}</nav>}
+          {groups.map((g, i) => (
+            <div class="rv-group" id={`v-${i}`}>
+              {groups.length > 1 && <h3 class="rv-h3">{g.label}</h3>}
+              <div class="cards cards--v vgrid">
+                {g.list.map((v) => (
+                  <a href={`/replay/${v.id}/`} class="card" style={`--dc:${d.colorVar}`}>
+                    <Thumb from={d.from} to={d.to} caption={v.caption} image={v.thumb} alt={v.title} />
+                    <div class="kicker">{isResume(v) ? 'Résumé' : v.kicker}</div>
+                    <h3>{niceTitle(v.title)}</h3>
+                    <div class="meta"><span>{v.when}</span></div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {circuits.length > 0 && (
+        <div class="rv-block" id="competitions">
+          <h2 class="rv-h2">{r.kind === 'tn' ? 'Les compétitions du tournoi' : 'Les circuits nationaux'}</h2>
+          <p class="rv-p">{r.kind === 'tn' ? 'Chaque Tournoi National réunit les circuits de la FFB. Classements, tableaux et fiches joueurs :' : 'Classements, tableaux et fiches joueurs de chaque circuit de la FFB :'}</p>
+          <nav class="rv-chips" aria-label="Circuits">{circuits.map((c) => <a href={c.href}>{c.label}</a>)}<a href="/billard/blackball/">Toutes les catégories</a></nav>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // Compte à rebours (au jour près).
+      var cd = document.querySelector('.rv-cd[data-day]');
+      if (cd) {
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        var j = Math.round((new Date(cd.getAttribute('data-day') + 'T00:00:00') - t) / 864e5);
+        if (j <= 0) cd.textContent = j === 0 ? "C'est aujourd'hui" : ''; else cd.querySelector('[data-j]').textContent = j;
+      }
+      // Directs : « ● En direct » en temps réel (live.json), sans attendre la prochaine mise à jour du site.
+      var cards = document.querySelectorAll('.rv-direct[data-vid]'); if (!cards.length) return;
+      function sync() {
+        fetch('/live.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || d.error === true) return;
+          var on = {}; (d.lives || []).forEach(function (l) { on[l.id] = 1; });
+          cards.forEach(function (c) { var b = c.querySelector('[data-badge]'); if (b && on[c.getAttribute('data-vid')]) b.textContent = '● En direct'; });
+        }).catch(function () {});
+      }
+      sync(); setInterval(sync, 60000);
+    })();
+  </script>
+</Base>
+
+<style>
+  .rv-hero { background: linear-gradient(135deg, #0A0E1A 0%, #131a2e 60%, color-mix(in srgb, var(--dc) 38%, #0A0E1A) 100%); color: #fff; border-top: 4px solid var(--dc); padding: 34px 0 30px; }
+  .rv-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.55); }
+  .rv-crumb a { color: #fff; text-decoration: none; }
+  .rv-crumb a:hover { text-decoration: underline; }
+  .rv-kick { display: flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 14px; font-weight: 700; color: color-mix(in srgb, var(--dc) 55%, #fff); }
+  .rv-kick :global(.rv-ic) { width: 18px; height: 18px; }
+  .rv-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.015em; font-size: clamp(34px, 5.4vw, 68px); line-height: .96; margin: 8px 0 0; color: #fff; text-align: left; }
+  .rv-when { margin: 14px 0 0; font-size: clamp(17px, 2vw, 21px); font-weight: 600; color: rgba(255,255,255,.88); }
+  .rv-state { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; }
+  .rv-chip { padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.14); color: #fff; }
+  .rv-chip--pendant { background: #e5231b; }
+  .rv-chip--apres { background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+  .rv-cd { font-family: var(--display); font-size: 22px; font-weight: 800; color: #fff; }
+  .rv-share { margin-left: auto; }
+  .rv-body { padding-top: 34px; }
+  .rv-block { margin-bottom: 44px; }
+  .rv-h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 30px); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 3px solid var(--dc); display: inline-block; text-align: left; }
+  .rv-h2 small { font-size: 14px; font-weight: 700; color: var(--ink-faint); margin-left: 6px; }
+  .rv-h3 { font-size: 17px; font-weight: 800; margin: 26px 0 12px; text-align: left; }
+  .rv-p { max-width: 68ch; color: var(--ink-soft); font-size: 15.5px; line-height: 1.55; margin: 0 0 14px; }
+  .rv-p a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .rv-directs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  .rv-direct { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-left: 4px solid #e5231b; border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+  .rv-direct:hover, .rv-direct:focus-visible { border-color: #e5231b; }
+  .rv-direct-th { aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #0A0E1A; }
+  .rv-direct-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rv-direct-b { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .rv-direct-b b { font-size: 15.5px; line-height: 1.25; }
+  .rv-badge { font-size: 11.5px; font-weight: 800; color: #c41d16; }
+  .rv-direct-k, .rv-direct-w { font-size: 12.5px; color: var(--ink-soft); }
+  .rv-finals { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; max-width: 760px; }
+  .rv-finals li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 15px; }
+  .rv-f-c { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+  .rv-f-w { font-weight: 800; }
+  .rv-f-s { font-family: var(--display); font-size: 18px; white-space: nowrap; }
+  .rv-f-r { color: var(--ink-soft); }
+  .rv-finals a { color: inherit; text-decoration: none; }
+  .rv-finals a:hover { text-decoration: underline; }
+  .rv-jump, .rv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rv-jump a, .rv-chips a { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); font-size: 13.5px; font-weight: 700; text-decoration: none; background: var(--surface); }
+  .rv-jump a b { color: var(--ink-faint); font-weight: 700; margin-left: 3px; }
+  .rv-jump a:hover, .rv-chips a:hover, .rv-jump a:focus-visible, .rv-chips a:focus-visible { border-color: var(--dc); }
+  .rv-group { scroll-margin-top: 96px; }
+  @media (max-width: 600px) {
+    .rv-share { margin-left: 0; width: 100%; }
+    .rv-finals li { grid-template-columns: minmax(0, 1fr) auto; }
+    .rv-f-c { grid-column: 1 / -1; }
+    .rv-f-r { grid-column: 1 / -1; font-size: 13.5px; }
+    .rv-direct { grid-template-columns: 104px minmax(0, 1fr); }
+  }
+</style>
