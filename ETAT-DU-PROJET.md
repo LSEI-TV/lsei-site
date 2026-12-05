@@ -6,9 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-05 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Actualités : post YouTube du 05/12 (Pays de Fougères – Challans), import manuel |
+| **Dernier push** | Page Actualités refondue : une seule « À la une » + un seul fil par date |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | n/a (modif de planification du workflow uniquement) |
+| **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 05/12/2026 (2) — Page Actualités : un seul fil
+- `src/pages/actualites/index.astro` : fin des deux sections concurrentes (« À la une – Les articles » / posts). Désormais **une seule « À la une »** (la publication la plus récente + les 2 suivantes) puis **un seul fil « Toutes les actus »** : articles éditoriaux et posts YouTube mélangés, triés par date, groupés par mois, filtres par sport. Chaque carte porte sa nature (Vidéo / Post / Article / Dossier).
+- Les 12 articles du Mondial de Blackball 2026 sont regroupés en **une carte « Dossier »** qui mène à `/billard/championnat-du-monde-blackball-2026`.
+- Le drapeau `featured` ne remonte une publication en tête que **30 jours** (`FEATURED_DAYS`) ; ensuite c'est la date qui décide.
+- Le bandeau « Ne ratez rien » (réseaux) passe **en bas de page**. Titres longs coupés à 3-4 lignes (`line-clamp`).
+- Les constantes `SHOW_ARTICLES` / `CDM` n'existent plus dans cette page.
 
 ## 🟢 05/12/2026 — Rafraîchissements du soir (vidéos/posts)
 `refresh-data.yml` tournait 2×/jour (08h30 + 15h00 UTC). Passé à **4×/jour** : ajout de **20h00 UTC** (~21h hiver, après le travail) et **22h00 UTC** (~23h hiver, fin de soirée). Objectif : une vidéo YouTube ou un post mis en ligne le soir sort le soir même, sans attendre le lendemain matin. Quota YouTube OK (reset à ~08h UTC, les 4 passages sont dans la même journée de quota). Rappel : **Actions → « Rafraîchir les vidéos YouTube » → Run workflow** force une publication immédiate (~3-4 min).

@@ -46,7 +46,8 @@ const guessDisc = (vid: string | null, caption: string) =>
   (vid && discById.get(vid)) || KEYWORDS.find(([re]) => re.test(caption))?.[1] || '';
 
 type Post = { id: string; href: string; title: string; ex: string; date: Date; img: string | null; big: string | null;
-  vid: string | null; disc: string; pf: { label: string; color: string; icon: string }; featured: boolean };
+  vid: string | null; disc: string; pf: { label: string; color: string; icon: string }; featured: boolean;
+  kind: 'video' | 'post' | 'article' | 'dossier'; fb?: string };
 const posts: Post[] = socialPosts.map((p) => {
   const lines = (p.data.caption || '').split('\n').map((s) => s.trim()).filter(Boolean);
   const vid = ytId(p.data.video);
@@ -61,13 +62,44 @@ const posts: Post[] = socialPosts.map((p) => {
     // grande image : version haute définition de la miniature YouTube quand c'en est une
     big: img && /i\.ytimg\.com/.test(img) && vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg` : img,
     disc: guessDisc(vid, p.data.caption || ''), pf, featured: p.data.featured,
+    kind: vid ? 'video' : 'post',
   };
 });
 
+// ARTICLES ÉDITORIAUX → mêmes cartes que les posts (refonte du 05/12/2026 : un seul fil, classé par date).
+// Les articles du Championnat du monde 2026 sont repliés en UNE carte « Dossier » (page dossier dédiée).
+const SITE_PF = { label: 'LSEI', color: 'var(--accent)', icon: '' };
+const CDM_PREFIX = 'championnat-du-monde-blackball-2026';
+const cdmArticles = articles.filter((a) => a.id.startsWith(CDM_PREFIX));
+const articleItems: Post[] = articles.filter((a) => !a.id.startsWith(CDM_PREFIX)).map((a) => {
+  const cover = articleCover(a);
+  return {
+    id: a.id, href: `/actualites/${a.id}`, title: a.data.title, ex: a.data.excerpt || '', date: a.data.date,
+    img: cover?.src ?? null, big: cover?.src ?? null, fb: cover?.fallback, vid: null,
+    disc: a.data.discipline ?? '', pf: SITE_PF, featured: false, kind: 'article',
+  };
+});
+const dossierItems: Post[] = cdmArticles.length ? [{
+  id: CDM_PREFIX, href: '/billard/championnat-du-monde-blackball-2026',
+  title: 'Championnat du monde de billard blackball 2026',
+  ex: `Londres, 20 – 28 octobre 2026 : tous les résultats des équipes de France, jour après jour. ${cdmArticles.length} articles.`,
+  date: cdmArticles[0].data.date, img: '/uploads/cdm-blackball-2026.jpg', big: '/uploads/cdm-blackball-2026.jpg',
+  vid: null, disc: 'billard', pf: SITE_PF, featured: false, kind: 'dossier',
+}] : [];
+const KIND = { video: 'Vidéo', post: 'Publication', article: 'Article', dossier: 'Dossier' };
+const MORE = { video: 'Lire et regarder →', post: 'Lire la publication →', article: "Lire l'article →", dossier: 'Voir le dossier →' };
+
+// UN SEUL FIL : posts + articles + dossier. « Mis en avant » d'abord, puis le plus récent.
+// La mise en avant ne vaut que 30 jours : au-delà, le sujet reprend sa place par date (sinon la une reste figée).
+const FEATURED_DAYS = 30;
+const isFeat = (p: Post) => p.featured && (Date.now() - p.date.valueOf()) < FEATURED_DAYS * 86400000;
+const all: Post[] = [...posts, ...articleItems, ...dossierItems].sort(
+  (a, b) => (Number(isFeat(b)) - Number(isFeat(a))) || (b.date.valueOf() - a.date.valueOf()) || a.id.localeCompare(b.id),
+);
 // À LA UNE : le 1er sujet en grand + les 2 suivants à côté. Le reste = le fil, par mois.
-const lead = posts[0];
-const side = posts.slice(1, 3);
-const rest = posts.slice(3).sort((a, b) => b.date.valueOf() - a.date.valueOf());
+const lead = all[0];
+const side = all.slice(1, 3);
+const rest = all.slice(3).sort((a, b) => b.date.valueOf() - a.date.valueOf());
 const months: { label: string; items: Post[] }[] = [];
 for (const p of rest) {
   const label = fmtMonth(p.date);
@@ -76,22 +108,9 @@ for (const p of rest) {
 }
 // Filtres : seulement les sports qui ont au moins une actu.
 const counts = new Map<string, number>();
-for (const p of posts) if (p.disc) counts.set(p.disc, (counts.get(p.disc) ?? 0) + 1);
+for (const p of all) if (p.disc) counts.set(p.disc, (counts.get(p.disc) ?? 0) + 1);
 const filters = disciplines.filter((d) => counts.has(d.slug));
 const dcol = (slug: string) => discOf(slug)?.colorVar ?? 'var(--accent)';
-
-// Articles éditoriaux affichés. Les anciens .md non souhaités restent en draft: true.
-const SHOW_ARTICLES = true;
-
-// BANDEAU « Championnat du monde de billard blackball 2026 » : renvoie vers la page dossier.
-// Affiché jusqu'au 30/11/2026 (le site est reconstruit chaque nuit) ; « En cours » pendant l'événement.
-const CDM = {
-  href: '/billard/championnat-du-monde-blackball-2026',
-  nb: articles.filter((a) => a.id.startsWith('championnat-du-monde-blackball-2026')).length,
-  cover: '/uploads/cdm-blackball-2026.jpg',
-  live: Date.now() <= new Date('2026-10-29T00:00:00+01:00').valueOf(),
-  show: Date.now() <= new Date('2026-11-30T23:59:59+01:00').valueOf(),
-};
 ---
 <Base title="Actualités" description="Comptes-rendus, portraits et coulisses des disciplines LSEI." active="actualites">
   <!-- EN-TÊTE -->
@@ -106,64 +125,7 @@ const CDM = {
     </div>
   </section>
 
-  <!-- À LA UNE — articles éditoriaux, TOUJOURS en haut, le plus récent d'abord. -->
-  {SHOW_ARTICLES && articles.length > 0 && (
-    <section class="section nw-articles">
-      <div class="wrap">
-        <div class="sec-head"><div><div class="eyebrow">À la une</div><h2>Les <em>articles</em></h2></div></div>
-        <!-- Même carte que le fil (nw-card) : texte avec marges intérieures, liseré couleur sous l'image. -->
-        <div class="nw-grid">
-          {CDM.show && (
-            <a class="nw-card nw-card--dossier" href={CDM.href} style="--dc:#1f4fd8">
-              <span class="nw-card-img">
-                <img src={CDM.cover} alt="Championnat du monde de billard blackball 2026 — Londres" loading="lazy" />
-                <span class="nw-tag nw-tag--on">{CDM.live ? <Fragment><i class="cdm-dot"></i>En cours</Fragment> : 'Dossier'}</span>
-              </span>
-              <span class="nw-card-body">
-                <span class="nw-date">🎱 Londres · 20 – 28 octobre 2026</span>
-                <span class="nw-card-t">Championnat du monde de billard blackball 2026</span>
-                <span class="nw-card-ex">🇫🇷 Tous les résultats des équipes de France, jour après jour · {CDM.nb} articles</span>
-                <span class="nw-more">Voir le dossier →</span>
-              </span>
-            </a>
-          )}
-          {articles.map((a) => {
-            const d = discOf(a.data.discipline);
-            const cover = articleCover(a);
-            return (
-              <a href={`/actualites/${a.id}`} class="nw-card" style={`--dc:${dcol(a.data.discipline ?? "")}`}>
-                <span class="nw-card-img">
-                  {cover
-                    ? <img src={cover.src} alt={a.data.title} loading="lazy" onerror={cover.fallback ? `this.onerror=null;this.src='${cover.fallback}'` : undefined} />
-                    : <span class="nw-ph" style={d ? `background:linear-gradient(135deg,${d.from},${d.to})` : undefined}></span>}
-                  {d && <span class="nw-tag nw-tag--on">{d.label}</span>}
-                </span>
-                <span class="nw-card-body">
-                  <span class="nw-date">{fmtDate(a.data.date)}</span>
-                  <span class="nw-card-t">{a.data.title}</span>
-                  {a.data.excerpt && <span class="nw-card-ex">{a.data.excerpt}</span>}
-                  <span class="nw-more">Lire l'article →</span>
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- BANDEAU « NE RATEZ RIEN » — au-dessus des publications réseaux de septembre. -->
-  <section class="nw-cta">
-    <div class="wrap nw-cta-in">
-      <div>
-        <div class="nw-cta-k">Ne ratez rien</div>
-        <p class="nw-cta-t">Les directs, les replays et les coulisses arrivent d'abord sur nos réseaux.</p>
-      </div>
-      <SocialLinks compact />
-    </div>
-  </section>
-
-  {posts.length === 0 ? (
+  {all.length === 0 ? (
     <section class="section"><div class="wrap"><p class="dek">Les actualités arrivent bientôt.</p></div></section>
   ) : (
     <>
@@ -174,7 +136,7 @@ const CDM = {
             <a class="nw-lead" href={lead.href} style={`--dc:${dcol(lead.disc)}`}>
               <span class="nw-lead-img">
                 {lead.big
-                  ? <img src={lead.big} alt="" loading="eager" onerror={lead.img && lead.img !== lead.big ? `if(!this.dataset.f){this.dataset.f=1;this.src='${lead.img}'}` : undefined} />
+                  ? <img src={lead.big} alt="" loading="eager" onerror={lead.img && lead.img !== lead.big ? `if(!this.dataset.f){this.dataset.f=1;this.src='${lead.img}'}` : (lead.fb ? `this.onerror=null;this.src='${lead.fb}'` : undefined)} />
                   : <span class="nw-ph" set:html={lead.pf.icon}></span>}
                 <span class="nw-shade" aria-hidden="true"></span>
                 {lead.vid && <span class="nw-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>}
@@ -182,10 +144,11 @@ const CDM = {
                   <span class="nw-tags">
                     <span class="nw-une-tag">À la une</span>
                     {lead.disc && <span class="nw-tag">{discOf(lead.disc)?.label}</span>}
+                    <span class="nw-kind nw-kind--on">{KIND[lead.kind]}</span>
                   </span>
                   <span class="nw-lead-t">{lead.title}</span>
                   {lead.ex && <span class="nw-lead-ex">{lead.ex}</span>}
-                  <span class="nw-lead-meta"><span class="nw-pf" set:html={lead.pf.icon}></span>{fmtDate(lead.date)}</span>
+                  <span class="nw-lead-meta">{lead.pf.icon && <span class="nw-pf" set:html={lead.pf.icon}></span>}{fmtDate(lead.date)}</span>
                 </span>
               </span>
             </a>
@@ -193,13 +156,13 @@ const CDM = {
               {side.map((p) => (
                 <a class="nw-sc" href={p.href} style={`--dc:${dcol(p.disc)}`}>
                   <span class="nw-sc-img">
-                    {p.img ? <img src={p.img} alt="" loading="eager" /> : <span class="nw-ph" set:html={p.pf.icon}></span>}
+                    {p.img ? <img src={p.img} alt="" loading="eager" onerror={p.fb ? `this.onerror=null;this.src='${p.fb}'` : undefined} /> : <span class="nw-ph" set:html={p.pf.icon}></span>}
                     {p.vid && <span class="nw-play nw-play--s" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>}
                   </span>
                   <span class="nw-sc-body">
                     {p.disc && <span class="nw-tag">{discOf(p.disc)?.label}</span>}
                     <span class="nw-sc-t">{p.title}</span>
-                    <span class="nw-date">{fmtDate(p.date)}</span>
+                    <span class="nw-date">{KIND[p.kind]} · {fmtDate(p.date)}</span>
                   </span>
                 </a>
               ))}
@@ -227,17 +190,17 @@ const CDM = {
                 <h3 class="nw-month-h"><span>{m.label}</span></h3>
                 <div class="nw-grid">
                   {m.items.map((p) => (
-                    <a class="nw-card" href={p.href} data-d={p.disc} style={`--dc:${dcol(p.disc)}`}>
+                    <a class={`nw-card${p.kind === 'dossier' ? ' nw-card--dossier' : ''}`} href={p.href} data-d={p.disc} style={`--dc:${dcol(p.disc)}`}>
                       <span class="nw-card-img">
-                        {p.img ? <img src={p.img} alt="" loading="lazy" /> : <span class="nw-ph" set:html={p.pf.icon}></span>}
+                        {p.img ? <img src={p.img} alt="" loading="lazy" onerror={p.fb ? `this.onerror=null;this.src='${p.fb}'` : undefined} /> : <span class="nw-ph" set:html={p.pf.icon}></span>}
                         {p.vid && <span class="nw-play nw-play--s" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>}
                         {p.disc && <span class="nw-tag nw-tag--on">{discOf(p.disc)?.label}</span>}
                       </span>
                       <span class="nw-card-body">
-                        <span class="nw-date">{fmtDate(p.date)}</span>
+                        <span class="nw-date"><b class="nw-kind">{KIND[p.kind]}</b> · {fmtDate(p.date)}</span>
                         <span class="nw-card-t">{p.title}</span>
                         {p.ex && <span class="nw-card-ex">{p.ex}</span>}
-                        <span class="nw-more">Lire et regarder →</span>
+                        <span class="nw-more">{MORE[p.kind]}</span>
                       </span>
                     </a>
                   ))}
@@ -250,6 +213,17 @@ const CDM = {
       )}
     </>
   )}
+
+  <!-- BANDEAU « NE RATEZ RIEN » — conclusion de la page. -->
+  <section class="nw-cta">
+    <div class="wrap nw-cta-in">
+      <div>
+        <div class="nw-cta-k">Ne ratez rien</div>
+        <p class="nw-cta-t">Les directs, les replays et les coulisses arrivent d'abord sur nos réseaux.</p>
+      </div>
+      <SocialLinks compact />
+    </div>
+  </section>
 
   <script>
     // Filtres par sport (masque les cartes et les mois vides).
@@ -299,13 +273,18 @@ const CDM = {
     .nw-une { padding: 36px 0 10px; background-image: radial-gradient(rgba(20, 30, 50, .055) 1px, transparent 1.4px); background-size: 22px 22px; }
     .nw-une-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 22px; }
     .nw-lead { display: block; text-decoration: none; color: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 26px 56px -26px rgba(12,14,19,.7); }
-    .nw-lead-img { position: relative; display: block; aspect-ratio: 16 / 10; background: #0A0E1A; height: 100%; min-height: 380px; }
+    .nw-lead-img { position: relative; display: block; aspect-ratio: 16 / 10; background: #0A0E1A; width: 100%; height: 100%; min-height: 380px; }
     .nw-lead-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
     .nw-lead:hover img { transform: scale(1.035); }
     .nw-lead-img::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--brand-bars, var(--dc)); z-index: 2; }
     .nw-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,12,22,.95) 0%, rgba(8,12,22,.6) 36%, transparent 66%); }
     .nw-lead-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 28px; display: flex; flex-direction: column; gap: 10px; }
     .nw-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Titres longs (posts d'une seule phrase) : coupés proprement au lieu de pousser la mise en page. */
+    .nw-lead-t, .nw-sc-t, .nw-card-t { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    .nw-lead-t { -webkit-line-clamp: 3; } .nw-sc-t { -webkit-line-clamp: 3; } .nw-card-t { -webkit-line-clamp: 4; }
+    .nw-kind { font-weight: 800; color: var(--ink-soft); }
+    .nw-kind--on { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #fff; border: 1px solid rgba(255,255,255,.55); padding: 2px 8px; border-radius: 4px; }
     .nw-une-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: #fff; color: #0A0E1A; padding: 3px 9px; border-radius: 4px; }
     .nw-lead-t { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(26px, 3.2vw, 42px); line-height: 1; letter-spacing: -.01em; }
     .nw-lead-ex { color: rgba(255,255,255,.82); font-size: 15px; line-height: 1.5; max-width: 46em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
