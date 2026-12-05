@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T22:16:12.531Z",
+  "updated": "2026-12-04T23:55:57.936Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/classement",
   "pool": "Poule B",
   "rows": [
@@ -48,8 +48,19 @@
       "diff": 14
     },
     {
-      "slug": "angers",
+      "slug": "sables",
       "rank": 5,
+      "pts": 21,
+      "played": 13,
+      "w": 8,
+      "l": 5,
+      "pf": 1068,
+      "pa": 1005,
+      "diff": 63
+    },
+    {
+      "slug": "angers",
+      "rank": 6,
       "pts": 21,
       "played": 13,
       "w": 8,
@@ -57,17 +68,6 @@
       "pf": 963,
       "pa": 958,
       "diff": 5
-    },
-    {
-      "slug": "sables",
-      "rank": 6,
-      "pts": 19,
-      "played": 12,
-      "w": 7,
-      "l": 5,
-      "pf": 979,
-      "pa": 924,
-      "diff": 55
     },
     {
       "slug": "toulouse",
@@ -105,13 +105,13 @@
     {
       "slug": "chartres",
       "rank": 10,
-      "pts": 17,
-      "played": 12,
+      "pts": 18,
+      "played": 13,
       "w": 5,
-      "l": 7,
-      "pf": 933,
-      "pa": 985,
-      "diff": -52
+      "l": 8,
+      "pf": 1014,
+      "pa": 1074,
+      "diff": -60
     },
     {
       "slug": "lorient",

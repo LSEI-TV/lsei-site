@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T22:16:13.290Z",
+  "updated": "2026-12-04T23:55:58.667Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/calendrier",
   "pool": "Poule B",
   "matches": [
@@ -647,12 +647,16 @@
       "date": "2026-12-04",
       "homeSlug": "vitre",
       "awaySlug": "rennes",
+      "homeScore": 91,
+      "awayScore": 83,
       "journee": 14
     },
     {
       "date": "2026-12-04",
       "homeSlug": "chartres",
       "awaySlug": "sables",
+      "homeScore": 81,
+      "awayScore": 89,
       "journee": 14
     },
     {
