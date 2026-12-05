@@ -55,15 +55,24 @@ function videoInfo(v: Video) {
   let name = vsPart ? stripEmoji(vsPart) : parseProgTitle(v.title).main || v.title;
   name = nice(name.replace(/Pays de Foug[eè]res Basket/i, 'Fougères'));
   if (!vsPart && phase) name = `${phase.charAt(0).toUpperCase()}${phase.slice(1)} · ${name}`;
+  // Deux vidéos du même match (résumé + interview) portaient le même titre : on dit laquelle est laquelle.
+  const kind = /interview/i.test(v.title || '') ? 'Interview' : /r[ée]sum[ée]/i.test(v.title || '') ? 'Résumé' : '';
+  if (kind && vsPart) name = `${kind} · ${name}`;
   const tone = v.discipline === 'basket' ? 'bas' : /femme/i.test(cat) ? 'fem' : '';
   return { chip, name, tone };
 }
 function stripEmoji(s: string) { return s.replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
 
-const vids = w.resumes.length ? w.resumes : w.matches;
+const isItw = (v: Video) => /interview/i.test(v.title || '');
+// le résumé du match passe avant l'interview
+const vids = w.resumes.length ? [...w.resumes].sort((a, b) => Number(isItw(a)) - Number(isItw(b))) : w.matches;
+const onlyResumes = w.resumes.every((v) => !/interview/i.test(v.title || ''));
 const vidTitle = w.resumes.length
-  ? `Les meilleurs moments · ${w.resumes.length} résumé${w.resumes.length > 1 ? 's' : ''}`
+  ? `Les meilleurs moments · ${w.resumes.length} ${onlyResumes ? 'résumé' : 'vidéo'}${w.resumes.length > 1 ? 's' : ''}`
   : `${w.matches.length} match${w.matches.length > 1 ? 's' : ''} à revoir en intégral`;
+// 05/12/2026 : un seul résultat et une ou deux vidéos (week-end de basket seul) — sur ordinateur, le score
+// à gauche et les vidéos à droite, au lieu d'un demi-bandeau vide.
+const duo = bigs.length + basketBig.length === 1 && smalls.length === 0 && vids.length >= 1 && vids.length <= 2;
 const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : [];
 ---
 <section class:list={['wk', { 'wk--full': full }]} aria-labelledby={`wk-${w.key}`}>
@@ -75,6 +84,7 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
     {!full && <a class="wk-all" href={`/week-end/${w.key}/`}>Tout le week-end</a>}
   </div>
 
+  <div class:list={['wk-body', { 'wk-body--duo': duo }]}>
   {bigs.length > 0 && (
     <div class:list={['wk-big', { 'wk-big--one': bigs.length === 1 }]}>
       {bigs.map((f) => (
@@ -160,6 +170,7 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
       )}
     </div>
   )}
+  </div>
 </section>
 
 <style>
@@ -234,6 +245,22 @@ const more = full && w.resumes.length > 0 && w.matches.length > 0 ? w.matches : 
   .wk-also { margin-top: 12px; font-size: 14px; color: var(--wk-dim); }
   .wk a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
 
+  /* un seul résultat + 1 ou 2 vidéos : deux colonnes sur ordinateur (score | vidéos) */
+  @media (min-width: 861px) {
+    .wk-body--duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 28px; margin-top: 22px; align-items: stretch; }
+    .wk-body--duo .wk-big { margin-top: 0; max-width: none; }
+    .wk-body--duo .wk-bug { display: flex; flex-direction: column; padding: 18px 22px; }
+    .wk-body--duo .wk-bug-r { flex: 1; align-content: center; gap: 16px 18px; margin-top: 12px; }
+    .wk-body--duo .wk-bug-n { font-size: clamp(22px, 2.3vw, 30px); }
+    .wk-body--duo .wk-bug-s { font-size: 36px; min-width: 64px; padding: 4px 0; }
+    .wk-body--duo .wk-bug-lg { width: 52px; height: 52px; }
+    .wk-body--duo .wk-vids { margin-top: 0; }
+    .wk-body--duo .wk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wk-body--duo .wk-link { grid-column: 1 / -1; order: 3; margin-top: 0; }
+  }
+  /* tablette et téléphone : même cas, le score et les vidéos prennent toute la largeur */
+  .wk-body--duo .wk-big--one { max-width: none; }
+  @media (max-width: 860px) { .wk:not(.wk--full) .wk-body--duo .wk-card { flex: 1 1 0; min-width: 0; } }
   @media (max-width: 1000px) { .wk-small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Téléphone et tablette : sur l'accueil, toutes les vidéos défilent de gauche à droite */
   @media (max-width: 860px) {

@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-05 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Page Actualités refondue : une seule « À la une » + un seul fil par date |
+| **Dernier push** | Bloc week-end sans espace vide (score \| vidéos) + article du résumé Fougères – Challans |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 05/12/2026 (3) — Bloc week-end sans vide + article du résumé
+- `src/components/WeekendBlock.astro` : quand le week-end n'a qu'**un seul résultat et 1 ou 2 vidéos** (basket seul), mode `wk-body--duo` : sur ordinateur (≥ 861 px) le score à gauche en plus grand, les vidéos à droite ; sur tablette/téléphone le score et les vidéos prennent toute la largeur. Les autres week-ends (finales de billard, plusieurs résultats) sont inchangés.
+- Vidéos du bloc : le nom précise « Résumé · … » ou « Interview · … » (deux vidéos du même match portaient le même titre), le résumé passe avant l'interview, et l'intitulé dit « N vidéos » quand il n'y a pas que des résumés.
+- `src/content/social/2026-12-05-youtube-resume-pfb-challans.md` : article **créé à la main** pour le résumé Pays de Fougères – Challans (vidéo `rWoiHgAZG80`, texte = description YouTube de la vidéo). Aucun post public YouTube n'attachait cette vidéo (le seul post du jour porte l'interview `CKs4PZ8uhYo`). ⚠️ Si Marc publie plus tard le vrai post du résumé, l'import automatique créera un doublon : en retirer un.
 
 ## 🟢 Mise à jour du 05/12/2026 (2) — Page Actualités : un seul fil
 - `src/pages/actualites/index.astro` : fin des deux sections concurrentes (« À la une – Les articles » / posts). Désormais **une seule « À la une »** (la publication la plus récente + les 2 suivantes) puis **un seul fil « Toutes les actus »** : articles éditoriaux et posts YouTube mélangés, triés par date, groupés par mois, filtres par sport. Chaque carte porte sa nature (Vidéo / Post / Article / Dossier).
