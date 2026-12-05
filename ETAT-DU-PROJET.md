@@ -6,12 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-05 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Rafraîchissement YouTube : passages du soir (~21h) et tard le soir (~23h hiver) |
+| **Dernier push** | Actualités : post YouTube du 05/12 (Pays de Fougères – Challans), import manuel |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | n/a (modif de planification du workflow uniquement) |
 
 ## 🟢 05/12/2026 — Rafraîchissements du soir (vidéos/posts)
 `refresh-data.yml` tournait 2×/jour (08h30 + 15h00 UTC). Passé à **4×/jour** : ajout de **20h00 UTC** (~21h hiver, après le travail) et **22h00 UTC** (~23h hiver, fin de soirée). Objectif : une vidéo YouTube ou un post mis en ligne le soir sort le soir même, sans attendre le lendemain matin. Quota YouTube OK (reset à ~08h UTC, les 4 passages sont dans la même journée de quota). Rappel : **Actions → « Rafraîchir les vidéos YouTube » → Run workflow** force une publication immédiate (~3-4 min).
+
+## 🟢 Mise à jour du 05/12/2026 — Post YouTube importé à la main
+- Marc a publié un post sur YouTube après le passage automatique de 18h20 ; import lancé à la main (`node scripts/fetch-youtube-posts.mjs`) → `src/content/social/2026-12-05-youtube-UgkxpaciIK.md` (résumé Pays de Fougères – Challans).
+- Rappel : l'import des posts n'est pas en temps réel, il suit les passages de `refresh-data.yml`. Un seul nouveau post était visible sur la page publique de la chaîne (Marc en annonçait deux).
 
 ## 🟢 Mise à jour du 04/12/2026 (8) — Alignements téléphone / tablette
 Demande de Marc : « rien n'est aligné » sur téléphone, regarder aussi la tablette. Règles regroupées en fin de `src/styles/global.css` (bloc « Alignements téléphone / tablette »).
