@@ -44,13 +44,13 @@ export const nmClubs: NmClub[] = [
   { slug: 'challans',    official: "Vendée Challans Basket", name: 'Challans',              short: 'CHA',  city: 'Challans',           logo: '/basket/challans/logo.webp',    color: '#D33A2C' },
   { slug: 'chartres',    official: "C'Chartres Basket Masculin", name: 'Chartres',              short: 'CHT',  city: 'Chartres',           logo: '/basket/chartres/logo.webp',    color: '#178A3A' },
   { slug: 'laval',       official: "US Laval Basket", name: 'Laval',                 short: 'LAV',  city: 'Laval',              logo: '/basket/laval/logo.webp',       color: '#0E8C8C' },
-  { slug: 'lorient',     official: "CEP Lorient Basket", name: 'Lorient',               short: 'LOR',  city: 'Lorient',            logo: '/basket/lorient/logo.webp',     color: '#F28C00' },
+  { slug: 'lorient',     official: "CEP Lorient Breizh Basket", name: 'Lorient',               short: 'LOR',  city: 'Lorient',            logo: '/basket/lorient/logo.webp',     color: '#F28C00' },
   { slug: 'rennes',      official: "Union Rennes Basket 35", name: 'Rennes',                short: 'REN',  city: 'Rennes',             logo: '/basket/rennes/logo.webp',      color: '#E4002B' },
   { slug: 'sables',      official: "Les Sables Vendée Basket", name: "Les Sables d'Olonne",   short: 'SAB',  city: "Les Sables-d'Olonne", logo: '/basket/sables/logo.webp',      color: '#12A150' },
   { slug: 'tarbes',      official: "Union Tarbes-Lourdes Pyrénées Basket", name: 'Tarbes Lourdes',        short: 'TAR',  city: 'Tarbes',             logo: '/basket/tarbes/logo.webp',      color: '#7A2FA0' },
-  { slug: 'toulouse',    official: "Toulouse Basket Club", name: 'Toulouse',              short: 'TOU',  city: 'Toulouse',           logo: '/basket/toulouse/logo.webp',    color: '#6A0DAD' },
+  { slug: 'toulouse',    official: "Toulouse Basketball Club", name: 'Toulouse',              short: 'TOU',  city: 'Toulouse',           logo: '/basket/toulouse/logo.webp',    color: '#6A0DAD' },
   { slug: 'tours',       official: "Tours Métropole Basket", name: 'Tours',                 short: 'TRS',  city: 'Tours',              logo: '/basket/tours/logo.webp',       color: '#14539A' },
-  { slug: 'vitre',       official: "Aurore de Vitré Basket", name: 'Vitré',                 short: 'VIT',  city: 'Vitré',              logo: '/basket/vitre/logo.webp',       color: '#E4A400' },
+  { slug: 'vitre',       official: "Aurore Vitré Basket Bretagne", name: 'Vitré',                 short: 'VIT',  city: 'Vitré',              logo: '/basket/vitre/logo.webp',       color: '#E4A400' },
 ];
 
 // Couleurs des clubs tirées AUTOMATIQUEMENT de leur logo, à chaque construction du site :

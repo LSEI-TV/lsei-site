@@ -6,14 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Pages clubs de basket : texte de présentation pour les 12 autres clubs de la poule |
+| **Dernier push** | Basket : trois noms officiels corrigés (Toulouse, Vitré, Lorient) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
 
 ## 🟢 Mise à jour du 06/12/2026 (7) — Textes de présentation des 12 autres clubs
 - Nouveau fichier `src/data/basket-clubs-intro.ts` : deux paragraphes + site officiel pour chacun des 12 clubs (Fougères garde sa fiche dans `clubs.ts`). Faits vérifiés le 06/12 sur les sites officiels des clubs et Wikipédia ; capacités de salle et points contradictoires laissés de côté.
 - `src/pages/clubs/[slug].astro` : la rubrique « Le club » (et son lien dans le menu) s'affiche pour tous ; bouton « Site officiel du club » ; site officiel ajouté aux données structurées ; texte sur une seule colonne quand il n'y a pas de chiffre marquant (`.kcl--solo`).
-- ⚠️ **À trancher par Marc** : trois noms officiels en ligne diffèrent de ceux affichés par les clubs — « Toulouse Basketball Club » (depuis 2025), « Aurore Vitré Basket Bretagne », « CEP Lorient Breizh Basket » (depuis 2021). Non modifiés.
+- ✅ Trois noms officiels corrigés le 06/12 avec l'accord de Marc, d'après les sites des clubs : « Toulouse Basketball Club », « Aurore Vitré Basket Bretagne », « CEP Lorient Breizh Basket » (`src/data/basket.ts`).
 - ⚠️ Laval : champion de NM2 et Trophée Coupe de France 2026 reposent sur un seul média (info.fr).
 - **Search Console** : lsei.tv y est déjà validé (`public/google5fddc912feb6663b.html`). Pour lire les chiffres : extension Claude dans Chrome connectée sur le PC, ou exports Performances + Indexation déposés dans le dossier. Effet mesurable dans 2-3 semaines.
 
