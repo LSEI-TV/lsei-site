@@ -60,7 +60,7 @@ const eventLd = {
           <div><dt>Lieu</dt><dd>{e.place}</dd></div>
           <div><dt>Étape</dt><dd>{num || '—'} sur {nbTn}</dd></div>
         </dl>
-        <p class="tp-btns"><a class="tp-btn tp-btn--on" href={`${base}/classement/`}>Classement complet</a><a class="tp-btn" href={`${base}/joueurs/`}>Les joueurs</a></p>
+        <p class="tp-btns"><a class="tp-btn tp-btn--on" href="/direct/">Suivre le direct</a><a class="tp-btn" href={`${base}/classement/`}>Classement complet</a><a class="tp-btn" href={`${base}/joueurs/`}>Les joueurs</a></p>
       </div>
       {poster && <img class="tp-poster" src={poster} alt={`Affiche du ${e.name}, ${e.place}`} />}
     </div>
@@ -110,7 +110,7 @@ const eventLd = {
         )}
       </div>
     </div>
-    <div class="wrap"><p class="tp-note">Le tableau du tournoi et les résultats s'afficheront sur cette page dès les premiers matchs.</p></div>
+    <div class="wrap"><p class="tp-note">Le tournoi est filmé par LSEI : les matchs sont à suivre en direct, puis à revoir en vidéo. Le tableau et les résultats s'afficheront sur cette page dès les premiers matchs.</p></div>
   </section>
 </Base>
 
