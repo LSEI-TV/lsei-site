@@ -1,0 +1,175 @@
+---
+// PAGE D'AVANT-TOURNOI (06/12/2026) — affichée à l'adresse du tableau (/…/tn/tn3/) tant que le
+// tournoi n'a pas de résultats, dans les 45 jours qui le précèdent. Dès que les résultats
+// arrivent, la même adresse affiche le tableau (TournamentBoard) : la page garde son ancienneté.
+import Base from '../layouts/Base.astro';
+import HubNav from './HubNav.astro';
+import type { Season, SeasonEvent } from '../data/billard/seasons';
+import { photoOf, tournamentPodiumById } from '../lib/billardStats';
+import { assetExists, assetUrl } from '../lib/publicAssets';
+
+interface Props { season: Season; event: SeasonEvent; base: string; ficheBase: string; compLabel: string; slugOf: (id: number) => string }
+const { season, event: e, base, ficheBase, compLabel, slugOf } = Astro.props;
+const R: any = season.results ?? null;
+const num = (e.short || '').replace(/\D/g, '');
+const city = e.place.replace(/\s*\(.*\)$/, '');
+const startIso = e.start!;
+const dm = e.date.match(/^(\d+)-(\d+)/);
+const endIso = dm ? `${startIso.slice(0, 8)}${String(dm[2]).padStart(2, '0')}` : startIso;
+const fmtLong = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(iso + 'T12:00:00Z'));
+const todayIso = new Date().toISOString().slice(0, 10);
+const days = Math.round((Date.parse(startIso + 'T12:00:00Z') - Date.parse(todayIso + 'T12:00:00Z')) / 86400000);
+const jx = days <= 0 ? 'En cours' : days === 1 ? 'Demain' : `J-${days}`;
+const posterPath = e.poster ?? `/billard/affiches/${season.slug}/${e.slug}.webp`;
+const poster = assetExists(posterPath) ? assetUrl(posterPath) : null;
+
+// Classement avant l'étape (10 premiers, hors invités) et podium de l'étape précédente.
+const top = R ? (R.players as any[]).filter((p) => !p.invite).sort((a, b) => a.rank - b.rank).slice(0, 10) : [];
+const prevT = R ? [...(R.tournaments as any[])].filter((t) => /^TN/i.test(t.level || '')).pop() : null;
+const prevPod = prevT ? tournamentPodiumById(R, prevT.id) : [];
+const nbTn = season.calendar.filter((x) => x.kind === 'tn' || x.kind === 'coupe').length;
+const idx = season.calendar.findIndex((x) => x.slug === e.slug);
+const after = season.calendar.slice(idx + 1, idx + 4);
+const leader = top[0];
+
+const title = `${e.short} ${compLabel} ${season.label} : ${city}, ${e.date}`;
+const lead = `Le ${e.name.toLowerCase().replace('tournoi national', 'Tournoi National')} de la saison ${season.label} de ${compLabel} se joue à ${e.place} du ${fmtLong(startIso).replace(/ \d{4}$/, '')} au ${fmtLong(endIso)}.`;
+const SITE = 'https://lsei.tv';
+const pageUrl = `${SITE}${base}/tn/${e.slug}/`;
+const eventLd = {
+  '@context': 'https://schema.org', '@type': 'SportsEvent',
+  name: `${e.name} — ${compLabel} ${season.label}`, sport: 'Blackball (billard)',
+  startDate: startIso, endDate: endIso, eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: e.place, address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: 'FR' } },
+  organizer: { '@type': 'SportsOrganization', name: 'Fédération Française de Billard' },
+  image: poster ? `${SITE}${poster}` : undefined, url: pageUrl,
+};
+---
+<Base title={title} description={`${e.name} de ${compLabel} à ${e.place}, ${e.date} : dates, lieu, classement avant le tournoi et joueurs à suivre. Le tableau et les résultats s'afficheront ici.`} active="disciplines">
+  <script type="application/ld+json" set:html={JSON.stringify(eventLd)} />
+  <HubNav season={season.slug} active="accueil" archivesHref="/billard/archives" />
+  <section class="tp-top">
+    <div class="wrap tp-top-in">
+      <div class="tp-id">
+        <p class="tp-k"><a href={`${base}/`}>{compLabel} · {season.label}</a><span class="tp-jx">{jx}</span></p>
+        <h1>{e.name}<span>{city}</span></h1>
+        <p class="tp-lead">{lead}</p>
+        <dl class="tp-facts">
+          <div><dt>Dates</dt><dd>{e.date}</dd></div>
+          <div><dt>Lieu</dt><dd>{e.place}</dd></div>
+          <div><dt>Étape</dt><dd>{num || '—'} sur {nbTn}</dd></div>
+        </dl>
+        <p class="tp-btns"><a class="tp-btn tp-btn--on" href={`${base}/classement/`}>Classement complet</a><a class="tp-btn" href={`${base}/joueurs/`}>Les joueurs</a></p>
+      </div>
+      {poster && <img class="tp-poster" src={poster} alt={`Affiche du ${e.name}, ${e.place}`} />}
+    </div>
+  </section>
+
+  <section class="section tp-body">
+    <div class="wrap tp-cols">
+      {top.length > 0 && (
+        <div>
+          <h2>Le classement avant {city}</h2>
+          {leader && <p class="tp-p">{leader.name} aborde cette étape en tête du classement avec {leader.points} points. Voici les dix premiers avant le coup d'envoi.</p>}
+          <ol class="tp-rank">
+            {top.map((p: any) => {
+              const ph = photoOf(p, season.slug);
+              return (
+                <li><a href={`${ficheBase}${slugOf(p.id)}/`}>
+                  <span class="tp-rk">{p.rank}</span>
+                  <span class="tp-ph"><span>{p.name.slice(0, 1)}</span>{ph && <img src={ph} alt="" loading="lazy" onerror="this.remove()" />}</span>
+                  <b>{p.name}</b>
+                  <em>{p.points} pts</em>
+                </a></li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+      <div class="tp-side">
+        {prevPod.length > 0 && (
+          <div class="tp-box">
+            <h2>Le dernier tournoi</h2>
+            <p class="tp-p">{prevT.level} à {prevT.city}{prevT.date ? `, ${prevT.date}` : ''}.</p>
+            <ul class="tp-pod">
+              {prevPod.map(({ player: p, place }) => (
+                <li><span>{place === 1 ? 'Vainqueur' : place === 2 ? 'Finaliste' : 'Demi-finaliste'}</span><a href={`${ficheBase}${slugOf(p.id)}/`}>{p.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {after.length > 0 && (
+          <div class="tp-box">
+            <h2>La suite du calendrier</h2>
+            <ul class="tp-next">
+              {after.map((x) => <li><b>{x.short}</b><span>{x.place}</span><em>{x.date}</em></li>)}
+            </ul>
+            <p><a class="tp-btn" href={`${base}/`}>Toute la saison</a></p>
+          </div>
+        )}
+      </div>
+    </div>
+    <div class="wrap"><p class="tp-note">Le tableau du tournoi et les résultats s'afficheront sur cette page dès les premiers matchs.</p></div>
+  </section>
+</Base>
+
+<style>
+  .tp-top { background: var(--surface-2); border-bottom: 1px solid var(--line); box-shadow: inset 0 4px 0 var(--c-billard, var(--accent)); }
+  .tp-top-in { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding-top: 38px; padding-bottom: 38px; }
+  .tp-id { min-width: 0; max-width: 720px; }
+  .tp-k { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-size: 13.5px; font-weight: 700; }
+  .tp-k a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .tp-jx { padding: 3px 12px; border-radius: 999px; background: var(--c-billard, var(--accent)); color: #fff; font-size: 13px; }
+  .tp-top h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; font-size: clamp(30px, 5vw, 58px); line-height: .98; margin: 14px 0 0; color: var(--ink); }
+  .tp-top h1 span { display: block; font-size: .56em; margin-top: 8px; color: var(--ink-soft); }
+  .tp-lead { margin: 16px 0 0; font-size: 16.5px; line-height: 1.6; color: var(--ink-soft); text-align: justify; }
+  .tp-facts { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 22px 0 0; }
+  .tp-facts dt { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .tp-facts dd { margin: 3px 0 0; font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--ink); }
+  .tp-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+  .tp-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14.5px; font-weight: 700; text-decoration: none; }
+  .tp-btn:hover { border-color: var(--ink); }
+  .tp-btn--on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .tp-poster { flex: none; width: 250px; height: auto; border-radius: 12px; box-shadow: 0 18px 40px -20px rgba(16,24,40,.5); }
+  .tp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 44px; align-items: start; }
+  .tp-body h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 24px; margin: 0 0 12px; color: var(--ink); }
+  .tp-p { font-size: 16px; line-height: 1.6; color: var(--ink-soft); text-align: justify; margin: 0 0 16px; }
+  .tp-rank { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .tp-rank li + li { border-top: 1px solid var(--line); }
+  .tp-rank a { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 16px; text-decoration: none; color: var(--ink); }
+  .tp-rank a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .tp-rk { font-family: var(--display); font-weight: 700; font-size: 18px; text-align: center; }
+  .tp-ph { position: relative; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); font-weight: 700; color: var(--ink-soft); }
+  .tp-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .tp-rank b { font-size: 15.5px; }
+  .tp-rank em { font-style: normal; font-size: 14px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .tp-side { display: flex; flex-direction: column; gap: 22px; }
+  .tp-box { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 20px 20px 18px; }
+  .tp-box h2 { font-size: 20px; }
+  .tp-box p:last-child { margin: 14px 0 0; }
+  .tp-pod, .tp-next { list-style: none; margin: 0; padding: 0; }
+  .tp-pod li, .tp-next li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14.5px; }
+  .tp-pod li + li, .tp-next li + li { border-top: 1px solid var(--line); }
+  .tp-pod span, .tp-next em { font-style: normal; color: var(--ink-soft); font-size: 13.5px; }
+  .tp-pod a { color: var(--ink); font-weight: 700; text-decoration: none; text-align: right; }
+  .tp-pod a:hover { text-decoration: underline; }
+  .tp-next b { flex: none; min-width: 74px; }
+  .tp-next span { flex: 1; min-width: 0; color: var(--ink); }
+  .tp-note { margin: 34px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+  @media (max-width: 940px) {
+    .tp-cols { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .tp-poster { width: 180px; }
+  }
+  @media (max-width: 620px) {
+    .tp-top-in { flex-direction: column; align-items: flex-start; gap: 22px; padding-top: 26px; padding-bottom: 26px; }
+    .tp-poster { width: 100%; max-width: 260px; }
+    .tp-lead { font-size: 15.5px; }
+    .tp-facts { gap: 12px 26px; }
+    .tp-facts dd { font-size: 19px; }
+    .tp-rank a { grid-template-columns: 26px 34px minmax(0, 1fr) auto; gap: 9px; padding: 8px 12px; }
+    .tp-ph { width: 34px; height: 34px; }
+    .tp-rank b { font-size: 14.5px; }
+    .tp-next li { flex-wrap: wrap; gap: 2px 10px; }
+  }
+</style>

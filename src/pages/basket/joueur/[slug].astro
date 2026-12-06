@@ -1,0 +1,202 @@
+---
+// FICHE JOUEUR DE BASKET (06/12/2026) — une page par joueur des effectifs de la poule.
+// Sert de porte d'entrée sur le nom du joueur : photo, poste, club, situation du club
+// (classement, dernier et prochain match), coéquipiers et vidéos LSEI du club.
+import Base from '../../../layouts/Base.astro';
+import { NM1_LABEL, NM1_POOL, SEASON, nmClubBy, rosterOf, nm1Standings, clubCalendar, allNmPlayers, clubHasSite } from '../../../data/basket';
+import { assetExists, assetUrl } from '../../../lib/publicAssets';
+import { getReplays } from '../../../lib/youtube';
+
+export function getStaticPaths() {
+  return allNmPlayers().map((p) => ({ params: { slug: p.slug }, props: { clubSlug: p.clubSlug, name: p.player.name } }));
+}
+const { slug } = Astro.params;
+const { clubSlug, name } = Astro.props as { clubSlug: string; name: string };
+const club = nmClubBy(clubSlug)!;
+const roster = rosterOf(clubSlug);
+const p = roster.find((x) => x.name === name)!;
+const official = club.official ?? `${club.name} Basket`;
+const logo = assetExists(club.logo) ? assetUrl(club.logo!) : null;
+const mates = allNmPlayers().filter((x) => x.clubSlug === clubSlug && x.player.name !== name);
+const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
+const standings = nm1Standings();
+const rank = standings.findIndex((r) => r.slug === clubSlug);
+const row = rank >= 0 ? standings[rank] : null;
+const ord = (n: number) => (n === 1 ? '1er' : `${n}e`);
+const cal = clubCalendar(clubSlug);
+const todayIso = new Date().toISOString().slice(0, 10);
+const isPlayed = (m: (typeof cal)[number]) => m.homeScore != null && m.awayScore != null;
+const last = [...cal].reverse().find(isPlayed) ?? null;
+const next = cal.find((m) => !isPlayed(m) && m.date >= todayIso) ?? null;
+const oppOf = (m: (typeof cal)[number]) => nmClubBy(m.homeSlug === clubSlug ? m.awaySlug : m.homeSlug);
+const fmt = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(new Date(iso + 'T12:00:00Z'));
+const lastWon = last ? ((last.homeSlug === clubSlug) === (last.homeScore! > last.awayScore!)) : false;
+
+// Vidéos LSEI où le club apparaît (titre citant la ville ou le nom du club).
+const _k = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ALIAS: Record<string, string[]> = { fougeres: ['PFB'], rennes: ['URB'], bordeaux: ['JSA'], challans: ['VCB'] };
+const vids = (await getReplays({ discipline: 'basket' }))
+  .filter((v) => { const t = ` ${_k(v.title || '')} `; return [club.city, club.name, ...(ALIAS[clubSlug] ?? [])].some((w) => t.includes(` ${_k(w)} `)); })
+  .slice(0, 3);
+const vidName = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '');
+
+const posLow = p.pos ? p.pos.toLowerCase() : '';
+const facts = [p.pos, p.height, p.birth ? `né en ${p.birth}` : ''].filter(Boolean);
+const intro = `${p.name}${posLow ? `, ${posLow},` : ''} fait partie de l'effectif ${SEASON} du club ${official}, basé à ${club.city} et engagé en ${NM1_LABEL} (NM1), ${NM1_POOL}.`;
+const situation = row ? `Son équipe est ${ord(rank + 1)} du classement avec ${row.w} victoire${row.w > 1 ? 's' : ''} et ${row.l} défaite${row.l > 1 ? 's' : ''} en ${row.played} matchs.` : '';
+const SITE = 'https://lsei.tv';
+const pageUrl = `${SITE}/basket/joueur/${slug}/`;
+const clubUrl = clubHasSite(clubSlug) ? `/clubs/${clubSlug}/` : '/basket/';
+const personLd = {
+  '@context': 'https://schema.org', '@type': 'Person', name: p.name, url: pageUrl,
+  jobTitle: p.pos ? `Joueur de basket (${p.pos})` : 'Joueur de basket',
+  image: p.photo ? `${SITE}${p.photo}` : undefined,
+  birthDate: p.birth ? String(p.birth) : undefined,
+  memberOf: { '@type': 'SportsTeam', name: official, sport: 'Basketball', url: `${SITE}${clubUrl}` },
+};
+const crumbLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: `Basket ${NM1_LABEL} (NM1)`, item: `${SITE}/basket/` },
+    { '@type': 'ListItem', position: 2, name: official, item: `${SITE}${clubUrl}` },
+    { '@type': 'ListItem', position: 3, name: p.name, item: pageUrl },
+  ],
+};
+---
+<Base title={`${p.name} : basket, ${official} (NM1)`} description={`${p.name}, ${posLow || 'joueur'} de basket du club ${official} en Nationale 1 (NM1) ${SEASON} : son club, le classement, les prochains matchs et les vidéos.`} active="disciplines" image={`/og/club/${clubSlug}.jpg`}>
+  <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
+  <div class="bj" style={`--cc:${club.color};--cc2:${club.color2 ?? club.color}`}>
+    <header class="bj-top">
+      <div class="wrap bj-top-in">
+        <div class="bj-ph">{p.photo ? <img src={p.photo} alt={`${p.name}, ${official}`} width="300" height="300" /> : <span>{initials(p.name)}</span>}</div>
+        <div class="bj-id">
+          <nav class="bj-crumb" aria-label="Fil d'Ariane"><a href="/basket/">Basket NM1</a><span aria-hidden="true">›</span><a href={clubUrl}>{club.name}</a></nav>
+          <h1>{p.name}</h1>
+          {facts.length > 0 && <p class="bj-facts">{facts.join(' · ')}</p>}
+          <a class="bj-club" href={clubUrl}>
+            {logo && <img src={logo} alt="" />}
+            <span><b>{official}</b><em>{NM1_LABEL} · {NM1_POOL} · {SEASON}</em></span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section class="bj-s">
+      <div class="wrap bj-grid">
+        <div class="bj-txt">
+          <h2>Présentation</h2>
+          <p>{intro} {situation}</p>
+          <p>Retrouvez sur la page du club le calendrier complet, l'effectif et le classement{vids.length ? ', ainsi que les matchs filmés par LSEI' : ''}.</p>
+          <p class="bj-btns"><a class="bj-btn bj-btn--on" href={clubUrl}>La page du club</a><a class="bj-btn" href="/basket/classement/">Classement</a><a class="bj-btn" href="/basket/resultats/">Résultats</a></p>
+        </div>
+        <dl class="bj-card">
+          {row && <div><dt>Classement du club</dt><dd>{ord(rank + 1)} <span>sur {standings.length}</span></dd></div>}
+          {row && <div><dt>Bilan</dt><dd>{row.w} V – {row.l} D</dd></div>}
+          {last && <div><dt>Dernier match</dt><dd class={lastWon ? 'w' : 'l'}>{nmClubBy(last.homeSlug)?.name} {last.homeScore} – {last.awayScore} {nmClubBy(last.awaySlug)?.name}</dd></div>}
+          {next && <div><dt>Prochain match</dt><dd>{next.homeSlug === clubSlug ? 'Reçoit' : 'Se déplace à'} {oppOf(next)?.name}<span>{fmt(next.date)}</span></dd></div>}
+        </dl>
+      </div>
+    </section>
+
+    {vids.length > 0 && (
+      <section class="bj-s bj-s--alt">
+        <div class="wrap">
+          <h2>Vidéos de {club.name}</h2>
+          <div class="bj-v">
+            {vids.map((v) => (
+              <a href={`/replay/${v.id}/`}>
+                <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" width="320" height="180" />
+                <span>{vidName(v.title || '')}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {mates.length > 0 && (
+      <section class="bj-s">
+        <div class="wrap">
+          <h2>Ses coéquipiers</h2>
+          <ul class="bj-m">
+            {mates.map((m) => (
+              <li><a href={`/basket/joueur/${m.slug}/`}>
+                <span class="bj-m-ph">{m.player.photo ? <img src={m.player.photo} alt="" loading="lazy" width="300" height="300" /> : <span>{initials(m.player.name)}</span>}</span>
+                <span class="bj-m-t"><b>{m.player.name}</b><em>{m.player.pos}</em></span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .bj-top { background: linear-gradient(115deg, color-mix(in srgb, var(--cc) 14%, var(--surface-2)) 0 62%, color-mix(in srgb, var(--cc2) 18%, var(--surface-2)) 62%); border-bottom: 1px solid var(--line); box-shadow: inset 0 4px 0 var(--cc); }
+  .bj-top-in { display: flex; align-items: flex-end; gap: 34px; padding-top: 30px; }
+  .bj-ph { flex: none; width: 240px; aspect-ratio: 1 / 1; display: grid; place-items: end center; }
+  .bj-ph img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }
+  .bj-ph span { font-family: var(--display); font-weight: 700; font-size: 84px; color: color-mix(in srgb, var(--cc) 70%, #14161D); align-self: center; }
+  .bj-id { min-width: 0; padding-bottom: 28px; }
+  .bj-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .bj-crumb a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .bj h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; font-size: clamp(30px, 5vw, 58px); line-height: .98; margin: 12px 0 0; color: var(--ink); }
+  .bj-facts { margin: 10px 0 0; font-size: 17px; font-weight: 600; color: var(--ink-soft); }
+  .bj-club { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); text-decoration: none; color: var(--ink); }
+  .bj-club:hover { border-color: var(--ink); }
+  .bj-club img { width: 40px; height: 40px; object-fit: contain; }
+  .bj-club span { display: flex; flex-direction: column; line-height: 1.25; }
+  .bj-club b { font-size: 15px; }
+  .bj-club em { font-style: normal; font-size: 12.5px; color: var(--ink-soft); }
+  .bj-s { padding: 44px 0; }
+  .bj-s--alt { background: var(--surface-2); border-block: 1px solid var(--line); }
+  .bj h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 26px; margin: 0 0 16px; color: var(--ink); }
+  .bj-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+  .bj-txt p { font-size: 16.5px; line-height: 1.65; color: var(--ink-soft); text-align: justify; margin: 0 0 12px; max-width: 680px; }
+  .bj-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px !important; }
+  .bj-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .bj-btn:hover { border-color: var(--ink); }
+  .bj-btn--on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .bj-card { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 26px -14px rgba(16,24,40,.16); }
+  .bj-card div { padding: 14px 18px; }
+  .bj-card div + div { border-top: 1px solid var(--line); }
+  .bj-card dt { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .bj-card dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .bj-card dd span { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink-soft); }
+  .bj-card dd.w { box-shadow: inset 3px 0 0 #23834a; padding-left: 10px; }
+  .bj-card dd.l { box-shadow: inset 3px 0 0 #c23b33; padding-left: 10px; }
+  .bj-v { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .bj-v a { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+  .bj-v img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; }
+  .bj-v a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .bj-m { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .bj-m a { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; color: var(--ink); }
+  .bj-m a:hover { border-color: var(--cc); }
+  .bj-m-ph { flex: none; width: 54px; height: 54px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--cc) 12%, var(--surface-2)); }
+  .bj-m-ph img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
+  .bj-m-ph span { font-family: var(--display); font-weight: 700; color: color-mix(in srgb, var(--cc) 70%, #14161D); }
+  .bj-m-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .bj-m-t b { font-size: 14.5px; }
+  .bj-m-t em { font-style: normal; font-size: 13px; color: var(--ink-soft); }
+  @media (max-width: 940px) {
+    .bj-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .bj-m { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bj-ph { width: 190px; }
+  }
+  @media (max-width: 620px) {
+    .bj-top-in { gap: 14px; padding-top: 20px; }
+    .bj-ph { width: 118px; }
+    .bj-id { padding-bottom: 18px; }
+    .bj-facts { font-size: 15px; }
+    .bj-club { padding: 6px 12px 6px 6px; gap: 9px; margin-top: 12px; }
+    .bj-club img { width: 32px; height: 32px; }
+    .bj-club b { font-size: 13.5px; } .bj-club em { display: none; }
+    .bj-s { padding: 32px 0; }
+    .bj-v { grid-template-columns: minmax(0, 1fr); }
+    .bj-m { grid-template-columns: minmax(0, 1fr); }
+    .bj-txt p { font-size: 15.5px; }
+  }
+</style>

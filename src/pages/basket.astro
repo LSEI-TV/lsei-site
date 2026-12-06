@@ -72,7 +72,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         </div>
         <p class="nb-p">Saison {SEASON} · {NM1_POOL}. Les clubs du championnat, le classement et le calendrier complet. Cliquez sur un club pour entrer dans son espace.</p>
         <nav class="nb-jump" aria-label="Aller à">
-          <a href="#clubs">Clubs</a><a href="#classement">Classement</a><a href="#matchs">Matchs</a><a href="/disciplines/basket/">Vidéos</a><a href="/clubs/fougeres/"><span class="nb-x">Pays de </span>Fougères</a>
+          <a href="#clubs">Clubs</a><a href="/basket/classement/">Classement</a><a href="/basket/resultats/">Résultats</a><a href="#matchs">Matchs</a><a href="/disciplines/basket/">Vidéos</a><a href="/clubs/fougeres/"><span class="nb-x">Pays de </span>Fougères</a>
         </nav>
         <div class="nb-kpis">
           <div><b>{nmClubs.length}</b><span>clubs</span></div>
@@ -161,6 +161,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
           </tbody>
         </table>
         </div>
+        <p class="nb-rank-more"><a href="/basket/classement/">Classement détaillé</a><a href="/basket/resultats/">Tous les résultats</a></p>
         {standingsIsOfficial && standingsMaj && (
           <p class="nb-rank-src">Classement officiel FFBB (<a href="https://nm1.ffbb.com/saison-reguliere/classement" target="_blank" rel="noopener">nm1.ffbb.com</a>) · mis à jour le {standingsMaj}.</p>
         )}
@@ -409,6 +410,9 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
   .nb-standings { max-width: 720px; }
   .nb-rank .nb-pts { font-weight: 800; color: var(--ink); }
   .nb-rank tr.is-me td { background: color-mix(in srgb, var(--dc) 8%, transparent); }
+  .nb-rank-more { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .nb-rank-more a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+  .nb-rank-more a:hover { border-color: var(--ink); }
   .nb-rank-src { margin: 10px 2px 0; font-size: 11.5px; color: var(--ink-faint); }
   .nb-rank-src a { color: var(--ink-soft); text-decoration: underline; }
 

@@ -1,0 +1,53 @@
+---
+// En-tête commun des pages du championnat de basket (/basket/classement/, /basket/resultats/) :
+// fil d'Ariane, titre, phrase d'introduction et onglets. Ajouté le 06/12/2026 pour répondre
+// aux recherches « classement nm1 poule b » et « résultat basket nm1 poule b ».
+import { NM1_LABEL } from '../data/basket';
+interface Props { title: string; lead: string; current: 'classement' | 'resultats'; crumb: string }
+const { title, lead, current, crumb } = Astro.props;
+const SITE = 'https://lsei.tv';
+const tabs = [
+  { k: 'championnat', label: 'Championnat', href: '/basket/' },
+  { k: 'classement', label: 'Classement', href: '/basket/classement/' },
+  { k: 'resultats', label: 'Résultats', href: '/basket/resultats/' },
+  { k: 'calendrier', label: 'Calendrier', href: '/basket/#matchs' },
+  { k: 'videos', label: 'Vidéos', href: '/disciplines/basket/' },
+];
+const crumbLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: `Basket ${NM1_LABEL} (NM1)`, item: `${SITE}/basket/` },
+    { '@type': 'ListItem', position: 3, name: crumb, item: `${SITE}/basket/${current}/` },
+  ],
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
+<header class="bh">
+  <div class="wrap">
+    <nav class="bh-crumb" aria-label="Fil d'Ariane"><a href="/basket/">Basket NM1</a><span aria-hidden="true">›</span>{crumb}</nav>
+    <h1 class="bh-h">{title}</h1>
+    <p class="bh-lead">{lead}</p>
+  </div>
+  <nav class="bh-tabs" aria-label="Pages du championnat">
+    <div class="wrap bh-tabs-in">
+      {tabs.map((t) => <a href={t.href} class:list={{ 'is-on': t.k === current }} aria-current={t.k === current ? 'page' : undefined}>{t.label}</a>)}
+    </div>
+  </nav>
+</header>
+
+<style>
+  .bh { background: var(--surface-2); border-bottom: 1px solid var(--line); box-shadow: inset 0 4px 0 var(--c-basket, var(--accent)); }
+  .bh > .wrap { padding-top: 34px; padding-bottom: 22px; }
+  .bh-crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .bh-crumb a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .bh-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; font-size: clamp(28px, 4.6vw, 52px); line-height: 1; margin: 12px 0 0; color: var(--ink); }
+  .bh-lead { margin: 14px 0 0; max-width: 760px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); text-align: justify; }
+  .bh-tabs { border-top: 1px solid var(--line); background: var(--surface); }
+  .bh-tabs-in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .bh-tabs-in::-webkit-scrollbar { display: none; }
+  .bh-tabs a { flex: none; padding: 13px 14px; font-size: 14px; font-weight: 700; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .bh-tabs a:hover { color: var(--ink); }
+  .bh-tabs a.is-on { color: var(--ink); border-bottom-color: var(--c-basket, var(--accent)); }
+  @media (max-width: 620px) { .bh > .wrap { padding-top: 24px; padding-bottom: 18px; } .bh-lead { font-size: 15px; } .bh-tabs a { padding: 12px 11px; font-size: 13.5px; } }
+</style>

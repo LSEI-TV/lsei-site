@@ -173,3 +173,17 @@ export const defaultSeason = () => getSeason(DEFAULT_SEASON)!;
 // Saison « vitrine » du hub : la plus récente qui a des résultats (donc déjà commencée).
 // Ex. Masters : bascule sur 2026-2027 dès le 1er TN ; sinon dernière saison avec données.
 export const showcaseSeason = () => seasons.find((s) => s.results) ?? defaultSeason();
+
+// Étapes « à venir » qui ont droit à une page d'avant-tournoi (06/12/2026) : tournois de la saison
+// qui commencent dans les 45 jours (ou sont en cours depuis moins de 4 jours) et n'ont pas encore
+// de résultats. La page vit à l'adresse du futur tableau : /…/tn/<slug>/.
+export function previewStops(s: Season): SeasonEvent[] {
+  const today = Date.now();
+  const played = new Set(((s.results?.tournaments ?? []) as any[]).map((t) => String(t.level || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')));
+  return s.calendar.filter((e) => {
+    if (!e.slug || !e.start || (e.kind !== 'tn' && e.kind !== 'coupe')) return false;
+    if (played.has(e.slug)) return false;
+    const d = (Date.parse(e.start + 'T12:00:00Z') - today) / 86400000;
+    return d <= 45 && d >= -4;
+  });
+}

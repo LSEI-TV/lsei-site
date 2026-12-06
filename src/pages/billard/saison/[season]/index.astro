@@ -13,7 +13,7 @@ import { articleCover } from '../../../../lib/articles';
 import { photoOf, fromPov, seasonHighlights, playerSlugs, photoOnlySeasons, playersByPhotoKey, tournamentPodiumById } from '../../../../lib/billardStats';
 import SportIcon from '../../../../components/SportIcon.astro';
 import PlayerSearch from '../../../../components/PlayerSearch.astro';
-import { getSeasons, getPalmares, DEFAULT_SEASON, mastersGuests2627, type Season } from '../../../../data/billard/seasons';
+import { getSeasons, getPalmares, DEFAULT_SEASON, mastersGuests2627, previewStops, type Season } from '../../../../data/billard/seasons';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
 import NovaLive from '../../../../components/NovaLive.astro';
 import { novaStageOf } from '../../../../data/billard/nova';
@@ -112,7 +112,10 @@ const _cleanBracket = (ms: any[]): boolean => {
 const _byTid = new Map<string, any[]>();
 for (const m of matches as any[]) { if (!_byTid.has(m.tid)) _byTid.set(m.tid, []); _byTid.get(m.tid)!.push(m); }
 const bracketTids = new Set([..._byTid.entries()].filter(([, ms]) => _cleanBracket(ms)).map(([tid]) => tid));
+const previewSlugs = new Set(previewStops(calSeason).map((e) => e.slug));
 const bracketHref = (e: any): string | null => {
+  // Étape à venir : sa page d'avant-tournoi (même adresse que le futur tableau).
+  if (previewSlugs.has(e.slug)) return `${base}/tn/${e.slug}/`;
   if (!hasData) return null;
   const t = (R.tournaments as any[]).find((t) => t.level === e.short || (e.kind === 'france' && t.kind === 'france'));
   return t && bracketTids.has(t.id) ? `${base}/tn/${_tnSlug(t.level)}` : null;
@@ -325,14 +328,14 @@ if (!hasData) {
                             </div>
                           </div>
                         )}
-                        {href && <a href={href} class="et-tableau">Voir le tableau du tournoi <i>→</i></a>}
+                        {href && <a href={href} class="et-tableau">{previewSlugs.has(e.slug) ? "Présentation du tournoi" : "Voir le tableau du tournoi"} <i>→</i></a>}
                       </div>
                     </div>
                   );
                 }
                 const tail = href && <span class="et-go">Tableau <i class="et-go-ar">→</i></span>;
                 return href
-                  ? <a class={`etape k-${e.kind} etape--link${st}`} href={href} title={`${e.name} — voir le tableau`}>{row}{tail}</a>
+                  ? <a class={`etape k-${e.kind} etape--link${st}`} href={href} title={previewSlugs.has(e.slug) ? `${e.name} — présentation du tournoi` : `${e.name} — voir le tableau`}>{row}{tail}</a>
                   : <div class={`etape k-${e.kind}${st}`} title={e.name}>{row}{tail}</div>;
               })}
             </div>

@@ -4,7 +4,7 @@
 // classement officiel, vidéos LSEI, récit du club. Gabarit partagé par les 14 clubs :
 // Fougères a la photo hero + le récit ; les autres retombent sur un dégradé + logo.
 import Base from '../../layouts/Base.astro';
-import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, rosterOf, staffOf, nm1Standings, seasonStarted, clubHasSite, clubCalendar, standingsUpdated, standingsIsOfficial } from '../../data/basket';
+import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, rosterOf, staffOf, nm1Standings, seasonStarted, clubHasSite, clubCalendar, nmPlayerHref, standingsUpdated, standingsIsOfficial } from '../../data/basket';
 import { clubs as clubFiches } from '../../data/clubs';
 import { nmClubIntro } from '../../data/basket-clubs-intro';
 import { getReplays } from '../../lib/youtube';
@@ -358,7 +358,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
           <div class="kh"><h2>Effectif {SEASON}</h2><span class="kh-n">{roster.length} joueurs</span></div>
           <div class="kp">
             {roster.map((p) => (
-              <div class="kp-c">
+              <a class="kp-c" href={nmPlayerHref(slug, p.name) ?? undefined}>
                 <div class="kp-img">
                   {p.photo
                     ? <img src={p.photo} alt={`${p.name}, ${club.name} (basket NM1)`} loading="lazy" onerror="this.remove()" />
@@ -366,7 +366,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
                 </div>
                 <span class="kp-n">{p.name}</span>
                 <span class="kp-p">{[p.pos, p.height].filter(Boolean).join(' · ')}</span>
-              </div>
+              </a>
             ))}
           </div>
           {staff.length > 0 && (
@@ -610,6 +610,9 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
   /* Effectif */
   .kp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }
   .kp-c { display: flex; flex-direction: column; gap: 2px; }
+  a.kp-c { text-decoration: none; color: inherit; }
+  a.kp-c:hover .kp-n { text-decoration: underline; text-underline-offset: 3px; }
+  a.kp-c:hover .kp-img { box-shadow: 0 0 0 2px var(--cc); }
   .kp-img { aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; display: grid; place-items: center; margin-bottom: 8px;
     background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 16%, #fff), color-mix(in srgb, var(--cc) 34%, #fff)); border-bottom: 4px solid var(--cc); }
   .kp-img img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }

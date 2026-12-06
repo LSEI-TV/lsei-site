@@ -6,9 +6,28 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Basket : trois noms officiels corrigés (Toulouse, Vitré, Lorient) |
+| **Dernier push** | Basket : pages classement et résultats, 143 fiches joueurs ; billard : pages d'avant-tournoi (TN3, TN4) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (8) — lot « attirer plus de monde » (envoyé)
+Demande de Marc : points 1, 2, 3, 5 et 6 du plan (le 4, liens depuis les fédérations, est écarté : la FFBB ne le fera pas).
+- **Point 2 — pages basket dédiées** : `src/pages/basket/classement.astro` (tableau complet : points, marqués / encaissés, écart, 5 derniers résultats + texte) et `src/pages/basket/resultats.astro` (tous les scores par journée, la plus récente d'abord, prochaine journée, lien vidéo LSEI sur les matchs de Fougères). En-tête commun `src/components/BasketHead.astro` (onglets Championnat / Classement / Résultats / Calendrier / Vidéos + fil d'Ariane). Liens ajoutés dans `src/pages/basket.astro`.
+- **Point 3 — fiches joueurs de basket** : `src/pages/basket/joueur/[slug].astro`, 143 fiches (une par joueur ayant sa photo dans `public/basket/<club>/`). Liste et adresses : `allNmPlayers()` / `nmPlayerHref()` à la fin de `src/data/basket.ts`. Les vignettes de l'effectif des pages clubs y mènent. Les fiches joueurs de BILLARD ne sont pas touchées (elles se créent déjà toutes seules).
+- **Point 5 — page d'avant-tournoi billard** : `src/components/TournamentPreview.astro`, affichée à l'adresse du futur tableau (`/billard/saison/<saison>/tn/tn3/`) pour les tournois qui commencent dans les 45 jours et n'ont pas de résultats (`previewStops()` dans `seasons.ts`). Aujourd'hui : TN3 Saint-Nicolas-de-Port et TN4 Villeneuve-sur-Lot. Dès les résultats, la même adresse affiche le tableau. Masters uniquement. Pas de bouton « direct » tant que Marc n'a pas confirmé que le tournoi est filmé.
+- **Point 6 — pages non indexées (2 096), lu dans Search Console** : rien de cassé. 892 « avec redirection » = adresses sans barre finale, normales (la version avec barre est indexée) ; 976 « détectées, pas encore explorées » = surtout des fiches joueurs de billard que Google n'a pas encore visitées (site récent, ça monte : 0 → 3 040 pages indexées depuis octobre) ; 140 doublons = pages `/replay/…` ; 56 erreurs 404 = restes de l'ancien site WordPress + 4 articles en brouillon (`draft: true` : blackball-masters-finale, clement-guiet-pour-mieux-revenir, coupe-du-monde-fistf-de-subbuteo-2026, patrick-landry-est-le-premier-a-jamais) ; 19 « noindex » voulues.
+- **Point 1 — liens YouTube → site** : rien à coder. Consigne donnée à Marc : une ligne de lien en tête de description (réglage « Valeurs par défaut de mise en ligne » de YouTube Studio pour les prochaines vidéos, modification groupée « Description › Insérer au début » pour les anciennes).
+- Construction complète validée en local (5 865 pages).
+
+## 📊 Relevé Search Console du 06/12/2026 — point de départ basket (avant effet du lot référencement)
+Lu dans Search Console via l'extension Claude de Chrome (PC2), période 07/11 → 04/12/2026 (28 jours). À refaire vers le 27/12 pour comparer.
+- **Pages clubs (`/clubs/…`)** : 117 clics, 6 500 affichages, taux de clic 1,8 %, position moyenne 7,8. Par page : Challans 40 clics / 1 588 aff. / pos. 7,0 ; Fougères 23 / 1 775 / 7,7 ; Rennes 14 / 578 / 8,4 ; Tarbes 8 / 219 / 7,6 ; Tours 7 / 444 / 7,9 ; Vitré 7 / 295 / 7,4 ; Chartres 4 / 389 / 8,2 ; Toulouse 3 / 247 / 8,8 ; Laval 3 / 241 / 8,8 ; Angers 3 / 223 / 9,1.
+- Recherches qui y mènent : « challans basket classement » (9 clics, 334 aff., pos. 4,2), « challans basket » (2 / 192 / 10,1), « basket fougeres » (1 / 157 / 8,5), « fougères basket classement » (2 / 130 / 5,3), « fougères basket résultat » (1 / 124 / 9,7).
+- **Page `/basket/`** : 85 clics, 5 860 affichages, taux 1,4 %, position 9,2. Surtout « classement nm1 basket poule b » (47 clics, 2 206 aff., pos. 7,1) et « basket nationale 1 poule b direct » (4 / 639 / 8,9).
+- Lecture : le site est déjà en 1re page mais bas (positions 7 à 9), d'où un taux de clic faible. Les gens cherchent « classement » et « résultat ».
+- Ensemble du site : 2 815 clics sur 3 mois ; 3 040 pages indexées, 2 096 non indexées ; 1 441 vidéos indexées.
+- **Billard (`/billard…`), même période** : 261 clics, 6 390 affichages, taux de clic 4,1 %, position 6,7, sur 178 pages. En tête : Championnat du monde Blackball 2026 (41 clics / 544 aff. / pos. 4,7), fiche Guillaume Pawlak (21 / 1 039 / 2,8), fiche Killian Ballon (21 / 133 / 3,3), saison 2026-2027 (20 / 301 / 5,5), classement de la saison (10 / 103 / 4,0), fiches Christidis 9, Creach 8, Lechat 8, Lambert (6 / 598 / pos. 11,2), Beaufils (6 / 204 / 7,3). Recherches : surtout des noms de joueurs (« guillaume pawlak » 14 clics / 815 aff. / pos. 2,5) et « championnat du monde de billard 2026 ».
+- **Site entier, 28 jours** : 1 070 clics, 30 200 affichages, taux 3,6 %, position 8,1. Accueil 190 clics, /basket/ 78, /direct/ 37, bowling 29.
 
 ## 🟢 Mise à jour du 06/12/2026 (7) — Textes de présentation des 12 autres clubs
 - Nouveau fichier `src/data/basket-clubs-intro.ts` : deux paragraphes + site officiel pour chacun des 12 clubs (Fougères garde sa fiche dans `clubs.ts`). Faits vérifiés le 06/12 sur les sites officiels des clubs et Wikipédia ; capacités de salle et points contradictoires laissés de côté.

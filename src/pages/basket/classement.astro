@@ -1,0 +1,126 @@
+---
+// CLASSEMENT NM1 — page dédiée (06/12/2026). Répond à la recherche « classement nm1 basket poule b » :
+// tableau complet (points marqués / encaissés, écart, forme) + texte, à partir du classement officiel FFBB.
+import Base from '../../layouts/Base.astro';
+import BasketHead from '../../components/BasketHead.astro';
+import { NM1_LABEL, NM1_POOL, SEASON, nmClubBy, nm1Standings, standingsUpdated, standingsIsOfficial, clubHasSite, poolCalendar } from '../../data/basket';
+import { assetExists, assetUrl } from '../../lib/publicAssets';
+
+const standings = nm1Standings();
+const cal = poolCalendar();
+const played = cal.filter((m) => m.homeScore != null && m.awayScore != null);
+const maj = standingsUpdated
+  ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(standingsUpdated))
+  : null;
+const off = (slug: string) => { const c = nmClubBy(slug); return c?.official ?? c?.name ?? slug; };
+const logoOf = (slug: string) => { const c = nmClubBy(slug); return c && assetExists(c.logo) ? assetUrl(c.logo!) : null; };
+const href = (slug: string) => (clubHasSite(slug) ? `/clubs/${slug}/` : null);
+// Forme : les 5 derniers matchs joués du club, du plus ancien au plus récent.
+const form = (slug: string) => played
+  .filter((m) => m.homeSlug === slug || m.awaySlug === slug)
+  .slice(-5)
+  .map((m) => ((m.homeSlug === slug) === (m.homeScore! > m.awayScore!) ? 'V' : 'D'));
+const maxPlayed = Math.max(0, ...standings.map((r) => r.played));
+const leader = standings[0];
+const pfbIdx = standings.findIndex((r) => r.slug === 'fougeres');
+const pfb = pfbIdx >= 0 ? standings[pfbIdx] : null;
+const ord = (n: number) => (n === 1 ? '1er' : `${n}e`);
+const lead = leader
+  ? `Le classement de la ${NM1_LABEL} (NM1), ${NM1_POOL}, saison ${SEASON}. Après ${maxPlayed} matchs, ${off(leader.slug)} est en tête avec ${leader.w} victoires et ${leader.l} défaite${leader.l > 1 ? 's' : ''}.${pfb && pfbIdx > 0 ? ` Le Pays de Fougères Basket est ${ord(pfbIdx + 1)} (${pfb.w} victoires, ${pfb.l} défaites).` : ''}`
+  : `Le classement de la ${NM1_LABEL} (NM1), ${NM1_POOL}, saison ${SEASON}.`;
+const title = `Classement NM1 ${NM1_POOL} ${SEASON}`;
+---
+<Base title={`${title} : basket Nationale 1 masculine`} description={`Classement complet de la Nationale 1 masculine de basket, ${NM1_POOL} ${SEASON} : victoires, défaites, points marqués et encaissés, forme des ${standings.length} clubs. Mis à jour après chaque journée.`} active="disciplines" image="/og/discipline/basket.jpg">
+  <BasketHead title={title} lead={lead} current="classement" crumb="Classement" />
+  <section class="section bc">
+    <div class="wrap">
+      <div class="bc-box">
+        <table class="bc-t">
+          <caption class="sr-only">Classement de la {NM1_LABEL}, {NM1_POOL}, saison {SEASON}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="c-rk">Rang</th><th scope="col" class="c-club">Club</th>
+              <th scope="col" title="Points au classement">Pts</th><th scope="col" title="Matchs joués">J</th><th scope="col" title="Victoires">V</th><th scope="col" title="Défaites">D</th>
+              <th scope="col" class="c-x" title="Points marqués">Marqués</th><th scope="col" class="c-x" title="Points encaissés">Encaissés</th><th scope="col" class="c-x2" title="Écart de points">Écart</th>
+              <th scope="col" class="c-form">5 derniers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((r, i) => {
+              const c = nmClubBy(r.slug);
+              const h = href(r.slug);
+              const lg = logoOf(r.slug);
+              return (
+                <tr class:list={{ 'is-me': r.slug === 'fougeres' }}>
+                  <td class="c-rk">{i + 1}</td>
+                  <th scope="row" class="c-club">
+                    <span class="bc-c"><span class="bc-lg">{lg ? <img src={lg} alt="" loading="lazy" /> : <span class="bc-dot" style={`background:${c?.color}`}></span>}</span>
+                    {h ? <a href={h}><span class="n-long">{off(r.slug)}</span><span class="n-short">{c?.name}</span></a> : <span>{off(r.slug)}</span>}</span>
+                  </th>
+                  <td class="c-pts">{r.pts}</td><td>{r.played}</td><td>{r.w}</td><td>{r.l}</td>
+                  <td class="c-x">{r.pf}</td><td class="c-x">{r.pa}</td><td class="c-x2">{r.diff > 0 ? `+${r.diff}` : r.diff}</td>
+                  <td class="c-form"><span class="bc-form">{form(r.slug).map((f) => <i class={f === 'V' ? 'w' : 'l'}>{f}</i>)}</span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {standingsIsOfficial && maj && (
+        <p class="bc-src">Classement officiel de la FFBB (<a href="https://nm1.ffbb.com/saison-reguliere/classement" target="_blank" rel="noopener">nm1.ffbb.com</a>), mis à jour le {maj}.</p>
+      )}
+
+      <div class="bc-txt">
+        <h2>Comment lire le classement</h2>
+        <p>En Nationale 1, une victoire rapporte <b>2 points</b> et une défaite <b>1 point</b>. La colonne « Écart » donne la différence entre les points marqués et les points encaissés depuis le début de la saison ; « 5 derniers » montre les cinq derniers résultats de chaque club, du plus ancien au plus récent.</p>
+        <p>Chaque nom de club mène à sa page : calendrier, effectif et, pour les rencontres du Pays de Fougères Basket filmées par LSEI, les résumés et les matchs à revoir.</p>
+        <p class="bc-links"><a class="bc-btn" href="/basket/resultats/">Tous les résultats</a><a class="bc-btn" href="/basket/#matchs">Le calendrier</a><a class="bc-btn" href="/clubs/fougeres/">Pays de Fougères Basket</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bc-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 26px -14px rgba(16,24,40,.16); }
+  .bc-t { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .bc-t thead th { background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 11px 8px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .bc-t td, .bc-t tbody th { padding: 11px 8px; text-align: center; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-weight: 500; }
+  .bc-t tbody tr:last-child td, .bc-t tbody tr:last-child th { border-bottom: 0; }
+  .bc-t .c-rk { width: 56px; font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); }
+  .bc-t thead .c-rk { font-family: inherit; font-size: 12px; color: var(--ink-soft); }
+  .bc-t .c-club { text-align: left; }
+  .bc-t tbody .c-club { font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .bc-c { display: flex; align-items: center; gap: 10px; }
+  .bc-t tbody .c-club a { color: inherit; text-decoration: none; }
+  .bc-t tbody .c-club a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .n-short { display: none; }
+  .bc-lg { flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
+  .bc-lg img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .bc-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .bc-t .c-pts { font-weight: 800; color: var(--ink); font-size: 16px; }
+  .bc-t tr.is-me td, .bc-t tr.is-me th { background: color-mix(in srgb, var(--c-basket) 10%, transparent); }
+  .bc-t tr.is-me .c-rk { box-shadow: inset 4px 0 0 var(--c-basket); }
+  .bc-form { display: inline-flex; gap: 4px; }
+  .bc-form i { font-style: normal; width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; }
+  .bc-form .w { background: #23834a; }
+  .bc-form .l { background: #c23b33; }
+  .bc-src { margin: 12px 2px 0; font-size: 13px; color: var(--ink-faint); }
+  .bc-src a { color: var(--ink-soft); text-decoration: underline; }
+  .bc-txt { max-width: 760px; margin-top: 40px; }
+  .bc-txt h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 24px; margin: 0 0 12px; color: var(--ink); }
+  .bc-txt p { font-size: 16px; line-height: 1.65; color: var(--ink-soft); text-align: justify; margin: 0 0 12px; }
+  .bc-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px !important; }
+  .bc-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .bc-btn:hover { border-color: var(--ink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 900px) { .bc-t .c-x { display: none; } }
+  @media (max-width: 620px) {
+    .bc-t { font-size: 13.5px; }
+    .bc-t .c-form, .bc-t .c-x2 { display: none; }
+    .n-long { display: none; } .n-short { display: inline; }
+    .bc-t .c-rk { width: 40px; font-size: 16px; }
+    .bc-t td, .bc-t tbody th, .bc-t thead th { padding: 10px 5px; }
+    .bc-lg { width: 24px; height: 24px; }
+    .bc-txt p { font-size: 15px; }
+  }
+</style>

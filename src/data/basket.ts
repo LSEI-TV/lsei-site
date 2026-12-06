@@ -362,3 +362,26 @@ export function fougeresReplayMap(videos: ReplaySrc[]): Record<number, string> {
 }
 
 export const youtubeWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
+// ------------------------------------------------------------
+//  FICHES JOUEURS DE BASKET (/basket/joueur/<slug>/) — ajoutées le 06/12/2026.
+//  Une fiche par joueur des effectifs connus (photo dans public/basket/<club>/).
+//  Le slug vient du nom ; en cas d'homonymes dans deux clubs, on ajoute le club.
+// ------------------------------------------------------------
+export interface NmPlayerRef { slug: string; clubSlug: string; player: Player }
+const slugify = (s: string) => _nn(s).replace(/\s+/g, '-');
+let _playersCache: NmPlayerRef[] | null = null;
+export function allNmPlayers(): NmPlayerRef[] {
+  if (_playersCache) return _playersCache;
+  const raw = nmClubs.flatMap((c) => rosterOf(c.slug).map((player) => ({ clubSlug: c.slug, player, base: slugify(player.name) })));
+  const count: Record<string, number> = {};
+  for (const r of raw) count[r.base] = (count[r.base] ?? 0) + 1;
+  _playersCache = raw
+    .filter((r) => r.base)
+    .map((r) => ({ slug: count[r.base] > 1 ? `${r.base}-${r.clubSlug}` : r.base, clubSlug: r.clubSlug, player: r.player }));
+  return _playersCache;
+}
+export const nmPlayerHref = (clubSlug: string, name: string): string | null => {
+  const hit = allNmPlayers().find((p) => p.clubSlug === clubSlug && p.player.name === name);
+  return hit ? `/basket/joueur/${hit.slug}/` : null;
+};
