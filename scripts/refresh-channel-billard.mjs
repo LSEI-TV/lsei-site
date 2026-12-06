@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { dropShorts } from './shorts-filter.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -50,7 +51,9 @@ try {
   if (bill.length < 50) { console.log(`channel-billard : seulement ${bill.length} vidéos (réponse suspecte) → snapshot conservé`); process.exit(0); }
 
   bill.sort((a, b) => (a.date < b.date ? 1 : -1));
-  writeFileSync(OUT, JSON.stringify(bill, null, 0), 'utf8');
+  // Aucun Short YouTube sur le site : on les retire du snapshot (voir shorts-filter.mjs).
+  const kept = await dropShorts(bill);
+  writeFileSync(OUT, JSON.stringify(kept, null, 0), 'utf8');
   console.log(`channel-billard : ${bill.length} vidéos billard (sur ${map.size} de la chaîne) → à jour`);
 } catch (e) {
   console.log('channel-billard : échec (' + e.message + ') → snapshot conservé');

@@ -39,6 +39,8 @@ export interface Video {
   duration?: string;
   /** date de diffusion au format ISO (pour les données structurées SEO) */
   date?: string;
+  /** true = Short YouTube (vidéo verticale courte) → jamais affiché sur le site */
+  short?: boolean;
 }
 
 // --- Catégories billard (par compétition), déduites du titre de la playlist ---
@@ -354,6 +356,35 @@ function readReplaysCache(): Video[] | null {
   try { const v = JSON.parse(readFileSync(REPLAYS_CACHE_FILE, 'utf8')); return Array.isArray(v) && v.length ? (v as Video[]) : null; } catch { return null; }
 }
 
+// -------- détection des Shorts YouTube --------
+//  Demande de Marc (06/12/2026) : aucun Short sur le site. L'API YouTube ne dit pas si une
+//  vidéo est un Short ; on interroge donc l'adresse publique youtube.com/shorts/<id> :
+//  200 = c'est un Short, 303 = vidéo normale (redirigée vers /watch). Aucun quota consommé.
+//  Seules les vidéos de 3 min max (durée limite d'un Short) sont testées. Réponse
+//  Le cookie évite le renvoi vers la page « cookies » de YouTube (302) en Europe. Réponse
+//  inattendue ou panne réseau → null (« on ne sait pas ») : on garde alors l'ancien état.
+const SHORT_MAX_SEC = 185;
+async function probeShort(id: string): Promise<boolean | null> {
+  try {
+    const r = await fetch(`https://www.youtube.com/shorts/${id}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { cookie: 'SOCS=CAI; CONSENT=YES+1' } });
+    if (r.status === 200) return true;
+    if (r.status === 303) return false;
+    return null;
+  } catch { return null; }
+}
+async function flagShorts(list: Video[], cached: Video[] | null): Promise<void> {
+  const known = new Map<string, boolean>();
+  for (const c of cached || []) if (c.short) known.set(c.id, true);
+  const todo = list.filter((v) => { const s = durationSec(v.duration); return s != null && s > 0 && s <= SHORT_MAX_SEC; });
+  for (let i = 0; i < todo.length; i += 8) {
+    await Promise.all(todo.slice(i, i + 8).map(async (v) => {
+      const r = await probeShort(v.id);
+      if (r === true || (r === null && known.get(v.id))) v.short = true;
+      else delete v.short;
+    }));
+  }
+}
+
 interface RawVid { id: string; discipline: DisciplineSlug; title: string; thumb?: string; pub: string; category?: string; plSeason?: string }
 
 async function fetchRealReplaysImpl(): Promise<Video[]> {
@@ -498,6 +529,7 @@ async function fetchRealReplaysImpl(): Promise<Video[]> {
       try { const r = await yt(`videos?part=snippet&id=${chunk.join(',')}`); for (const v of r.items || []) if (v.snippet?.title) freshTitle.set(v.id, v.snippet.title); } catch { /* ignore */ }
     }
     for (const v of result) { const ft = freshTitle.get(v.id); if (ft) v.title = ft; }
+    await flagShorts(result, cached); // repère les Shorts (exclus du site par getReplays)
     writeReplaysCache(result);
     _realReplays = result;
   } else if (cached) {
@@ -550,6 +582,9 @@ export async function getReplays(opts: { discipline?: DisciplineSlug; limit?: nu
     );
     if (_upcoming.size) others = others.filter((v) => !_upcoming.has(v.id));
   } catch { /* broadcasts indisponibles → on ne filtre pas (comportement d'origine) */ }
+
+  // Aucun Short YouTube sur le site (demande de Marc, 06/12/2026) : ni vignette, ni page /replay/.
+  others = others.filter((v) => !v.short);
 
   // Le football vient TOUJOURS de la liste curatée (chaîne LBF TV), pas de l'API LSEI.
   let items = [...others, ...FOOTBALL_VIDEOS];
