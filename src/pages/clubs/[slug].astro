@@ -53,8 +53,17 @@ const fmtMatch = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'l
 const majFmt = standingsUpdated ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(new Date(standingsUpdated)) : null;
 
 // Vidéos LSEI du club (replays basket dont le titre mentionne la ville).
-const cityKey = _n(club.city);
-const clubVideos = (await getReplays({ discipline: 'basket' })).filter((v) => _n(v.title || '').includes(cityKey)).slice(0, 6);
+// Un titre « cite » un club s'il contient sa ville, son nom ou un de ses sigles, en mots entiers et
+// sans tenir compte de la ponctuation (« Les Sables d'Olonne » = « Les Sables-d'Olonne », « PFB v URB »).
+const _k = (s: string) => _n(s).replace(/[^a-z0-9]+/g, ' ').trim();
+const ALIAS: Record<string, string[]> = { fougeres: ['PFB'], rennes: ['URB'], bordeaux: ['JSA'], challans: ['VCB'] };
+const cites = (title: string, c: { slug: string; name: string; city: string } | undefined) => {
+  if (!c) return false;
+  const t = ` ${_k(title)} `;
+  return [c.city, c.name, ...(ALIAS[c.slug] ?? [])].some((w) => t.includes(` ${_k(w)} `));
+};
+const allClubVideos = (await getReplays({ discipline: 'basket' })).filter((v) => cites(v.title || '', club));
+const clubVideos = allClubVideos.slice(0, 6);
 
 const hasClub = !!(fiche?.intro?.length || fiche?.highlight);
 
@@ -71,8 +80,8 @@ const nextJx = daysToNext > 1 ? `J-${daysToNext}` : daysToNext === 1 ? 'Demain' 
 
 // ---------- « Jour de match » (refonte du 06/12/2026) ----------
 // Vidéos LSEI rattachées à chaque match joué : on lit l'adversaire dans le titre, puis on
-// prend le dernier match joué contre lui AVANT la mise en ligne de la vidéo (aller / retour).
-const allClubVideos = (await getReplays({ discipline: 'basket' })).filter((v) => _n(v.title || '').includes(cityKey));
+// prend le dernier match joué contre lui AVANT la mise en ligne de la vidéo (aller / retour),
+// à condition que la vidéo soit sortie dans les 21 jours qui suivent le match.
 const isPlayed = (m: (typeof calMatches)[number]) => m.homeScore != null && m.awayScore != null;
 const playedMatches = calMatches.filter(isPlayed);
 const upcoming = calMatches.filter((m) => !isPlayed(m));
@@ -84,10 +93,10 @@ const matchVids = new Map<string, MatchVids>();
 for (const v of allClubVideos) {
   const vd = String((v as any).date || '').slice(0, 10);
   if (!vd) continue;
-  const t = _n(v.title || '');
+  const vt = Date.parse(vd + 'T12:00:00Z');
   const cands = playedMatches.filter((m) => {
-    const o = nmClubBy(oppSlugOf(m));
-    return o && t.includes(_n(o.city)) && m.date <= vd;
+    const days = (vt - Date.parse(m.date + 'T12:00:00Z')) / 86400000;
+    return cites(v.title || '', nmClubBy(oppSlugOf(m))) && days >= 0 && days <= 21;
   });
   const m = cands[cands.length - 1];
   if (!m) continue;
@@ -306,7 +315,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
               <div class="kp-c">
                 <div class="kp-img">
                   {p.photo
-                    ? <img src={p.photo} alt="" loading="lazy" onerror="this.remove()" />
+                    ? <img src={p.photo} alt={`${p.name}, ${club.name} (basket NM1)`} loading="lazy" onerror="this.remove()" />
                     : <span class="kp-i">{initials(p.name)}</span>}
                 </div>
                 <span class="kp-n">{p.name}</span>
@@ -320,7 +329,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
               <ul>
                 {staff.map((s) => (
                   <li>
-                    <span class="kst-av">{s.photo ? <img src={s.photo} alt="" loading="lazy" onerror="this.remove()" /> : <span>{initials(s.name)}</span>}</span>
+                    <span class="kst-av">{s.photo ? <img src={s.photo} alt={`${s.name}, ${s.role} — ${club.name}`} loading="lazy" onerror="this.remove()" /> : <span>{initials(s.name)}</span>}</span>
                     <span class="kst-t"><b>{s.name}</b><em>{s.role}</em></span>
                   </li>
                 ))}

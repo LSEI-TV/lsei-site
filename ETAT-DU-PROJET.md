@@ -6,9 +6,17 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Pages clubs de basket : lien « ← Championnat NM1 » déplacé dans le menu de la page |
+| **Dernier push** | Pages clubs de basket : liens match → vidéo complétés (Les Sables, sigles PFB/URB/VCB/JSA) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (4) — Pages clubs : liens vidéo complétés
+- `src/pages/clubs/[slug].astro` : nouvelle fonction `cites(titre, club)` — un titre YouTube « cite » un club s'il contient sa ville, son nom ou un sigle (`ALIAS` : PFB, URB, JSA, VCB), en mots entiers et sans ponctuation. Règle « Les Sables d'Olonne » / « Les Sables-d'Olonne » et les titres du type « PFB v URB ».
+- Elle sert à la fois à la liste « Les vidéos du club » et au rattachement match → vidéo. Garde-fou : la vidéo doit être sortie **dans les 21 jours** après le match.
+- Résultat : Fougères 7 matchs reliés (5 avant), la page des Sables affiche sa vidéo, Rennes et Challans en gagnent une.
+- Photos de l'effectif et du staff : texte alternatif remis (nom + club), retiré par erreur dans la refonte.
+- Le « reste à faire » de la mise à jour (2) ci-dessous est donc traité.
+- **Référencement des pages basket (analysé, RIEN de fait)** : le titre principal ne contient pas « basket » ; noms officiels des clubs absents (liste à faire valider par Marc avant intégration) ; pas de données structurées (équipe, matchs, vidéos, fil d'Ariane) ; descriptions à réécrire ; seuls Fougères a un texte de présentation.
 
 ## 🟢 Mise à jour du 06/12/2026 (3) — Pages clubs : retour au championnat dans le menu
 - `src/pages/clubs/[slug].astro` : le lien « ← Championnat NM1 » quitte le bandeau coloré (peu visible) et devient le **premier élément du menu de la page** (`.kn-back`), en bouton à contour, avant Vidéos / Calendrier / Classement / Effectif. Demande de Marc.
