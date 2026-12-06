@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Pages clubs de basket : logo et nom de l'adversaire cliquables vers sa page club |
+| **Dernier push** | Pages clubs de basket : lien « ← Championnat NM1 » déplacé dans le menu de la page |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (3) — Pages clubs : retour au championnat dans le menu
+- `src/pages/clubs/[slug].astro` : le lien « ← Championnat NM1 » quitte le bandeau coloré (peu visible) et devient le **premier élément du menu de la page** (`.kn-back`), en bouton à contour, avant Vidéos / Calendrier / Classement / Effectif. Demande de Marc.
 
 ## 🟢 Mise à jour du 06/12/2026 (2) — Pages clubs : adversaire cliquable
 - `src/pages/clubs/[slug].astro` : dans « Dernier match », « Prochain match » et le calendrier, le **logo + le nom de l'adversaire** mènent à sa page `/clubs/<slug>` (nom souligné d'un trait discret). Le club de la page ne renvoie pas vers lui-même.
