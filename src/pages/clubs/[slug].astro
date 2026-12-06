@@ -119,9 +119,51 @@ const vidName = (t: string) => {
   const part = t.split('|').map((p) => p.trim()).find((p) => /\svs\.?\s/i.test(p));
   return part ? part.replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+vs\.?\s+/i, ' – ') : t.replace(/^[^\p{L}\p{N}]+/u, '');
 };
+// ---------- Référencement (06/12/2026) : nom officiel, titre, description, données structurées ----------
+const official = club.official ?? `${club.name} Basket`;
+const SITE = 'https://lsei.tv';
+const pageUrl = `${SITE}/clubs/${slug}/`;
+const seoTitle = `${official} : résultats, calendrier et vidéos NM1`;
+const seoDesc = `${official} en Nationale 1 (NM1) ${SEASON} : résultats, calendrier, classement de la ${NM1_POOL}, effectif${clubVideos.length ? ' et résumés vidéo des matchs filmés par LSEI' : ''}.`;
+const teamLd = {
+  '@context': 'https://schema.org', '@type': 'SportsTeam', '@id': `${pageUrl}#equipe`,
+  name: official, alternateName: club.name !== official ? club.name : undefined, sport: 'Basketball', url: pageUrl,
+  logo: logoSrc ? `${SITE}${logoSrc}` : undefined,
+  sameAs: fiche?.url ? [fiche.url] : undefined,
+  location: { '@type': 'Place', name: club.city, address: { '@type': 'PostalAddress', addressLocality: club.city, addressCountry: 'FR' } },
+  memberOf: { '@type': 'SportsOrganization', name: `${NM1_LABEL} (NM1) — ${NM1_POOL} ${SEASON}`, url: `${SITE}/basket/` },
+  athlete: roster.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.pos || undefined })),
+  coach: staff.filter((x) => /entra[iî]neur/i.test(x.role)).map((x) => ({ '@type': 'Person', name: x.name, jobTitle: x.role })),
+};
+const crumbLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: `Basket ${NM1_LABEL} (NM1)`, item: `${SITE}/basket/` },
+    { '@type': 'ListItem', position: 3, name: official, item: pageUrl },
+  ],
+};
+const offOf = (s2: string) => { const c = nmClubBy(s2); return c?.official ?? c?.name ?? s2; };
+const eventLd = nextMatch && nextOpp ? (() => {
+  const home = nmClubBy(nextMatch.homeSlug), away = nmClubBy(nextMatch.awaySlug);
+  return {
+    '@context': 'https://schema.org', '@type': 'SportsEvent',
+    name: `${offOf(nextMatch.homeSlug)} – ${offOf(nextMatch.awaySlug)}`,
+    description: `${NM1_LABEL} (NM1) ${NM1_POOL} ${SEASON}${nextMatch.round ? `, journée ${nextMatch.round}` : ''}.`,
+    sport: 'Basketball', startDate: nextMatch.date, eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: home?.city ?? '', address: { '@type': 'PostalAddress', addressLocality: home?.city ?? '', addressCountry: 'FR' } },
+    homeTeam: { '@type': 'SportsTeam', name: offOf(nextMatch.homeSlug), url: clubHasSite(nextMatch.homeSlug) ? `${SITE}/clubs/${nextMatch.homeSlug}/` : undefined },
+    awayTeam: { '@type': 'SportsTeam', name: offOf(nextMatch.awaySlug), url: clubHasSite(nextMatch.awaySlug) ? `${SITE}/clubs/${nextMatch.awaySlug}/` : undefined },
+    url: pageUrl,
+  };
+})() : null;
 const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2); return { l, short: c?.short ?? '', name: c?.name ?? s2, color: c?.color }; };
 ---
-<Base title={`${club.name} — Basket ${NM1_LABEL} (NM1)`} description={fiche?.blurb ?? `${club.name} (${club.city}) — ${NM1_LABEL} ${NM1_POOL} ${SEASON} : effectif, classement et vidéos du club, filmés par LSEI.`} active="disciplines" image={`/og/club/${slug}.jpg`} preloadImage={heroImg ?? undefined}>
+<Base title={seoTitle} description={seoDesc} active="disciplines" image={`/og/club/${slug}.jpg`} preloadImage={heroImg ?? undefined}>
+  <script type="application/ld+json" set:html={JSON.stringify(teamLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
+  {eventLd && <script type="application/ld+json" set:html={JSON.stringify(eventLd)} />}
   <div class="kc" style={`--cc:${cc};--cc2:${club.color2 ?? cc}`}>
 
     <!-- BANDEAU CLUB : identité + chiffres de la saison -->
@@ -132,7 +174,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
           <span class="kb-logo">{logoSrc ? <img src={logoSrc} alt="" /> : <b>{club.short}</b>}</span>
           <div class="kb-txt">
             <div class="kb-kick">{NM1_LABEL} · {NM1_POOL} · {SEASON}</div>
-            <h1 class="kb-h">{club.name}</h1>
+            <h1 class="kb-h">{official}</h1>
             {fiche?.blurb && <p class="kb-blurb">{fiche.blurb}</p>}
           </div>
         </div>
@@ -222,7 +264,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
     {clubVideos.length > 0 && (
       <section class="ks" id="videos">
         <div class="wrap">
-          <div class="kh"><h2>Les vidéos du club</h2><a class="kh-more" href="/disciplines/basket/">Toutes les vidéos de basket</a></div>
+          <div class="kh"><h2>Vidéos : résumés et matchs</h2><a class="kh-more" href="/disciplines/basket/">Toutes les vidéos de basket</a></div>
           <div class="kv">
             {clubVideos.map((v) => (
               <a class="kv-c" href={`/replay/${v.id}/`}>
@@ -241,7 +283,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
     {calMatches.length > 0 && (
       <section class="ks ks--alt" id="calendrier">
         <div class="wrap">
-          <div class="kh"><h2>Calendrier {SEASON}</h2></div>
+          <div class="kh"><h2>Calendrier et résultats {SEASON}</h2></div>
           <div class="kcal" id="cal" data-fold>
             {calMatches.map((m) => {
               const played = isPlayed(m);
@@ -276,7 +318,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
     <!-- CLASSEMENT -->
     <section class="ks" id="classement">
       <div class="wrap">
-        <div class="kh"><h2>Classement {NM1_POOL}</h2>
+        <div class="kh"><h2>Classement NM1 {NM1_POOL}</h2>
           {assetExists('/basket/nm1-logo.webp') && (
             <a class="kh-ffbb" href="https://nm1.ffbb.com/saison-reguliere" target="_blank" rel="noopener" title="Classement officiel NM1 sur ffbb.com"><img src={assetUrl('/basket/nm1-logo.webp')} alt="Championnat NM1 · FFBB" /></a>
           )}
@@ -434,7 +476,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
   .kb-logo b { font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--ink); }
   .kb-txt { min-width: 0; }
   .kb-kick { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.8); }
-  .kb-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 5.2vw, 56px); line-height: 1; margin: 6px 0 0; color: #fff; text-align: start; overflow-wrap: anywhere; }
+  .kb-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(26px, 4.4vw, 50px); line-height: 1; margin: 6px 0 0; color: #fff; text-align: start; overflow-wrap: anywhere; }
   .kb-blurb { margin: 10px 0 0; max-width: 560px; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.88); text-align: start; }
   .kb-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.2); }
   .kb-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }

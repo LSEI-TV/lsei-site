@@ -56,7 +56,7 @@ const teamFx = (sl: string) => ({ n: nmClubBy(sl)?.name ?? sl, s: nmClubBy(sl)?.
 const pfbFx = pfbGames.filter((m) => m.homeScore == null).map((m) => ({ d: m.date, r: m.round ?? null, dom: m.homeSlug === 'fougeres', h: teamFx(m.homeSlug), a: teamFx(m.awaySlug) }));
 const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeScore! > pfbLast.awayScore!)) : null;
 ---
-<Base title={`Basketball ${NM1_LABEL} (NM1) — ${NM1_POOL}`} description={`${NM1_LABEL} (NM1) ${NM1_POOL} ${SEASON} sur LSEI : les clubs, le calendrier, le classement et les vidéos — du Pays de Fougères Basket à toute la poule.`} active="disciplines" image="/og/discipline/basket.jpg">
+<Base title={`Basket NM1 ${NM1_POOL} ${SEASON} : résultats, classement, calendrier`} description={`Basket ${NM1_LABEL} (NM1) ${NM1_POOL} ${SEASON} : résultats, classement, calendrier des matchs, les ${nmClubs.length} clubs et les résumés vidéo du Pays de Fougères Basket, filmés par LSEI.`} active="disciplines" image="/og/discipline/basket.jpg">
   <LiveNow sport="basket" />
   <section class="nb-hero" style={`--dc:${d.colorVar}`}>
     <div class="wrap nb-hero-in">

@@ -30,6 +30,7 @@ export interface NmClub {
                       // la valeur saisie ici ne sert que de repli si le logo manque
   color2?: string;    // 2e couleur du logo (dégradés, bandeaux) — automatique
   hasSite?: boolean;  // true = mini-site club disponible (clic actif)
+  official?: string;  // nom officiel du club (« Vendée Challans Basket ») — titres et référencement des pages clubs
 }
 
 // Poule B 2026-2027 (14 équipes). Fougères = club pilote (mini-site).
@@ -37,19 +38,19 @@ export interface NmClub {
 // absent, une pastille à initiales s'affiche (les pages vérifient via assetExists).
 // Les couleurs sont indicatives (repli d'accent en l'absence de charte).
 export const nmClubs: NmClub[] = [
-  { slug: 'fougeres',    name: 'Pays de Fougères',     short: 'FOU',  city: 'Fougères',            logo: '/basket/fougeres/logo.webp',    color: '#2E6BE6', hasSite: true },
-  { slug: 'angers',      name: 'Angers',                short: 'ANG',  city: 'Angers',             logo: '/basket/angers/logo.webp',      color: '#2B2F36' },
-  { slug: 'bordeaux',    name: 'Bordeaux',              short: 'BOR',  city: 'Bordeaux',           logo: '/basket/bordeaux/logo.webp',    color: '#7B1E28' },
-  { slug: 'challans',    name: 'Challans',              short: 'CHA',  city: 'Challans',           logo: '/basket/challans/logo.webp',    color: '#D33A2C' },
-  { slug: 'chartres',    name: 'Chartres',              short: 'CHT',  city: 'Chartres',           logo: '/basket/chartres/logo.webp',    color: '#178A3A' },
-  { slug: 'laval',       name: 'Laval',                 short: 'LAV',  city: 'Laval',              logo: '/basket/laval/logo.webp',       color: '#0E8C8C' },
-  { slug: 'lorient',     name: 'Lorient',               short: 'LOR',  city: 'Lorient',            logo: '/basket/lorient/logo.webp',     color: '#F28C00' },
-  { slug: 'rennes',      name: 'Rennes',                short: 'REN',  city: 'Rennes',             logo: '/basket/rennes/logo.webp',      color: '#E4002B' },
-  { slug: 'sables',      name: "Les Sables d'Olonne",   short: 'SAB',  city: "Les Sables-d'Olonne", logo: '/basket/sables/logo.webp',      color: '#12A150' },
-  { slug: 'tarbes',      name: 'Tarbes Lourdes',        short: 'TAR',  city: 'Tarbes',             logo: '/basket/tarbes/logo.webp',      color: '#7A2FA0' },
-  { slug: 'toulouse',    name: 'Toulouse',              short: 'TOU',  city: 'Toulouse',           logo: '/basket/toulouse/logo.webp',    color: '#6A0DAD' },
-  { slug: 'tours',       name: 'Tours',                 short: 'TRS',  city: 'Tours',              logo: '/basket/tours/logo.webp',       color: '#14539A' },
-  { slug: 'vitre',       name: 'Vitré',                 short: 'VIT',  city: 'Vitré',              logo: '/basket/vitre/logo.webp',       color: '#E4A400' },
+  { slug: 'fougeres',    official: "Pays de Fougères Basket", name: 'Pays de Fougères',     short: 'FOU',  city: 'Fougères',            logo: '/basket/fougeres/logo.webp',    color: '#2E6BE6', hasSite: true },
+  { slug: 'angers',      official: "Étoile Angers Basket", name: 'Angers',                short: 'ANG',  city: 'Angers',             logo: '/basket/angers/logo.webp',      color: '#2B2F36' },
+  { slug: 'bordeaux',    official: "JSA Bordeaux Métropole Basket", name: 'Bordeaux',              short: 'BOR',  city: 'Bordeaux',           logo: '/basket/bordeaux/logo.webp',    color: '#7B1E28' },
+  { slug: 'challans',    official: "Vendée Challans Basket", name: 'Challans',              short: 'CHA',  city: 'Challans',           logo: '/basket/challans/logo.webp',    color: '#D33A2C' },
+  { slug: 'chartres',    official: "C'Chartres Basket Masculin", name: 'Chartres',              short: 'CHT',  city: 'Chartres',           logo: '/basket/chartres/logo.webp',    color: '#178A3A' },
+  { slug: 'laval',       official: "US Laval Basket", name: 'Laval',                 short: 'LAV',  city: 'Laval',              logo: '/basket/laval/logo.webp',       color: '#0E8C8C' },
+  { slug: 'lorient',     official: "CEP Lorient Basket", name: 'Lorient',               short: 'LOR',  city: 'Lorient',            logo: '/basket/lorient/logo.webp',     color: '#F28C00' },
+  { slug: 'rennes',      official: "Union Rennes Basket 35", name: 'Rennes',                short: 'REN',  city: 'Rennes',             logo: '/basket/rennes/logo.webp',      color: '#E4002B' },
+  { slug: 'sables',      official: "Les Sables Vendée Basket", name: "Les Sables d'Olonne",   short: 'SAB',  city: "Les Sables-d'Olonne", logo: '/basket/sables/logo.webp',      color: '#12A150' },
+  { slug: 'tarbes',      official: "Union Tarbes-Lourdes Pyrénées Basket", name: 'Tarbes Lourdes',        short: 'TAR',  city: 'Tarbes',             logo: '/basket/tarbes/logo.webp',      color: '#7A2FA0' },
+  { slug: 'toulouse',    official: "Toulouse Basket Club", name: 'Toulouse',              short: 'TOU',  city: 'Toulouse',           logo: '/basket/toulouse/logo.webp',    color: '#6A0DAD' },
+  { slug: 'tours',       official: "Tours Métropole Basket", name: 'Tours',                 short: 'TRS',  city: 'Tours',              logo: '/basket/tours/logo.webp',       color: '#14539A' },
+  { slug: 'vitre',       official: "Aurore de Vitré Basket", name: 'Vitré',                 short: 'VIT',  city: 'Vitré',              logo: '/basket/vitre/logo.webp',       color: '#E4A400' },
 ];
 
 // Couleurs des clubs tirées AUTOMATIQUEMENT de leur logo, à chaque construction du site :

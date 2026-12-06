@@ -6,14 +6,20 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Logo FFBB NM1 sur la page basket + menu téléphone qui se replie au toucher en dehors |
+| **Dernier push** | Référencement des pages basket : noms officiels des clubs, titres, descriptions, données structurées |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (6) — Référencement des pages basket
+- `src/data/basket.ts` : champ `official` (nom officiel) pour les 13 clubs de la poule, **validés par Marc le 06/12** (Pays de Fougères Basket, Vendée Challans Basket, Union Rennes Basket 35, Étoile Angers Basket…).
+- `src/pages/clubs/[slug].astro` : titre de page « {nom officiel} : résultats, calendrier et vidéos NM1 », description réécrite, titre principal = nom officiel, sous-titres enrichis (« Vidéos : résumés et matchs », « Calendrier et résultats », « Classement NM1 »), données structurées (équipe avec effectif et entraîneur, fil d'Ariane, prochain match).
+- `src/pages/basket.astro` : titre « Basket NM1 … : résultats, classement, calendrier » et description réécrite.
+- Reste possible : 2-3 phrases de présentation pour les 12 autres clubs (seul Fougères en a) ; accès Search Console toujours manquant pour mesurer.
 
 ## 🟢 Mise à jour du 06/12/2026 (5) — Logo FFBB sur /basket/ + menu téléphone
 - `src/pages/basket.astro` : logo **FFBB NM1 « Site officiel »** dans le bandeau du haut (`.nb-h-row`, `.nb-ffbb`), lien vers nm1.ffbb.com/saison-reguliere (nouvel onglet). Sous le titre sur téléphone.
 - `src/components/Header.astro` : le **menu du téléphone se replie** dès qu'on touche la page en dehors (et avec Échap). Ce toucher ne fait que replier : le clic qui suit est absorbé (`swallow`) pour ne pas ouvrir le lien placé dessous. Vaut pour tout le site.
-- ⏳ **EN LOCAL, NON ENVOYÉ — lot référencement basket** (attend la validation par Marc des 13 noms officiels) : champ `official` dans `src/data/basket.ts`, titre / description / titre principal / données structurées dans `src/pages/clubs/[slug].astro`, titre et description de `src/pages/basket.astro`. Ne pas committer ces fichiers par mégarde avec autre chose.
+- Le lot référencement basket, resté en local à ce moment-là, est parti dans la mise à jour (6) ci-dessus.
 
 ## 🟢 Mise à jour du 06/12/2026 (4) — Pages clubs : liens vidéo complétés
 - `src/pages/clubs/[slug].astro` : nouvelle fonction `cites(titre, club)` — un titre YouTube « cite » un club s'il contient sa ville, son nom ou un sigle (`ALIAS` : PFB, URB, JSA, VCB), en mots entiers et sans ponctuation. Règle « Les Sables d'Olonne » / « Les Sables-d'Olonne » et les titres du type « PFB v URB ».
