@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Pages clubs de basket : liens match → vidéo complétés (Les Sables, sigles PFB/URB/VCB/JSA) |
+| **Dernier push** | Logo FFBB NM1 sur la page basket + menu téléphone qui se replie au toucher en dehors |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (5) — Logo FFBB sur /basket/ + menu téléphone
+- `src/pages/basket.astro` : logo **FFBB NM1 « Site officiel »** dans le bandeau du haut (`.nb-h-row`, `.nb-ffbb`), lien vers nm1.ffbb.com/saison-reguliere (nouvel onglet). Sous le titre sur téléphone.
+- `src/components/Header.astro` : le **menu du téléphone se replie** dès qu'on touche la page en dehors (et avec Échap). Ce toucher ne fait que replier : le clic qui suit est absorbé (`swallow`) pour ne pas ouvrir le lien placé dessous. Vaut pour tout le site.
+- ⏳ **EN LOCAL, NON ENVOYÉ — lot référencement basket** (attend la validation par Marc des 13 noms officiels) : champ `official` dans `src/data/basket.ts`, titre / description / titre principal / données structurées dans `src/pages/clubs/[slug].astro`, titre et description de `src/pages/basket.astro`. Ne pas committer ces fichiers par mégarde avec autre chose.
 
 ## 🟢 Mise à jour du 06/12/2026 (4) — Pages clubs : liens vidéo complétés
 - `src/pages/clubs/[slug].astro` : nouvelle fonction `cites(titre, club)` — un titre YouTube « cite » un club s'il contient sa ville, son nom ou un sigle (`ALIAS` : PFB, URB, JSA, VCB), en mots entiers et sans ponctuation. Règle « Les Sables d'Olonne » / « Les Sables-d'Olonne » et les titres du type « PFB v URB ».

@@ -62,7 +62,14 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
     <div class="wrap nb-hero-in">
       <div class="nb-hero-txt">
         <div class="nb-crumb"><a href="/disciplines/">Disciplines</a><span aria-hidden="true">›</span>Basketball</div>
-        <h1 class="nb-h">Basketball<span>{NM1_LABEL}</span></h1>
+        <div class="nb-h-row">
+          <h1 class="nb-h">Basketball<span>{NM1_LABEL}</span></h1>
+          {assetExists('/basket/nm1-logo.webp') && (
+          <a class="nb-ffbb" href="https://nm1.ffbb.com/saison-reguliere" target="_blank" rel="noopener" title="Site officiel du championnat NM1 (ffbb.com)">
+            <img src={assetUrl('/basket/nm1-logo.webp')} alt="Championnat NM1 · FFBB" /><span>Site officiel</span>
+          </a>
+        )}
+        </div>
         <p class="nb-p">Saison {SEASON} · {NM1_POOL}. Les clubs du championnat, le classement et le calendrier complet. Cliquez sur un club pour entrer dans son espace.</p>
         <nav class="nb-jump" aria-label="Aller à">
           <a href="#clubs">Clubs</a><a href="#classement">Classement</a><a href="#matchs">Matchs</a><a href="/disciplines/basket/">Vidéos</a><a href="/clubs/fougeres/"><span class="nb-x">Pays de </span>Fougères</a>
@@ -301,6 +308,14 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
   .nb-crumb { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.55); }
   .nb-crumb a { color: var(--dc); text-decoration: none; }
   .nb-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; font-size: clamp(42px, 6vw, 78px); line-height: .92; margin: 12px 0 0; color: #fff; }
+  /* logo officiel FFBB NM1 → site du championnat (06/12/2026) */
+  .nb-h-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
+  .nb-h-row .nb-h { min-width: 0; }
+  .nb-ffbb { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 5px; background: #fff; border-radius: 12px; padding: 9px 14px 7px; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(0,0,0,.7); }
+  .nb-ffbb img { height: 40px; width: auto; display: block; }
+  .nb-ffbb span { font-size: 11.5px; font-weight: 800; color: #14161D; }
+  .nb-ffbb:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 600px) { .nb-ffbb { flex-direction: row; gap: 10px; padding: 7px 12px; } .nb-ffbb img { height: 30px; } }
   .nb-h span { display: block; font-size: .42em; letter-spacing: .02em; margin-top: 8px; color: var(--dc); }
   .nb-p { color: rgba(255,255,255,.8); font-size: 16px; line-height: 1.5; margin: 16px 0 0; max-width: 560px; text-align: start; }
   .nb-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
