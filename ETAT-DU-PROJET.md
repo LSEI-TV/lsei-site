@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Pages clubs de basket refondues « Jour de match » (thème clair, 13 clubs) |
+| **Dernier push** | Pages clubs de basket : logo et nom de l'adversaire cliquables vers sa page club |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 (2) — Pages clubs : adversaire cliquable
+- `src/pages/clubs/[slug].astro` : dans « Dernier match », « Prochain match » et le calendrier, le **logo + le nom de l'adversaire** mènent à sa page `/clubs/<slug>` (nom souligné d'un trait discret). Le club de la page ne renvoie pas vers lui-même.
+- « Prochain match » : l'adresse de l'adversaire est ajoutée au calendrier envoyé au navigateur (champ `u` de `#cl-fixtures`) pour que le lien suive quand le prochain match change.
+- ⚠️ `clubHref` est déclaré APRÈS le bloc `fixtures` dans le frontmatter : ne pas l'utiliser plus haut (erreur « before initialization »).
+- Reste à faire (signalé à Marc, pas demandé) : deux liens match → vidéo manquent sur Fougères (Les Sables d'Olonne du 25/09 ; résumé contre Rennes titré « PFB v URB ») et la page des Sables n'affiche aucune vidéo (nom de ville non reconnu dans les titres).
 
 ## 🟢 Mise à jour du 06/12/2026 — Pages clubs de basket « Jour de match »
 - `src/pages/clubs/[slug].astro` **réécrit** (gabarit commun aux 13 clubs de la Poule B). Fin du « site dans le site » sombre : la page reprend le **thème clair et le menu LSEI** (`chrome` par défaut), couleur du club en accent (`--cc`).

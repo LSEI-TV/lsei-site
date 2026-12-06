@@ -42,7 +42,8 @@ const fixtures = myMatches
   .map((m) => {
     const opp = nmClubBy(m.homeSlug === slug ? m.awaySlug : m.homeSlug);
     return { d: m.date, o: opp?.name ?? '', h: m.homeSlug === slug, r: m.round ?? null,
-      l: opp && assetExists(opp.logo) ? assetUrl(opp.logo!) : null, s: opp?.short ?? '' };
+      l: opp && assetExists(opp.logo) ? assetUrl(opp.logo!) : null, s: opp?.short ?? '',
+      u: opp && clubHasSite(opp.slug) ? `/clubs/${opp.slug}` : null };
   });
 // Calendrier complet du club (dates + scores) pour la section « Calendrier ».
 const calMatches = myMatches.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -165,9 +166,9 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
               <article class="kmc">
                 <header class="kmc-h"><h2>Dernier match</h2><span class:list={['kmc-res', lastWon ? 'w' : 'l']}>{lastWon ? 'Victoire' : 'Défaite'}</span></header>
                 <div class="kmc-score">
-                  <span class:list={['kmc-t', !hW && 'lo']}><span class="kmc-lg">{h.l ? <img src={h.l} alt="" /> : <b>{h.short}</b>}</span><span class="kmc-n">{h.name}</span></span>
+                  <a class:list={['kmc-t', !hW && 'lo']} href={lastMatch.homeSlug !== slug ? clubHref(lastMatch.homeSlug) ?? undefined : undefined}><span class="kmc-lg">{h.l ? <img src={h.l} alt="" /> : <b>{h.short}</b>}</span><span class="kmc-n">{h.name}</span></a>
                   <span class="kmc-sc"><b class:list={[hW && 'on']}>{lastMatch.homeScore}</b><i>–</i><b class:list={[!hW && 'on']}>{lastMatch.awayScore}</b></span>
-                  <span class:list={['kmc-t', hW && 'lo']}><span class="kmc-lg">{a.l ? <img src={a.l} alt="" /> : <b>{a.short}</b>}</span><span class="kmc-n">{a.name}</span></span>
+                  <a class:list={['kmc-t', hW && 'lo']} href={lastMatch.awaySlug !== slug ? clubHref(lastMatch.awaySlug) ?? undefined : undefined}><span class="kmc-lg">{a.l ? <img src={a.l} alt="" /> : <b>{a.short}</b>}</span><span class="kmc-n">{a.name}</span></a>
                 </div>
                 <p class="kmc-when">{cap(fmtMatch(lastMatch.date))}{lastMatch.round ? `, journée ${lastMatch.round}` : ''}, {lastMatch.homeSlug === slug ? 'à domicile' : "à l'extérieur"}</p>
                 {lastVids && (
@@ -189,10 +190,10 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
                   return (
                     <Fragment>
                       {i === 1 && <span class="kmc-sc hn-vs"><i>vs</i></span>}
-                      <span class="kmc-t hn-t" data-slot={i}>
+                      <a class="kmc-t hn-t" data-slot={i} href={!isMe && nextOpp ? clubHref(nextOpp.slug) ?? undefined : undefined}>
                         <span class="kmc-lg hn-logo">{lg ? <img src={lg} alt="" /> : <b>{isMe ? club.short : nextOpp?.short}</b>}</span>
                         <span class="kmc-n hn-n">{isMe ? club.name : nextOpp?.name}</span>
-                      </span>
+                      </a>
                     </Fragment>
                   );
                 })}
@@ -244,10 +245,10 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
               return (
                 <div class:list={['kcal-r', !calShown.has(m.date) && 'k-x', !played && m === upcoming[0] && 'is-next']}>
                   <span class="kcal-d">{cap(fmtShort(m.date)).replace(/\.$/, '')}{m.round && <i>J{m.round}</i>}</span>
-                  <span class="kcal-o">
+                  <a class="kcal-o" href={href ?? undefined}>
                     <span class="kcal-lg">{o.l ? <img src={o.l} alt="" loading="lazy" /> : <span class="kcal-dot" style={`background:${o.color}`}></span>}</span>
-                    <span class="kcal-n">{href ? <a href={href}>{o.name}</a> : o.name}<em>{home ? 'Domicile' : 'Extérieur'}</em></span>
-                  </span>
+                    <span class="kcal-n"><b>{o.name}</b><em>{home ? 'Domicile' : 'Extérieur'}</em></span>
+                  </a>
                   <span class="kcal-s">
                     {played
                       ? <Fragment><span class:list={['kcal-vd', won ? 'w' : 'l']}>{won ? 'V' : 'D'}</span><b>{home ? `${m.homeScore} – ${m.awayScore}` : `${m.awayScore} – ${m.homeScore}`}</b></Fragment>
@@ -364,7 +365,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
             box.hidden = true; // saison terminée
           } else {
             var me = { n: box.getAttribute('data-me-name'), s: box.getAttribute('data-me-short'), l: box.getAttribute('data-me-logo') };
-            var opp = { n: next.o, s: next.s, l: next.l };
+            var opp = { n: next.o, s: next.s, l: next.l, u: next.u };
             var sides = next.h ? [me, opp] : [opp, me];
             sides.forEach(function (t, k) {
               var slot = box.querySelector('[data-slot="' + k + '"]');
@@ -374,6 +375,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
               if (t.l) { var im = document.createElement('img'); im.src = t.l; im.alt = ''; lg.appendChild(im); }
               else { var bb = document.createElement('b'); bb.textContent = t.s || ''; lg.appendChild(bb); }
               slot.querySelector('.hn-n').textContent = t.n || '';
+              if (t.u) slot.setAttribute('href', t.u); else slot.removeAttribute('href');
             });
             var dt = new Date(next.d + 'T00:00:00');
             var when = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -473,12 +475,17 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
   .kmc-res.w { background: var(--win); } .kmc-res.l { background: var(--loss); }
   .hn-jx { background: var(--ink); color: var(--surface); }
   .kmc-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; margin-top: 18px; }
-  .kmc-t { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; min-width: 0; }
+  .kmc-t { text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; min-width: 0; }
   .kmc-lg { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
   .kmc-lg img { width: 82%; height: 82%; object-fit: contain; }
   .kmc-lg b { font-family: var(--display); font-weight: 700; font-size: 20px; color: #14161D; }
   .kmc-n { font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: 16px; line-height: 1.1; color: var(--ink); overflow-wrap: anywhere; }
   .kmc-t.lo .kmc-n { color: var(--ink-soft); }
+  /* l'adversaire mène à sa page club */
+  .kmc-t[href] .kmc-lg { transition: border-color .15s, box-shadow .15s; }
+  .kmc-t[href]:hover .kmc-lg { border-color: var(--ink); box-shadow: 0 6px 16px -8px rgba(20,22,29,.45); }
+  .kmc-t[href] .kmc-n { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+  .kmc-t[href]:hover .kmc-n { text-decoration-color: currentColor; }
   .kmc-sc { align-self: start; display: flex; align-items: center; gap: 8px; height: 72px; font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-faint); }
   .kmc-sc b { font-weight: 700; } .kmc-sc b.on { color: var(--ink); }
   .kmc-sc i { font-style: normal; font-size: 22px; color: var(--ink-faint); }
@@ -505,13 +512,14 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
   .kcal-r.is-next { background: color-mix(in srgb, var(--cc) 9%, var(--surface)); box-shadow: inset 4px 0 0 var(--cc); }
   .kcal-d { font-size: 14px; font-weight: 700; color: var(--ink); }
   .kcal-d i { display: block; font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
-  .kcal-o { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .kcal-o { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px; min-width: 0; }
   .kcal-lg { flex: none; width: 34px; height: 34px; border-radius: 8px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; padding: 3px; box-sizing: border-box; }
   .kcal-lg img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .kcal-dot { width: 12px; height: 12px; border-radius: 50%; }
   .kcal-n { display: flex; flex-direction: column; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--ink); }
-  .kcal-n a { color: inherit; text-decoration: none; }
-  .kcal-n a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .kcal-n b { font-weight: 700; }
+  .kcal-o[href]:hover .kcal-n b { text-decoration: underline; text-underline-offset: 3px; }
+  .kcal-o[href]:hover .kcal-lg { border-color: var(--ink); }
   .kcal-n em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
   .kcal-s { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-variant-numeric: tabular-nums; }
   .kcal-s b { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); white-space: nowrap; }
