@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T17:21:49.583Z",
+  "updated": "2026-12-06T22:12:05.223Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/calendrier",
   "pool": "Poule B",
   "matches": [
@@ -671,6 +671,8 @@
       "date": "2026-12-06",
       "homeSlug": "laval",
       "awaySlug": "lorient",
+      "homeScore": 83,
+      "awayScore": 86,
       "journee": 14
     },
     {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T17:21:48.839Z",
+  "updated": "2026-12-06T22:12:04.560Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/classement",
   "pool": "Poule B",
   "rows": [
@@ -81,8 +81,19 @@
       "diff": 16
     },
     {
-      "slug": "tours",
+      "slug": "lorient",
       "rank": 8,
+      "pts": 19,
+      "played": 13,
+      "w": 6,
+      "l": 7,
+      "pf": 961,
+      "pa": 1003,
+      "diff": -42
+    },
+    {
+      "slug": "tours",
+      "rank": 9,
       "pts": 18,
       "played": 13,
       "w": 5,
@@ -93,7 +104,7 @@
     },
     {
       "slug": "tarbes",
-      "rank": 9,
+      "rank": 10,
       "pts": 18,
       "played": 13,
       "w": 5,
@@ -104,7 +115,7 @@
     },
     {
       "slug": "chartres",
-      "rank": 10,
+      "rank": 11,
       "pts": 18,
       "played": 13,
       "w": 5,
@@ -112,17 +123,6 @@
       "pf": 1014,
       "pa": 1074,
       "diff": -60
-    },
-    {
-      "slug": "lorient",
-      "rank": 11,
-      "pts": 17,
-      "played": 12,
-      "w": 5,
-      "l": 7,
-      "pf": 875,
-      "pa": 920,
-      "diff": -45
     },
     {
       "slug": "bordeaux",
@@ -138,13 +138,13 @@
     {
       "slug": "laval",
       "rank": 13,
-      "pts": 14,
-      "played": 12,
+      "pts": 15,
+      "played": 13,
       "w": 2,
-      "l": 10,
-      "pf": 876,
-      "pa": 991,
-      "diff": -115
+      "l": 11,
+      "pf": 959,
+      "pa": 1077,
+      "diff": -118
     }
   ]
 }
