@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, rosterOf, staffOf, nm1Standings, seasonStarted, clubHasSite, clubCalendar, standingsUpdated, standingsIsOfficial } from '../../data/basket';
 import { clubs as clubFiches } from '../../data/clubs';
+import { nmClubIntro } from '../../data/basket-clubs-intro';
 import { getReplays } from '../../lib/youtube';
 import { assetExists, assetUrl } from '../../lib/publicAssets';
 
@@ -15,6 +16,9 @@ export function getStaticPaths() {
 const { slug } = Astro.props as { slug: string };
 const club = nmClubBy(slug)!;
 const fiche = clubFiches.find((f) => f.slug === slug) || null;
+// Texte de présentation : la fiche complète (Fougères) ou, pour les autres clubs, basket-clubs-intro.ts
+const clubIntro = fiche?.intro?.length ? fiche.intro : (nmClubIntro[slug]?.intro ?? []);
+const clubUrl = fiche?.url ?? nmClubIntro[slug]?.url;
 const roster = rosterOf(slug);
 const staff = staffOf(slug);
 const standings = nm1Standings();
@@ -65,7 +69,7 @@ const cites = (title: string, c: { slug: string; name: string; city: string } | 
 const allClubVideos = (await getReplays({ discipline: 'basket' })).filter((v) => cites(v.title || '', club));
 const clubVideos = allClubVideos.slice(0, 6);
 
-const hasClub = !!(fiche?.intro?.length || fiche?.highlight);
+const hasClub = !!(clubIntro.length || fiche?.highlight);
 
 // Forme : les 5 derniers matchs joués (V/D), du plus ancien au plus récent.
 const form = calMatches.filter((m) => m.homeScore != null && m.awayScore != null).slice(-5).map((m) => {
@@ -129,7 +133,7 @@ const teamLd = {
   '@context': 'https://schema.org', '@type': 'SportsTeam', '@id': `${pageUrl}#equipe`,
   name: official, alternateName: club.name !== official ? club.name : undefined, sport: 'Basketball', url: pageUrl,
   logo: logoSrc ? `${SITE}${logoSrc}` : undefined,
-  sameAs: fiche?.url ? [fiche.url] : undefined,
+  sameAs: clubUrl ? [clubUrl] : undefined,
   location: { '@type': 'Place', name: club.city, address: { '@type': 'PostalAddress', addressLocality: club.city, addressCountry: 'FR' } },
   memberOf: { '@type': 'SportsOrganization', name: `${NM1_LABEL} (NM1) — ${NM1_POOL} ${SEASON}`, url: `${SITE}/basket/` },
   athlete: roster.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.pos || undefined })),
@@ -385,11 +389,11 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
     <!-- LE CLUB -->
     {hasClub && (
       <section class="ks" id="club">
-        <div class="wrap kcl">
+        <div class:list={['wrap', 'kcl', { 'kcl--solo': !fiche?.highlight }]}>
           <div>
             <div class="kh"><h2>Le club</h2></div>
-            {fiche?.intro?.length ? <div class="cl-intro">{fiche.intro.map((p) => <p set:html={p}></p>)}</div> : null}
-            {fiche?.url && <a href={fiche.url} target="_blank" rel="noopener" class="k-btn">Site officiel du club</a>}
+            {clubIntro.length ? <div class="cl-intro">{clubIntro.map((p) => <p set:html={p}></p>)}</div> : null}
+            {clubUrl && <a href={clubUrl} target="_blank" rel="noopener" class="k-btn">Site officiel du club</a>}
           </div>
           {fiche?.highlight && (
             <aside class="kcl-hl"><b>{fiche.highlight.num}</b><span>{fiche.highlight.label}</span></aside>
@@ -623,6 +627,7 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
 
   /* Le club */
   .kcl { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: start; }
+  .kcl--solo { grid-template-columns: minmax(0, 860px); }
   .cl-intro p { color: var(--ink); font-size: 16.5px; line-height: 1.7; margin: 0 0 12px; text-align: justify; max-width: 72ch; }
   .cl-intro + .k-btn { margin-top: 8px; }
   .kcl-hl { display: flex; flex-direction: column; gap: 6px; padding: 24px 26px; border-radius: 14px; color: #fff;
