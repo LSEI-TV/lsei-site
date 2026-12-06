@@ -67,196 +67,159 @@ const logoOf = (s2: string) => { const c = nmClubBy(s2); return c && assetExists
 const nextOppLogo = nextOpp ? logoOf(nextOpp.slug) : null;
 const daysToNext = nextMatch ? Math.round((Date.parse(nextMatch.date + 'T12:00:00Z') - Date.parse(todayISO + 'T12:00:00Z')) / 86400000) : 0;
 const nextJx = daysToNext > 1 ? `J-${daysToNext}` : daysToNext === 1 ? 'Demain' : "Aujourd'hui";
----
-<Base chrome="bare" title={`${club.name} — Basket ${NM1_LABEL} (NM1)`} description={fiche?.blurb ?? `${club.name} (${club.city}) — ${NM1_LABEL} ${NM1_POOL} ${SEASON} : effectif, classement et vidéos du club, filmés par LSEI.`} active="disciplines" image={`/og/club/${slug}.jpg`} preloadImage={heroImg ?? undefined}>
-  <div class="cs" style={`--cc:${cc};--cc2:${club.color2 ?? cc}`} id="top">
 
-    <!-- EN-TÊTE CLUB (chrome propre) -->
-    <header class="ch" id="chead">
-      <a class="ch-brand" href="#top">
-        <span class="ch-logo">{logoSrc ? <img src={logoSrc} alt="" /> : <b>{club.short}</b>}</span>
-        <span class="ch-name">{club.name}</span>
-      </a>
-      <nav class="ch-nav">
-        <a href="#effectif">Effectif</a>
+// ---------- « Jour de match » (refonte du 06/12/2026) ----------
+// Vidéos LSEI rattachées à chaque match joué : on lit l'adversaire dans le titre, puis on
+// prend le dernier match joué contre lui AVANT la mise en ligne de la vidéo (aller / retour).
+const allClubVideos = (await getReplays({ discipline: 'basket' })).filter((v) => _n(v.title || '').includes(cityKey));
+const isPlayed = (m: (typeof calMatches)[number]) => m.homeScore != null && m.awayScore != null;
+const playedMatches = calMatches.filter(isPlayed);
+const upcoming = calMatches.filter((m) => !isPlayed(m));
+const oppSlugOf = (m: (typeof calMatches)[number]) => (m.homeSlug === slug ? m.awaySlug : m.homeSlug);
+const vidKind = (t: string) => (/interview/i.test(t) ? 'itw' : /r[ée]sum[ée]/i.test(t) ? 'resume' : 'full');
+const KIND_LABEL: Record<string, string> = { itw: 'Interview', resume: 'Résumé', full: 'Match intégral' };
+type MatchVids = { resume?: string; full?: string };
+const matchVids = new Map<string, MatchVids>();
+for (const v of allClubVideos) {
+  const vd = String((v as any).date || '').slice(0, 10);
+  if (!vd) continue;
+  const t = _n(v.title || '');
+  const cands = playedMatches.filter((m) => {
+    const o = nmClubBy(oppSlugOf(m));
+    return o && t.includes(_n(o.city)) && m.date <= vd;
+  });
+  const m = cands[cands.length - 1];
+  if (!m) continue;
+  const k = vidKind(v.title || '');
+  if (k === 'itw') continue;
+  const cur = matchVids.get(m.date) ?? {};
+  if (!cur[k as 'resume' | 'full']) cur[k as 'resume' | 'full'] = v.id;
+  matchVids.set(m.date, cur);
+}
+const lastMatch = playedMatches[playedMatches.length - 1] ?? null;
+const lastVids = lastMatch ? matchVids.get(lastMatch.date) : undefined;
+const lastWon = lastMatch ? ((lastMatch.homeSlug === slug) === (lastMatch.homeScore! > lastMatch.awayScore!)) : false;
+// Calendrier : par défaut les 3 derniers matchs joués et les 3 prochains ; le reste se déplie.
+const calShown = new Set([...playedMatches.slice(-3), ...upcoming.slice(0, 3)].map((m) => m.date));
+const calHidden = calMatches.length - calShown.size;
+// Classement : 5 lignes autour du club ; le reste se déplie.
+const rkFrom = Math.max(0, Math.min((rank < 0 ? 0 : rank) - 2, standings.length - 5));
+const rkShown = (i: number) => i >= rkFrom && i < rkFrom + 5;
+const vidName = (t: string) => {
+  const part = t.split('|').map((p) => p.trim()).find((p) => /\svs\.?\s/i.test(p));
+  return part ? part.replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+vs\.?\s+/i, ' – ') : t.replace(/^[^\p{L}\p{N}]+/u, '');
+};
+const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2); return { l, short: c?.short ?? '', name: c?.name ?? s2, color: c?.color }; };
+---
+<Base title={`${club.name} — Basket ${NM1_LABEL} (NM1)`} description={fiche?.blurb ?? `${club.name} (${club.city}) — ${NM1_LABEL} ${NM1_POOL} ${SEASON} : effectif, classement et vidéos du club, filmés par LSEI.`} active="disciplines" image={`/og/club/${slug}.jpg`} preloadImage={heroImg ?? undefined}>
+  <div class="kc" style={`--cc:${cc};--cc2:${club.color2 ?? cc}`}>
+
+    <!-- BANDEAU CLUB : identité + chiffres de la saison -->
+    <section class:list={['kb', heroImg && 'kb--photo']}>
+      {heroImg && <div class="kb-ph" style={`background-image:url('${heroImg}')`} aria-hidden="true"></div>}
+      <div class="wrap kb-in">
+        <a class="kb-back" href="/basket/">← Championnat NM1</a>
+        <div class="kb-id">
+          <span class="kb-logo">{logoSrc ? <img src={logoSrc} alt="" /> : <b>{club.short}</b>}</span>
+          <div class="kb-txt">
+            <div class="kb-kick">{NM1_LABEL} · {NM1_POOL} · {SEASON}</div>
+            <h1 class="kb-h">{club.name}</h1>
+            {fiche?.blurb && <p class="kb-blurb">{fiche.blurb}</p>}
+          </div>
+        </div>
+        {started && myRow && (
+          <dl class="kb-stats">
+            <div><dt>Classement</dt><dd>{rank + 1}<sup>{rank === 0 ? 'er' : 'e'}</sup></dd></div>
+            <div><dt>Victoires – défaites</dt><dd>{myRow.w} – {myRow.l}</dd></div>
+            <div><dt>Points</dt><dd>{myRow.pts}</dd></div>
+            {form.length > 0 && (
+              <div class="kb-form"><dt>5 derniers matchs</dt>
+                <dd>{form.map((f) => <span class:list={['kf', f.won ? 'w' : 'l']} title={`${f.won ? 'Victoire' : 'Défaite'} · ${f.opp} · ${f.sc}`}>{f.won ? 'V' : 'D'}</span>)}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+    </section>
+
+    <nav class="kn" aria-label="Sections de la page">
+      <div class="wrap kn-in">
+        {clubVideos.length > 0 && <a href="#videos">Vidéos</a>}
         {calMatches.length > 0 && <a href="#calendrier">Calendrier</a>}
         <a href="#classement">Classement</a>
-        {clubVideos.length > 0 && <a href="#videos">Vidéos</a>}
+        <a href="#effectif">Effectif</a>
         {hasClub && <a href="#club">Le club</a>}
-      </nav>
-      <a class="ch-lsei" href="/basket" title="Retour au championnat NM1 sur LSEI">NM1 ↗</a>
-    </header>
-
-    <!-- HERO plein écran -->
-    <section class:list={['hero', heroImg ? 'hero--photo' : 'hero--grad']} style={heroImg ? `--hero:url('${heroImg}')` : ''}>
-      <div class="hero-in">
-      <div class="hero-txt">
-        <span class="hero-logo">{logoSrc ? <img src={logoSrc} alt={club.name} /> : <b>{club.short}</b>}</span>
-        <div class="hero-kick">{fiche?.kicker ?? `${NM1_LABEL} · ${NM1_POOL}`}</div>
-        <h1 class="hero-h">{club.name}</h1>
-        {fiche?.blurb && <p class="hero-blurb">{fiche.blurb}</p>}
-        <div class="hero-stats">
-          {started && myRow && <div class="hs"><b>{rank + 1}<sup>{rank === 0 ? 'er' : 'e'}</sup></b><span>{NM1_POOL}</span></div>}
-          {started && myRow && <div class="hs"><b>{myRow.w}<i>-</i>{myRow.l}</b><span>Bilan V-D</span></div>}
-          {started && myRow && <div class="hs"><b>{myRow.pts}</b><span>Points</span></div>}
-          <div class="hs"><b>{roster.length}</b><span>Joueurs</span></div>
-        </div>
-        {form.length > 0 && (
-          <div class="hero-form" aria-label="Forme : 5 derniers matchs">
-            <span class="hf-lab">Forme</span>
-            {form.map((f) => <span class:list={['hf', f.won ? 'w' : 'l']} title={`${f.won ? 'Victoire' : 'Défaite'} · ${f.opp} · ${f.sc}`}>{f.won ? 'V' : 'D'}</span>)}
-          </div>
-        )}
-        <div class="hero-cta-row">
-          <a class="hero-cta" href="#effectif">Découvrir l'équipe ↓</a>
-          {calMatches.length > 0 && <a class="hero-cta hero-cta--ghost" href="#calendrier">Le calendrier</a>}
-        </div>
       </div>
-      {fixtures.length > 0 && (
-        <div class="hero-next" id="hero-next" hidden={!(nextMatch && nextOpp)} data-me-name={club.name} data-me-short={club.short} data-me-logo={logoSrc ?? ''}>
-          <span class="hn-top"><span class="hn-lab">Prochain match</span><b class="hn-jx">{nextJx}</b></span>
-          <span class="hn-teams">
-            {[0, 1].map((i) => {
-              const isMe = nextOpp ? (i === 0) === nextHome : i === 0;
-              const lg = isMe ? logoSrc : nextOppLogo;
-              return (
-                <Fragment>
-                  {i === 1 && <span class="hn-vs">VS</span>}
-                  <span class="hn-t" data-slot={i}>
-                    <span class="hn-logo">{lg ? <img src={lg} alt="" /> : <b>{isMe ? club.short : nextOpp?.short}</b>}</span>
-                    <span class="hn-n">{isMe ? club.name : nextOpp?.name}</span>
-                  </span>
-                </Fragment>
-              );
-            })}
-          </span>
-          <span class="hn-when">{nextMatch ? `${cap(fmtMatch(nextMatch.date))}${nextMatch.round ? ` · J${nextMatch.round}` : ''} · ${nextHome ? 'à domicile' : "à l'extérieur"}` : ''}</span>
-        </div>
-      )}
-      <div hidden>
-        {fixtures.length > 0 && <script type="application/json" id="cl-fixtures" set:html={JSON.stringify(fixtures)}></script>}
-      </div>
-      </div>
-    </section>
+    </nav>
 
-    {!started && <div class="cs-wrap cs-note">🗓️ <b>Saison {SEASON}</b> — le championnat débute le {SEASON_START}. Les stats des joueurs s'afficheront dès la 1ʳᵉ journée.</div>}
+    {!started && <div class="wrap"><p class="k-note"><b>Saison {SEASON}</b> — le championnat débute le {SEASON_START}.</p></div>}
 
-    <!-- EFFECTIF -->
-    <section class="sec" id="effectif">
-      <div class="cs-wrap">
-        <div class="sec-h" data-n="01"><span class="sec-eye">L'équipe</span><h2>Effectif <em>{SEASON}</em></h2></div>
-        <div class="squad">
-          {roster.map((p) => (
-            <div class="pcard">
-              <div class="pcard-img">
-                {p.number != null && <span class="pcard-ghost" aria-hidden="true">{p.number}</span>}
-                {p.number != null && <span class="pcard-num">{p.number}</span>}
-                {p.photo
-                  ? <img src={p.photo} alt={p.name} loading="lazy" onerror="this.closest('.pcard-img').classList.add('is-noimg')" />
-                  : <span class="pcard-i">{initials(p.name)}</span>}
-              </div>
-              <div class="pcard-txt">
-                <span class="pcard-n">{p.name}</span>
-                <span class="pcard-p">{p.pos}{p.height ? ` · ${p.height}` : ''}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {staff.length > 0 && (
-          <div class="staff-block">
-            <h3 class="staff-h">Le staff</h3>
-            <div class="staff">
-              {staff.map((s) => (
-                <div class="scard">
-                  <span class="scard-av">{s.photo ? <img src={s.photo} alt={s.name} loading="lazy" onerror="this.remove()" /> : <span class="scard-i">{initials(s.name)}</span>}</span>
-                  <span class="scard-n">{s.name}</span>
-                  <span class="scard-r">{s.role}</span>
+    <!-- DERNIER MATCH | PROCHAIN MATCH -->
+    {(lastMatch || fixtures.length > 0) && (
+      <section class="ks ks--first">
+        <div class="wrap km">
+          {lastMatch && (() => {
+            const h = teamLogo(lastMatch.homeSlug), a = teamLogo(lastMatch.awaySlug);
+            const hW = lastMatch.homeScore! > lastMatch.awayScore!;
+            return (
+              <article class="kmc">
+                <header class="kmc-h"><h2>Dernier match</h2><span class:list={['kmc-res', lastWon ? 'w' : 'l']}>{lastWon ? 'Victoire' : 'Défaite'}</span></header>
+                <div class="kmc-score">
+                  <span class:list={['kmc-t', !hW && 'lo']}><span class="kmc-lg">{h.l ? <img src={h.l} alt="" /> : <b>{h.short}</b>}</span><span class="kmc-n">{h.name}</span></span>
+                  <span class="kmc-sc"><b class:list={[hW && 'on']}>{lastMatch.homeScore}</b><i>–</i><b class:list={[!hW && 'on']}>{lastMatch.awayScore}</b></span>
+                  <span class:list={['kmc-t', hW && 'lo']}><span class="kmc-lg">{a.l ? <img src={a.l} alt="" /> : <b>{a.short}</b>}</span><span class="kmc-n">{a.name}</span></span>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-
-    <!-- CALENDRIER du club -->
-    {calMatches.length > 0 && (
-      <section class="sec" id="calendrier">
-        <div class="cs-wrap">
-          <div class="sec-h" data-n="02"><span class="sec-eye">La saison</span><h2>Calendrier <em>{SEASON}</em></h2></div>
-          <div class="cal" id="cal">
-            {calMatches.map((m) => {
-              const h = nmClubBy(m.homeSlug), a = nmClubBy(m.awaySlug);
-              const played = m.homeScore != null && m.awayScore != null;
-              const won = played && ((m.homeSlug === slug && m.homeScore! > m.awayScore!) || (m.awaySlug === slug && m.awayScore! > m.homeScore!));
-              return (
-                <div class:list={['cal-row', played && 'is-done', played && (won ? 'is-win' : 'is-loss')]} data-date={m.date}>
-                  <span class="cal-when">
-                    <span class="cal-date">{cap(fmtShort(m.date)).replace(/\.$/, '')}{m.round && <i>J{m.round}</i>}</span>
-                    <span class:list={['cal-loc', m.homeSlug === slug ? 'dom' : 'ext']}>{m.homeSlug === slug ? 'Domicile' : 'Extérieur'}</span>
-                  </span>
-                  <span class:list={['cal-team', 'th', m.homeSlug === slug && 'me']}>
-                    {clubHref(m.homeSlug) ? <a class="cal-tn" href={clubHref(m.homeSlug)}>{h?.name}</a> : <span class="cal-tn">{h?.name}</span>}
-                    <span class="cal-badge">{h && assetExists(h.logo) ? <img src={assetUrl(h.logo!)} alt="" loading="lazy" /> : <span class="cal-dot" style={`background:${h?.color}`}></span>}</span>
-                  </span>
-                  <span class="cal-sc">{played ? `${m.homeScore} – ${m.awayScore}` : 'vs'}</span>
-                  <span class:list={['cal-team', 'ta', m.awaySlug === slug && 'me']}>
-                    <span class="cal-badge">{a && assetExists(a.logo) ? <img src={assetUrl(a.logo!)} alt="" loading="lazy" /> : <span class="cal-dot" style={`background:${a?.color}`}></span>}</span>
-                    {clubHref(m.awaySlug) ? <a class="cal-tn" href={clubHref(m.awaySlug)}>{a?.name}</a> : <span class="cal-tn">{a?.name}</span>}
-                  </span>
-                </div>
-              );
-            })}
+                <p class="kmc-when">{cap(fmtMatch(lastMatch.date))}{lastMatch.round ? `, journée ${lastMatch.round}` : ''}, {lastMatch.homeSlug === slug ? 'à domicile' : "à l'extérieur"}</p>
+                {lastVids && (
+                  <div class="kmc-cta">
+                    {lastVids.resume && <a class="k-btn k-btn--on" href={`/replay/${lastVids.resume}/`}>Voir le résumé</a>}
+                    {lastVids.full && <a class="k-btn" href={`/replay/${lastVids.full}/`}>Revoir le match</a>}
+                  </div>
+                )}
+              </article>
+            );
+          })()}
+          {fixtures.length > 0 && (
+            <article class="kmc kmc--next" id="hero-next" hidden={!(nextMatch && nextOpp)} data-me-name={club.name} data-me-short={club.short} data-me-logo={logoSrc ?? ''}>
+              <header class="kmc-h hn-top"><h2 class="hn-lab">Prochain match</h2><b class="hn-jx">{nextJx}</b></header>
+              <div class="kmc-score hn-teams">
+                {[0, 1].map((i) => {
+                  const isMe = nextOpp ? (i === 0) === nextHome : i === 0;
+                  const lg = isMe ? logoSrc : nextOppLogo;
+                  return (
+                    <Fragment>
+                      {i === 1 && <span class="kmc-sc hn-vs"><i>vs</i></span>}
+                      <span class="kmc-t hn-t" data-slot={i}>
+                        <span class="kmc-lg hn-logo">{lg ? <img src={lg} alt="" /> : <b>{isMe ? club.short : nextOpp?.short}</b>}</span>
+                        <span class="kmc-n hn-n">{isMe ? club.name : nextOpp?.name}</span>
+                      </span>
+                    </Fragment>
+                  );
+                })}
+              </div>
+              <p class="kmc-when hn-when">{nextMatch ? `${cap(fmtMatch(nextMatch.date))}${nextMatch.round ? ` · J${nextMatch.round}` : ''} · ${nextHome ? 'à domicile' : "à l'extérieur"}` : ''}</p>
+              <div class="kmc-cta"><a class="k-btn" href="/programme/">Voir le programme des directs</a></div>
+            </article>
+          )}
+          <div hidden>
+            {fixtures.length > 0 && <script type="application/json" id="cl-fixtures" set:html={JSON.stringify(fixtures)}></script>}
           </div>
         </div>
       </section>
     )}
 
-    <!-- CLASSEMENT -->
-    <section class="sec sec--alt" id="classement">
-      <div class="cs-wrap">
-        <div class="sec-h sec-h--row">
-          <div class="sec-h-in" data-n="03"><span class="sec-eye">La poule</span><h2>Classement <em>{NM1_POOL}</em></h2></div>
-          {assetExists('/basket/nm1-logo.webp') && (
-            <a class="nm1-badge" href="https://nm1.ffbb.com/saison-reguliere" target="_blank" rel="noopener" title="Classement officiel NM1 sur ffbb.com">
-              <img src={assetUrl('/basket/nm1-logo.webp')} alt="Championnat NM1 · FFBB" />
-            </a>
-          )}
-        </div>
-        <div class="rank-wrap">
-          <table class="rank">
-            <thead><tr><th>#</th><th>Club</th><th>J</th><th>V</th><th>D</th><th>Pts</th></tr></thead>
-            <tbody>
-              {standings.map((r, i) => {
-                const c = nmClubBy(r.slug);
-                return (
-                  <tr class:list={[r.slug === slug && 'is-me', i < 3 && 'is-top']}>
-                    <td class="rk">{i + 1}</td>
-                    <td class="rc"><span class="rlogo">{logoOf(r.slug) ? <img src={logoOf(r.slug)!} alt="" loading="lazy" /> : <span class="rdot" style={`background:${c?.color}`}></span>}</span>{clubHref(r.slug) ? <a class="rc-link" href={clubHref(r.slug)}>{c?.name ?? r.slug}</a> : <span>{c?.name ?? r.slug}</span>}</td>
-                    <td>{r.played}</td><td>{r.w}</td><td>{r.l}</td><td class="rpts">{r.pts}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {standingsIsOfficial && majFmt && (
-          <p class="rank-src">Classement officiel FFBB · mis à jour le {majFmt}.</p>
-        )}
-      </div>
-    </section>
-
     <!-- VIDÉOS LSEI -->
     {clubVideos.length > 0 && (
-      <section class="sec" id="videos">
-        <div class="cs-wrap">
-          <div class="sec-h sec-h--row"><div class="sec-h-in" data-n="04"><span class="sec-eye">La web TV</span><h2>Les matchs filmés <em>par LSEI</em></h2></div><a class="sec-more" href="/disciplines/basket/">Toutes les vidéos →</a></div>
-          <div class="vids">
+      <section class="ks" id="videos">
+        <div class="wrap">
+          <div class="kh"><h2>Les vidéos du club</h2><a class="kh-more" href="/disciplines/basket/">Toutes les vidéos de basket</a></div>
+          <div class="kv">
             {clubVideos.map((v) => (
-              <a class="vid" href={`/replay/${v.id}`}>
-                <span class="vid-th">{v.thumb && <img src={v.thumb} alt="" loading="lazy" onerror="this.remove()" />}<span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
-                <span class="vid-t">{v.title}</span>
+              <a class="kv-c" href={`/replay/${v.id}/`}>
+                <span class="kv-th">{v.thumb && <img src={v.thumb} alt="" loading="lazy" onerror="this.remove()" />}<span class="kv-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+                <span class="kv-k">{KIND_LABEL[vidKind(v.title || '')]}</span>
+                <span class="kv-t">{vidName(v.title || '')}</span>
+                <span class="kv-d">{v.when}</span>
               </a>
             ))}
           </div>
@@ -264,42 +227,128 @@ const nextJx = daysToNext > 1 ? `J-${daysToNext}` : daysToNext === 1 ? 'Demain' 
       </section>
     )}
 
-    <!-- LE CLUB / PALMARÈS -->
-    {hasClub && (
-      <section class="sec sec--alt" id="club">
-        <div class="cs-wrap cl-grid">
-          <div>
-            <div class="sec-h" data-n="05"><span class="sec-eye">Le club</span><h2>{club.name}</h2></div>
-            {fiche?.intro?.length ? <div class="cl-intro">{fiche.intro.map((p) => <p set:html={p}></p>)}</div> : null}
-            {fiche?.url && <a href={fiche.url} target="_blank" rel="noopener" class="cl-official">Site officiel du club ↗</a>}
+    <!-- CALENDRIER -->
+    {calMatches.length > 0 && (
+      <section class="ks ks--alt" id="calendrier">
+        <div class="wrap">
+          <div class="kh"><h2>Calendrier {SEASON}</h2></div>
+          <div class="kcal" id="cal" data-fold>
+            {calMatches.map((m) => {
+              const played = isPlayed(m);
+              const home = m.homeSlug === slug;
+              const o = teamLogo(oppSlugOf(m));
+              const won = played && (home === (m.homeScore! > m.awayScore!));
+              const mv = matchVids.get(m.date);
+              const vid = mv?.resume ?? mv?.full;
+              const href = clubHref(oppSlugOf(m));
+              return (
+                <div class:list={['kcal-r', !calShown.has(m.date) && 'k-x', !played && m === upcoming[0] && 'is-next']}>
+                  <span class="kcal-d">{cap(fmtShort(m.date)).replace(/\.$/, '')}{m.round && <i>J{m.round}</i>}</span>
+                  <span class="kcal-o">
+                    <span class="kcal-lg">{o.l ? <img src={o.l} alt="" loading="lazy" /> : <span class="kcal-dot" style={`background:${o.color}`}></span>}</span>
+                    <span class="kcal-n">{href ? <a href={href}>{o.name}</a> : o.name}<em>{home ? 'Domicile' : 'Extérieur'}</em></span>
+                  </span>
+                  <span class="kcal-s">
+                    {played
+                      ? <Fragment><span class:list={['kcal-vd', won ? 'w' : 'l']}>{won ? 'V' : 'D'}</span><b>{home ? `${m.homeScore} – ${m.awayScore}` : `${m.awayScore} – ${m.homeScore}`}</b></Fragment>
+                      : <span class="kcal-tbd">À venir</span>}
+                  </span>
+                  <span class="kcal-v">{vid && <a href={`/replay/${vid}/`}>{mv?.resume ? 'Résumé' : 'Vidéo'}</a>}</span>
+                </div>
+              );
+            })}
           </div>
-          {fiche?.highlight && (
-            <aside class="cl-hl">
-              <span class="cl-hl-num">{fiche.highlight.num}</span>
-              <span class="cl-hl-lab">{fiche.highlight.label}</span>
-            </aside>
+          {calHidden > 0 && <button type="button" class="k-more" data-fold-btn="cal" data-open="Réduire le calendrier" data-closed={`Voir les ${calMatches.length} matchs de la saison`}>Voir les {calMatches.length} matchs de la saison</button>}
+        </div>
+      </section>
+    )}
+
+    <!-- CLASSEMENT -->
+    <section class="ks" id="classement">
+      <div class="wrap">
+        <div class="kh"><h2>Classement {NM1_POOL}</h2>
+          {assetExists('/basket/nm1-logo.webp') && (
+            <a class="kh-ffbb" href="https://nm1.ffbb.com/saison-reguliere" target="_blank" rel="noopener" title="Classement officiel NM1 sur ffbb.com"><img src={assetUrl('/basket/nm1-logo.webp')} alt="Championnat NM1 · FFBB" /></a>
+          )}
+        </div>
+        <div class="krk-w">
+          <table class="krk" id="rk" data-fold>
+            <thead><tr><th>#</th><th>Club</th><th>J</th><th>V</th><th>D</th><th>Pts</th></tr></thead>
+            <tbody>
+              {standings.map((r, i) => {
+                const c = nmClubBy(r.slug);
+                return (
+                  <tr class:list={[r.slug === slug && 'is-me', !rkShown(i) && 'k-x']}>
+                    <td class="rk">{i + 1}</td>
+                    <td class="rc"><span class="rlogo">{logoOf(r.slug) ? <img src={logoOf(r.slug)!} alt="" loading="lazy" /> : <span class="rdot" style={`background:${c?.color}`}></span>}</span>{clubHref(r.slug) && r.slug !== slug ? <a href={clubHref(r.slug)}>{c?.name ?? r.slug}</a> : <span>{c?.name ?? r.slug}</span>}</td>
+                    <td>{r.played}</td><td>{r.w}</td><td>{r.l}</td><td class="rpts">{r.pts}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div class="krk-f">
+          {standings.length > 5 && <button type="button" class="k-more" data-fold-btn="rk" data-open="Réduire le classement" data-closed={`Voir les ${standings.length} équipes`}>Voir les {standings.length} équipes</button>}
+          {standingsIsOfficial && majFmt && <p class="krk-src">Classement officiel FFBB, mis à jour le {majFmt}.</p>}
+        </div>
+      </div>
+    </section>
+
+    <!-- EFFECTIF -->
+    {roster.length > 0 && (
+      <section class="ks ks--alt" id="effectif">
+        <div class="wrap">
+          <div class="kh"><h2>Effectif {SEASON}</h2><span class="kh-n">{roster.length} joueurs</span></div>
+          <div class="kp">
+            {roster.map((p) => (
+              <div class="kp-c">
+                <div class="kp-img">
+                  {p.photo
+                    ? <img src={p.photo} alt="" loading="lazy" onerror="this.remove()" />
+                    : <span class="kp-i">{initials(p.name)}</span>}
+                </div>
+                <span class="kp-n">{p.name}</span>
+                <span class="kp-p">{[p.pos, p.height].filter(Boolean).join(' · ')}</span>
+              </div>
+            ))}
+          </div>
+          {staff.length > 0 && (
+            <div class="kst">
+              <h3>Le staff</h3>
+              <ul>
+                {staff.map((s) => (
+                  <li>
+                    <span class="kst-av">{s.photo ? <img src={s.photo} alt="" loading="lazy" onerror="this.remove()" /> : <span>{initials(s.name)}</span>}</span>
+                    <span class="kst-t"><b>{s.name}</b><em>{s.role}</em></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       </section>
     )}
 
-    <!-- FOOTER CLUB -->
-    <footer class="cf">
-      <div class="cs-wrap cf-in">
-        <span class="cf-club"><span class="cf-logo">{logoSrc ? <img src={logoSrc} alt="" /> : <b>{club.short}</b>}</span>{club.name} · {NM1_LABEL}</span>
-        <span class="cf-lsei">Un site <a href="/">LSEI · Le Sport en Image</a> · <a href="/basket">Retour au championnat</a></span>
-      </div>
-    </footer>
+    <!-- LE CLUB -->
+    {hasClub && (
+      <section class="ks" id="club">
+        <div class="wrap kcl">
+          <div>
+            <div class="kh"><h2>Le club</h2></div>
+            {fiche?.intro?.length ? <div class="cl-intro">{fiche.intro.map((p) => <p set:html={p}></p>)}</div> : null}
+            {fiche?.url && <a href={fiche.url} target="_blank" rel="noopener" class="k-btn">Site officiel du club</a>}
+          </div>
+          {fiche?.highlight && (
+            <aside class="kcl-hl"><b>{fiche.highlight.num}</b><span>{fiche.highlight.label}</span></aside>
+          )}
+        </div>
+      </section>
+    )}
   </div>
 
   <script is:inline>
     (function () {
-      try {
-        var h = document.getElementById('chead');
-        var onScroll = function () { if (h) h.classList.toggle('is-solid', window.scrollY > 40); };
-        onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-      } catch (e) {}
-
       // « Prochain match » recalculé avec la VRAIE date du jour (local) → avance
       // tout seul dès qu'un match est passé, sans reconstruire le site.
       try {
@@ -329,24 +378,26 @@ const nextJx = daysToNext > 1 ? `J-${daysToNext}` : daysToNext === 1 ? 'Demain' 
             var dt = new Date(next.d + 'T00:00:00');
             var when = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
             box.querySelector('.hn-when').textContent = when.charAt(0).toUpperCase() + when.slice(1)
-              + (next.r ? ' · J' + next.r : '') + ' · ' + (next.h ? 'à domicile' : "à l'extérieur");
+              + (next.r ? ', journée ' + next.r : '') + ', ' + (next.h ? 'à domicile' : "à l'extérieur");
             var t0 = new Date(today + 'T00:00:00');
             var n = Math.round((dt - t0) / 86400000);
-            box.querySelector('.hn-jx').textContent = n > 1 ? 'J-' + n : n === 1 ? 'Demain' : "Aujourd'hui";
+            box.querySelector('.hn-jx').textContent = n > 1 ? 'Dans ' + n + ' jours' : n === 1 ? 'Demain' : "Aujourd'hui";
             box.hidden = false;
           }
         }
       } catch (e) {}
 
-      // Grise les matchs passés du calendrier (date < aujourd'hui, local).
+      // Calendrier et classement : le reste se déplie au clic.
       try {
-        var d2 = new Date();
-        var today2 = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0');
-        var calNext = false;
-        document.querySelectorAll('#cal .cal-row').forEach(function (el) {
-          var dt = el.getAttribute('data-date');
-          if (dt && dt < today2) { el.classList.add('is-past'); }
-          else if (dt && !calNext) { el.classList.add('is-next'); calNext = true; }
+        document.querySelectorAll('[data-fold-btn]').forEach(function (b) {
+          var box2 = document.getElementById(b.getAttribute('data-fold-btn'));
+          if (!box2) return;
+          b.setAttribute('aria-expanded', 'false');
+          b.addEventListener('click', function () {
+            var open = box2.classList.toggle('is-open');
+            b.setAttribute('aria-expanded', open ? 'true' : 'false');
+            b.textContent = b.getAttribute(open ? 'data-open' : 'data-closed');
+          });
         });
       } catch (e) {}
     })();
@@ -354,250 +405,219 @@ const nextJx = daysToNext > 1 ? `J-${daysToNext}` : daysToNext === 1 ? 'Demain' 
 </Base>
 
 <style>
-  /* ============ SITE DANS LE SITE — club pro immersif (sombre) ============ */
-  .cs { position: relative; background: #0b0d12; color: #fff; min-height: 100vh; --ink2: rgba(255,255,255,.62);
-    /* version éclaircie de la couleur du club : lisible en texte sur fond sombre, quelle que soit la couleur du logo */
-    --cc-txt: color-mix(in srgb, var(--cc) 62%, #fff); }
-  .cs::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; background: var(--brand-bars, var(--cc)); }
-  .cs-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  /* ============ PAGE CLUB « JOUR DE MATCH » — thème du site, couleur du club en accent ============ */
+  .kc { --cc-ink: color-mix(in srgb, var(--cc) 70%, var(--ink)); --win: #1F8A4C; --loss: #C9372C; }
+  .kc h2, .kc h3 { text-align: start; }
 
-  /* En-tête club : transparent sur le hero, solide au défilement */
-  .ch { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 20px;
-    padding: 12px 24px; transition: background .25s, border-color .25s, backdrop-filter .25s; border-bottom: 1px solid transparent; }
-  .ch.is-solid { background: rgba(11,13,18,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: rgba(255,255,255,.10); }
-  .ch-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
-  .ch-logo { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.10); flex: none; }
-  .ch-logo img { width: 84%; height: 84%; object-fit: contain; }
-  .ch-logo b { font-family: var(--display); font-weight: 800; font-size: 13px; color: #fff; }
-  .ch-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: .01em; }
-  .ch-nav { margin-left: auto; display: flex; gap: 22px; }
-  .ch-nav a { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.8); text-decoration: none; transition: color .15s; }
-  .ch-nav a:hover { color: var(--cc-txt); }
-  .ch-lsei { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55);
-    border: 1px solid rgba(255,255,255,.2); border-radius: 100px; padding: 6px 12px; text-decoration: none; transition: .15s; }
-  .ch-lsei:hover { color: #fff; border-color: rgba(255,255,255,.5); }
+  /* Bandeau club */
+  .kb { position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--cc) 58%, #0B1020), color-mix(in srgb, var(--cc2) 34%, #0B1020)); }
+  .kb-ph { position: absolute; inset: 0 0 0 46%; background-size: cover; background-position: center 22%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%); opacity: .5; }
+  .kb-in { position: relative; padding-top: 22px; padding-bottom: 26px; }
+  .kb-back { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,.82); text-decoration: none; }
+  .kb-back:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .kb-id { display: flex; align-items: center; gap: 20px; margin-top: 10px; }
+  .kb-logo { flex: none; width: 96px; height: 96px; border-radius: 20px; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 10px 26px -12px rgba(0,0,0,.6); }
+  .kb-logo img { width: 80%; height: 80%; object-fit: contain; }
+  .kb-logo b { font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--ink); }
+  .kb-txt { min-width: 0; }
+  .kb-kick { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+  .kb-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 5.2vw, 56px); line-height: 1; margin: 6px 0 0; color: #fff; text-align: start; overflow-wrap: anywhere; }
+  .kb-blurb { margin: 10px 0 0; max-width: 560px; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.88); text-align: start; }
+  .kb-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.2); }
+  .kb-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }
+  .kb-stats dt { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.75); }
+  .kb-stats dd { margin: 0; font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kb-stats sup { font-size: .45em; margin-left: 1px; }
+  .kb-form dd { display: flex; gap: 5px; align-items: center; height: 34px; }
+  .kf { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-family: var(--sans); font-size: 12.5px; font-weight: 800; color: #fff; }
+  .kf.w { background: #23A05A; } .kf.l { background: #D8483C; }
 
-  /* HERO plein écran */
-  .hero { position: relative; min-height: 92vh; display: flex; align-items: flex-end; overflow: hidden;
-    background: #0b0d12; }
-  .hero--grad { background: radial-gradient(70% 90% at 85% 10%, color-mix(in srgb, var(--cc) 60%, #0b0d12), transparent 70%),
-    radial-gradient(50% 70% at 10% 100%, color-mix(in srgb, var(--cc2) 30%, #0b0d12), transparent 70%), #0b0d12; }
-  .hero--photo::before { content: ''; position: absolute; inset: 0; background-image: var(--hero); background-size: cover; background-position: center; }
-  .hero::after { content: ''; position: absolute; inset: 0; background:
-    linear-gradient(180deg, rgba(11,13,18,.55) 0%, rgba(11,13,18,.15) 30%, rgba(11,13,18,.75) 78%, #0b0d12 100%),
-    linear-gradient(90deg, rgba(11,13,18,.65), transparent 60%); }
-  .hero-in { position: relative; z-index: 2; width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px 60px;
-    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: 40px; align-items: end; }
-  .hero-stats { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 24px; }
-  .hs { display: flex; flex-direction: column; }
-  .hs b { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; color: #fff; }
-  .hs b i { font-style: normal; color: var(--cc); margin: 0 2px; }
-  .hs sup { font-size: .45em; }
-  .hs span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin-top: 5px; }
-  .hero-form { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
-  .hf-lab { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin-right: 6px; }
-  .hf { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; }
-  .hf.w { background: #2e9e52; } .hf.l { background: #d0433a; }
-  .hero-logo { display: inline-grid; place-items: center; width: 92px; height: 92px; border-radius: 18px; overflow: hidden;
-    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); margin-bottom: 18px; }
-  .hero-logo img { width: 82%; height: 82%; object-fit: contain; }
-  .hero-logo b { font-family: var(--display); font-weight: 800; font-size: 30px; color: #fff; }
-  .hero-kick { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--cc) 62%, #fff); }
-  .hero-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 8vw, 86px);
-    line-height: .96; letter-spacing: -.01em; margin: 10px 0 0; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
-  .hero-blurb { color: rgba(255,255,255,.86); font-size: 16px; line-height: 1.5; margin: 16px 0 0; max-width: 620px; text-align: start; }
-  .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .hb { font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
-    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: 100px; padding: 7px 14px; }
-  .hb--on { background: var(--cc); border-color: var(--cc); }
-  .hb sup { font-size: .7em; }
-  .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 26px; }
-  .hero-next { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; padding: 18px 20px; background: rgba(11,13,18,.62);
-    border: 1px solid rgba(255,255,255,.16); border-top: 4px solid var(--cc); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 24px 50px -24px rgba(0,0,0,.85); }
-  .hn-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .hn-lab { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); }
-  .hn-jx { flex: none; white-space: nowrap; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: var(--cc); color: #fff; padding: 3px 10px; border-radius: 999px; }
-  .hn-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 16px; }
-  .hn-t { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
-  .hn-logo { width: 74px; height: 74px; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); }
-  .hn-logo img { width: 84%; height: 84%; object-fit: contain; }
-  .hn-logo b { font-family: var(--display); font-weight: 800; color: #0b0d12; font-size: 20px; }
-  .hn-n { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 14px; line-height: 1.05; }
-  .hn-vs { font-family: var(--display); font-weight: 800; font-size: 24px; color: var(--cc); }
-  .hn-when { margin-top: 14px; text-align: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.8); }
-  .hero-cta { font-size: 14px; font-weight: 800; color: #0b0d12; background: #fff; border-radius: 100px; padding: 13px 22px; text-decoration: none; transition: transform .15s; }
-  .hero-cta:hover { transform: translateY(-2px); }
-  .hero-cta--ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
-  .hero-cta--ghost:hover { border-color: #fff; }
+  /* Sous-menu de la page */
+  .kn { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .kn-in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .kn-in::-webkit-scrollbar { display: none; }
+  .kn a { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
+  .kn a:first-child { padding-left: 0; }
+  .kn a:hover { color: var(--ink); border-bottom-color: var(--cc); }
 
   /* Sections */
-  .sec { padding: 64px 0; }
-  .sec--alt { background: #0e1119; }
-  .sec-h { margin-bottom: 30px; position: relative; }
-  [data-n] { position: relative; }
-  [data-n]::before { content: attr(data-n); position: absolute; left: -6px; top: -34px; z-index: 0; font-family: var(--display); font-weight: 800; font-size: 96px; line-height: 1;
-    color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.09); pointer-events: none; }
-  [data-n] > * { position: relative; z-index: 1; }
-  .sec-h h2 em, .sec-h-in h2 em { font-style: normal; color: var(--cc-txt); }
-  .sec-h h2::after, .sec-h-in h2::after { content: ""; display: block; width: 72px; height: 4px; border-radius: 2px; margin-top: 12px; background: var(--brand-bars, var(--cc)); }
-  .sec-more { font-size: 13.5px; font-weight: 800; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 14px; transition: border-color .15s; }
-  .sec-more:hover { border-color: var(--cc); }
-  .sec-eye { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--cc-txt); }
-  .sec-h h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(28px, 4.4vw, 44px); line-height: 1; margin: 6px 0 0; color: #fff; text-align: start; }
-  .cs-note { max-width: 1120px; margin: 0 auto; margin-top: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
-    border-radius: 12px; padding: 12px 18px; font-size: 13.5px; color: rgba(255,255,255,.86); }
+  .ks { padding: 44px 0; }
+  .ks--first { padding-top: 28px; }
+  .ks--alt { background: var(--surface); border-block: 1px solid var(--line); }
+  .ks[id] { scroll-margin-top: 80px; }
+  .kh { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .kh h2 { margin: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(24px, 3vw, 32px); line-height: 1.05; color: var(--ink); padding-left: 14px; border-left: 5px solid var(--cc); }
+  .kh-more { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+  .kh-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .kh-n { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .kh-ffbb { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
+  .kh-ffbb img { height: 28px; width: auto; display: block; }
+  .k-note { margin: 22px 0 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px; color: var(--ink-soft); text-align: start; }
+  .k-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14.5px; font-weight: 700; text-decoration: none; }
+  .k-btn:hover { border-color: var(--ink); }
+  .k-btn--on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .k-btn--on:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .k-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 700 14.5px var(--sans); cursor: pointer; }
+  .k-more:hover { border-color: var(--ink); }
+  [data-fold]:not(.is-open) .k-x { display: none; }
 
-  /* Effectif — cartes cutouts sur dégradé club */
-  .squad { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
-  .pcard { border-radius: 16px; overflow: hidden; background: #12151d; border: 1px solid rgba(255,255,255,.08);
-    transition: transform .2s, border-color .2s, box-shadow .2s; }
-  .pcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--cc) 60%, transparent); box-shadow: 0 16px 40px -18px rgba(0,0,0,.7); }
-  .pcard-img { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden;
-    background: radial-gradient(120% 120% at 50% 10%, color-mix(in srgb, var(--cc) 55%, #12151d), #12151d 72%); }
-  .pcard-img img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; transition: transform .3s; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35)); }
-  .pcard:hover .pcard-img img { transform: scale(1.06); }
-  .pcard-i { font-family: var(--display); font-weight: 800; font-size: 40px; color: rgba(255,255,255,.8); }
-  .pcard-ghost { position: absolute; right: -6px; top: -14px; z-index: 0; font-family: var(--display); font-weight: 800; font-size: 150px; line-height: 1;
-    color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, #fff 18%, transparent); pointer-events: none; }
-  .pcard-img img { position: relative; z-index: 1; }
-  .pcard-num { position: absolute; top: 10px; left: 12px; z-index: 2; font-family: var(--display); font-weight: 800; font-size: 30px;
-    line-height: 1; color: #fff; opacity: .9; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
-  .pcard-txt { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 14px; border-top: 3px solid var(--cc);
-    border-image: linear-gradient(90deg, var(--cc) 0 75%, var(--cc2) 75%) 1; }
-  .pcard-n { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 17px; line-height: 1.05; }
-  .pcard-p { font-size: 12.5px; color: var(--ink2); }
-
-  /* Staff */
-  .staff-block { margin-top: 40px; }
-  .staff-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 18px; letter-spacing: .04em; color: #fff; margin: 0 0 16px; }
-  .staff { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-  .scard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
-    background: #12151d; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px 12px; }
-  .scard-av { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
-    background: color-mix(in srgb, var(--cc) 30%, #12151d); border: 2px solid color-mix(in srgb, var(--cc) 55%, transparent); margin-bottom: 6px; }
-  .scard-av img { width: 100%; height: 100%; object-fit: cover; }
-  .scard-i { font-family: var(--display); font-weight: 800; font-size: 26px; color: #fff; }
-  .scard-n { font-weight: 800; font-size: 14px; }
-  .scard-r { font-size: 12px; color: var(--cc-txt); font-weight: 700; }
-
-  /* Classement */
-  .rank-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.10); background: #12151d; box-shadow: 0 24px 50px -30px rgba(0,0,0,.9); }
-  .rank { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 460px; }
-  .rank th { text-align: center; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2);
-    padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
-  .rank td { text-align: center; padding: 11px 8px; border-bottom: 1px solid rgba(255,255,255,.06); color: rgba(255,255,255,.82); }
-  .rank .rk { font-weight: 800; color: #fff; width: 40px; }
-  .rank .rc { text-align: left; display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; }
-  .rdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .rlogo { flex: none; width: 28px; height: 28px; border-radius: 7px; background: #fff; display: grid; place-items: center; padding: 2px; box-sizing: border-box; }
-  .rlogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .rank tr.is-top .rk { color: var(--cc); filter: brightness(1.35); }
-  .rank tr.is-me td:first-child { box-shadow: inset 4px 0 0 var(--cc); }
-  .rank .rpts { font-weight: 800; color: #fff; }
-  .rank .rc-link { color: inherit; text-decoration: none; }
-  .rank .rc-link:hover { color: var(--cc); text-decoration: underline; }
-  .rank tr.is-me td { background: color-mix(in srgb, var(--cc) 20%, transparent); }
-  .rank tr.is-me .rc { color: #fff; }
-  .rank-src { margin: 12px 2px 0; font-size: 11.5px; color: var(--ink2); }
-  .sec-h--row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .nm1-badge { display: inline-flex; align-items: center; background: #fff; border-radius: 10px; padding: 8px 14px; transition: transform .15s, box-shadow .15s; }
-  .nm1-badge:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
-  .nm1-badge img { height: 30px; width: auto; display: block; }
-
-  /* Calendrier du club */
-  .cal { display: flex; flex-direction: column; gap: 8px; }
-  .cal-row { display: grid; grid-template-columns: 132px 1fr auto 1fr; align-items: center; gap: 10px;
-    background: #12151d; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 11px 14px; }
-  .cal-row.is-past { opacity: .5; }
-  .cal-row.is-done { opacity: 1; background: #161a24; }
-  .cal-row.is-next { border-color: var(--cc); box-shadow: 0 0 0 1px var(--cc); background: color-mix(in srgb, var(--cc) 10%, #12151d); }
-  .cal-when { display: flex; flex-direction: column; gap: 5px; }
-  .cal-date { font-size: 11.5px; font-weight: 700; color: var(--ink2); line-height: 1.25; }
-  .cal-date i { display: block; font-style: normal; color: rgba(255,255,255,.4); font-weight: 600; }
-  .cal-loc { align-self: flex-start; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-    padding: 2px 8px; border-radius: 100px; border: 1px solid transparent; }
-  .cal-loc.dom { color: #46c37b; background: rgba(63,174,107,.14); border-color: rgba(63,174,107,.4); }
-  .cal-loc.ext { color: #e0a53c; background: rgba(224,165,60,.14); border-color: rgba(224,165,60,.4); }
-  .cal-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .cal-team.th { justify-content: flex-end; }
-  .cal-tn { font-weight: 700; font-size: 12.5px; line-height: 1.2; color: #fff; text-decoration: none; text-transform: uppercase; }
-  a.cal-tn:hover { color: var(--cc); text-decoration: underline; }
-  .cal-team.th .cal-tn { text-align: right; }
-  .cal-team.me .cal-tn { color: var(--cc-txt); }
-  .cal-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-  .cal-badge { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: #fff; border-radius: 6px; padding: 2px; box-sizing: border-box; }
-  .cal-badge img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .cal-sc { font-family: var(--mono, monospace); font-weight: 800; font-size: 14px; color: #fff; white-space: nowrap; }
-  .cal-row.is-win .cal-sc { color: #3fae6b; }
-  .cal-row.is-loss .cal-sc { color: #e5645b; }
-  /* Téléphone : date + badge en haut, l'affiche (home vs away) en dessous */
-  @media (max-width: 560px) {
-    .cal-row { grid-template-columns: 1fr auto 1fr; grid-template-areas: "when when when" "home score away"; gap: 10px; row-gap: 12px; padding: 12px 14px; }
-    .cal-when { grid-area: when; flex-direction: row; align-items: center; gap: 10px; }
-    .cal-date i { display: inline; margin-left: 6px; }
-    .cal-team.th { grid-area: home; }
-    .cal-sc { grid-area: score; }
-    .cal-team.ta { grid-area: away; }
-    .cal-tn { font-size: 12px; }
-    .cal-badge { width: 22px; height: 22px; }
-  }
+  /* Dernier match | Prochain match */
+  .km { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .kmc { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--cc); border-radius: 14px; padding: 18px 20px 20px; box-shadow: var(--shadow); }
+  .kmc[hidden] { display: none; }
+  .kmc-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .kmc-h h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+  .kmc-res, .hn-jx { flex: none; font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .kmc-res.w { background: var(--win); } .kmc-res.l { background: var(--loss); }
+  .hn-jx { background: var(--ink); color: var(--surface); }
+  .kmc-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; margin-top: 18px; }
+  .kmc-t { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; min-width: 0; }
+  .kmc-lg { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+  .kmc-lg img { width: 82%; height: 82%; object-fit: contain; }
+  .kmc-lg b { font-family: var(--display); font-weight: 700; font-size: 20px; color: #14161D; }
+  .kmc-n { font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: 16px; line-height: 1.1; color: var(--ink); overflow-wrap: anywhere; }
+  .kmc-t.lo .kmc-n { color: var(--ink-soft); }
+  .kmc-sc { align-self: start; display: flex; align-items: center; gap: 8px; height: 72px; font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+  .kmc-sc b { font-weight: 700; } .kmc-sc b.on { color: var(--ink); }
+  .kmc-sc i { font-style: normal; font-size: 22px; color: var(--ink-faint); }
+  .hn-vs i { font-size: 20px; text-transform: uppercase; }
+  .kmc-when { margin: 16px 0 0; text-align: center; font-size: 14.5px; color: var(--ink-soft); }
+  .kmc-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; padding-top: 16px; }
 
   /* Vidéos */
-  .vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .vid { text-decoration: none; color: #fff; display: flex; flex-direction: column; background: #12151d; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; overflow: hidden;
-    transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .2s, box-shadow .25s; }
-  .vid:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--cc) 60%, transparent); box-shadow: 0 18px 40px -20px rgba(0,0,0,.8); }
-  .vid-th { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border-bottom: 3px solid var(--cc); }
-  .vid-th img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-  .vid:hover .vid-th img { transform: scale(1.05); }
-  .vid-play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; padding-left: 3px;
-    background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.9); transition: background .2s, transform .2s; }
-  .vid:hover .vid-play { background: var(--cc); border-color: transparent; transform: scale(1.06); }
-  .vid-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 12px 14px 14px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; }
+  .kv-c { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--ink); }
+  .kv-th { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0A0E1A; margin-bottom: 7px; }
+  .kv-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kv-play { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding-left: 2px; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.9); }
+  .kv-c:hover .kv-play { background: var(--accent); border-color: transparent; }
+  .kv-k { font-size: 12.5px; font-weight: 800; color: var(--cc-ink); }
+  .kv-t { font-weight: 700; font-size: 15.5px; line-height: 1.3; }
+  .kv-c:hover .kv-t { text-decoration: underline; text-underline-offset: 3px; }
+  .kv-d { font-size: 13px; color: var(--ink-soft); }
+
+  /* Calendrier */
+  .kcal { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .kcal-r { display: grid; grid-template-columns: 112px minmax(0, 1fr) 118px 84px; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); min-height: 60px; }
+  .kcal-r:first-child, [data-fold]:not(.is-open) .k-x + .kcal-r:not(.k-x):nth-child(-n+30) { border-top-color: var(--line); }
+  .kcal-r.is-next { background: color-mix(in srgb, var(--cc) 9%, var(--surface)); box-shadow: inset 4px 0 0 var(--cc); }
+  .kcal-d { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .kcal-d i { display: block; font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
+  .kcal-o { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .kcal-lg { flex: none; width: 34px; height: 34px; border-radius: 8px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; padding: 3px; box-sizing: border-box; }
+  .kcal-lg img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .kcal-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .kcal-n { display: flex; flex-direction: column; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--ink); }
+  .kcal-n a { color: inherit; text-decoration: none; }
+  .kcal-n a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .kcal-n em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
+  .kcal-s { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+  .kcal-s b { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); white-space: nowrap; }
+  .kcal-vd { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; color: #fff; }
+  .kcal-vd.w { background: var(--win); } .kcal-vd.l { background: var(--loss); }
+  .kcal-tbd { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .kcal-v { text-align: right; }
+  .kcal-v a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 800; text-decoration: none; }
+  .kcal-v a:hover { background: var(--accent-ink); }
+
+  /* Classement */
+  .krk-w { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .krk { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .krk th { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); padding: 11px 8px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .krk th:nth-child(2) { text-align: left; }
+  .krk td { text-align: center; padding: 10px 8px; border-top: 1px solid var(--line); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .krk tbody tr:first-child td { border-top: 0; }
+  .krk .rk { width: 44px; font-weight: 800; color: var(--ink); }
+  .krk .rc { text-align: left; font-weight: 700; color: var(--ink); }
+  .krk .rc a, .krk .rc > span:last-child { color: inherit; text-decoration: none; vertical-align: middle; }
+  .krk .rc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rlogo { display: inline-grid; place-items: center; vertical-align: middle; width: 30px; height: 30px; margin-right: 10px; border-radius: 7px; background: #fff; border: 1px solid var(--line); padding: 2px; box-sizing: border-box; }
+  .rlogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .rdot { width: 10px; height: 10px; border-radius: 50%; }
+  .krk .rpts { font-weight: 800; color: var(--ink); }
+  .krk tr.is-me td { background: color-mix(in srgb, var(--cc) 11%, var(--surface)); }
+  .krk tr.is-me td:first-child { box-shadow: inset 4px 0 0 var(--cc); }
+  .krk-f { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+  .krk-src { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); text-align: start; }
+
+  /* Effectif */
+  .kp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }
+  .kp-c { display: flex; flex-direction: column; gap: 2px; }
+  .kp-img { aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; display: grid; place-items: center; margin-bottom: 8px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 16%, #fff), color-mix(in srgb, var(--cc) 34%, #fff)); border-bottom: 4px solid var(--cc); }
+  .kp-img img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }
+  .kp-i { font-family: var(--display); font-weight: 700; font-size: 38px; color: color-mix(in srgb, var(--cc) 70%, #14161D); }
+  .kp-n { font-weight: 700; font-size: 15.5px; line-height: 1.2; color: var(--ink); }
+  .kp-p { font-size: 13.5px; color: var(--ink-soft); }
+  .kst { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .kst h3 { margin: 0 0 14px; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 18px; color: var(--ink); }
+  .kst ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 30px; }
+  .kst li { display: flex; align-items: center; gap: 12px; }
+  .kst-av { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--cc) 22%, #fff); font-weight: 800; color: #14161D; }
+  .kst-av img { width: 100%; height: 100%; object-fit: cover; }
+  .kst-t { display: flex; flex-direction: column; font-size: 15px; color: var(--ink); }
+  .kst-t em { font-style: normal; font-size: 13.5px; color: var(--ink-soft); }
 
   /* Le club */
-  .cl-grid { display: grid; grid-template-columns: 1fr; gap: 26px; }
-  .cl-intro p { color: rgba(255,255,255,.8); font-size: 16px; line-height: 1.7; margin: 0 0 12px; text-align: justify; }
-  .cl-intro p:first-child::first-letter { float: left; font-family: var(--display); font-weight: 800; font-size: 64px; line-height: .85; margin: 6px 10px 0 0; color: var(--cc); filter: brightness(1.35); }
-  .cl-intro :global(b) { color: #fff; }
-  .cl-official { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 800; color: var(--cc-txt); text-decoration: none; }
-  .cl-official:hover { text-decoration: underline; }
-  .cl-hl { align-self: start; display: flex; flex-direction: column; gap: 4px; padding: 26px 28px; border-radius: 16px;
-    background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--cc) 40%, #12151d), #12151d 75%); border: 1px solid rgba(255,255,255,.1); }
-  .cl-hl-num { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: 1; color: #fff; }
-  .cl-hl-lab { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.82); text-transform: uppercase; letter-spacing: .05em; }
+  .kcl { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: start; }
+  .cl-intro p { color: var(--ink); font-size: 16.5px; line-height: 1.7; margin: 0 0 12px; text-align: justify; max-width: 72ch; }
+  .cl-intro + .k-btn { margin-top: 8px; }
+  .kcl-hl { display: flex; flex-direction: column; gap: 6px; padding: 24px 26px; border-radius: 14px; color: #fff;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--cc) 62%, #0B1020), color-mix(in srgb, var(--cc2) 36%, #0B1020)); }
+  .kcl-hl b { font-family: var(--display); font-weight: 700; font-size: 84px; line-height: 1; }
+  .kcl-hl span { font-size: 15px; font-weight: 700; }
 
-  /* Footer club */
-  .cf { background: #070810; border-top: 1px solid rgba(255,255,255,.08); padding: 30px 0; }
-  .cf-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .cf-club { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
-  .cf-logo { width: 30px; height: 30px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.08); flex: none; }
-  .cf-logo img { width: 84%; height: 84%; object-fit: contain; }
-  .cf-logo b { font-size: 11px; font-weight: 800; }
-  .cf-lsei { font-size: 12.5px; color: var(--ink2); }
-  .cf-lsei a { color: rgba(255,255,255,.85); text-decoration: none; font-weight: 700; }
-  .cf-lsei a:hover { color: var(--cc); }
+  .kc a:focus-visible, .kc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .kb a:focus-visible { outline-color: #fff; }
 
-  @media (min-width: 860px) {
-    .cl-grid { grid-template-columns: 1fr 300px; }
+  /* Tablette */
+  @media (max-width: 940px) {
+    .kb-ph { inset: 0 0 0 30%; opacity: .34; }
+    .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kcl { grid-template-columns: minmax(0, 1fr); }
+    .kcl-hl { flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+    .kcl-hl b { font-size: 60px; }
   }
-  @media (max-width: 900px) {
-    .hero-in { grid-template-columns: 1fr; gap: 24px; }
-    .hero { min-height: 0; padding-top: 120px; }
+  @media (max-width: 760px) {
+    .km { grid-template-columns: minmax(0, 1fr); }
+    .kp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 560px) {
-    .hs b { font-size: 32px; }
-    .hn-logo { width: 60px; height: 60px; }
-    [data-n]::before { font-size: 72px; top: -24px; }
-    .pcard-ghost { font-size: 110px; }
-    .ch-nav { display: none; }
-    .hero-in { padding-bottom: 42px; }
-    .sec { padding: 48px 0; }
-    .squad { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  /* Téléphone */
+  @media (max-width: 600px) {
+    .ks { padding: 32px 0; }
+    .ks--first { padding-top: 20px; }
+    .kb-ph { display: none; }
+    .kb-in { padding-top: 14px; padding-bottom: 20px; }
+    .kb-id { gap: 14px; align-items: flex-start; }
+    .kb-logo { width: 68px; height: 68px; border-radius: 15px; }
+    .kb-blurb { font-size: 15px; }
+    .kb-stats { gap: 14px 26px; margin-top: 18px; padding-top: 16px; }
+    .kb-stats dd { font-size: 28px; }
+    .kb-form { flex-basis: 100%; }
+    .kb-form dd { height: auto; }
+    .kmc { padding: 16px 14px 18px; }
+    .kmc-lg { width: 58px; height: 58px; }
+    .kmc-sc { height: 58px; font-size: 32px; gap: 6px; }
+    .kmc-n { font-size: 14.5px; }
+    .kmc-cta .k-btn { flex: 1 1 auto; }
+    .kv { gap: 18px 12px; }
+    .kv-t { font-size: 14.5px; }
+    .kcal-r { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "o s" "d v"; gap: 6px 10px; padding: 12px 14px; }
+    .kcal-o { grid-area: o; } .kcal-s { grid-area: s; } .kcal-v { grid-area: v; }
+    .kcal-d { grid-area: d; font-size: 13px; font-weight: 600; color: var(--ink-soft); padding-left: 44px; }
+    .kcal-d i { display: inline; margin-left: 8px; }
+    .kcal-v:empty { display: none; }
+    .krk { font-size: 14.5px; }
+    .krk td, .krk th { padding-inline: 5px; }
+    .rlogo { width: 26px; height: 26px; margin-right: 8px; }
+    .kp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .k-more { width: 100%; justify-content: center; }
+    .kst ul { flex-direction: column; }
   }
-  /* Secours Safari < 15 (aspect-ratio absent) */
   @supports not (aspect-ratio: 1 / 1) {
-    .pcard-img { min-height: 180px; }
-    .vid-th { min-height: 150px; }
+    .kp-img { min-height: 160px; } .kv-th { min-height: 150px; }
   }
 </style>

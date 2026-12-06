@@ -4,11 +4,20 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-05 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Bloc week-end sans espace vide (score \| vidéos) + article du résumé Fougères – Challans |
+| **Dernier push** | Pages clubs de basket refondues « Jour de match » (thème clair, 13 clubs) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+
+## 🟢 Mise à jour du 06/12/2026 — Pages clubs de basket « Jour de match »
+- `src/pages/clubs/[slug].astro` **réécrit** (gabarit commun aux 13 clubs de la Poule B). Fin du « site dans le site » sombre : la page reprend le **thème clair et le menu LSEI** (`chrome` par défaut), couleur du club en accent (`--cc`).
+- Ordre : bandeau club compact (logo sur blanc, classement, V–D, points, 5 derniers matchs ; photo en fond pour Fougères) → sous-menu → **Dernier match | Prochain match** → **vidéos du club** (titres « Résumé / Interview / Match intégral · affiche ») → calendrier → classement → effectif + staff → le club.
+- **Calendrier replié** : 3 derniers joués + 3 prochains, bouton pour tout voir. **Classement replié** : 5 lignes autour du club. Mécanisme commun `data-fold` / `data-fold-btn` / `.k-x`.
+- **Lien match → vidéo** (`matchVids`) : l'adversaire est lu dans le titre YouTube, puis on prend le dernier match joué contre lui avant la mise en ligne de la vidéo. Les numéros de journée des titres YouTube ne sont PAS fiables (ne pas s'en servir).
+- Effectif : les grands numéros sont retirés (c'étaient des rangs de fichier, pas des numéros de maillot).
+- Le « prochain match » reste recalculé côté navigateur (`#hero-next`, `#cl-fixtures`).
+- Vérifié en local sur Fougères et Rennes (ordinateur, tablette 768, téléphone 375) ; les 11 autres clubs s'ouvrent mais n'ont pas été regardés un par un.
 
 ## 🟢 Mise à jour du 05/12/2026 (3) — Bloc week-end sans vide + article du résumé
 - `src/components/WeekendBlock.astro` : quand le week-end n'a qu'**un seul résultat et 1 ou 2 vidéos** (basket seul), mode `wk-body--duo` : sur ordinateur (≥ 861 px) le score à gauche en plus grand, les vidéos à droite ; sur tablette/téléphone le score et les vidéos prennent toute la largeur. Les autres week-ends (finales de billard, plusieurs résultats) sont inchangés.
