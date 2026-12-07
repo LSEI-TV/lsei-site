@@ -899,7 +899,7 @@ const slides = programme
       </div>
       <div class="discs">
         {disciplines.map((d, i) => (
-          <a href={d.hub ?? `/disciplines/${d.slug}`} class:list={['disc-card', { 'has-bg': !!discThumb[d.slug] }]} style={`--dc:${d.colorVar}`}>
+          <a href={d.hub ?? `/disciplines/${d.slug}`} class:list={['disc-card', { 'has-bg': !!discThumb[d.slug] }]} data-disc={d.slug} style={`--dc:${d.colorVar}`}>
             {discThumb[d.slug] && <img class="disc-bg" src={discThumb[d.slug]} alt="" loading="lazy" width="320" height="180" />}
             <span class="disc-ico"><SportIcon slug={d.slug} /></span>
             <div class="name">{d.name}</div>

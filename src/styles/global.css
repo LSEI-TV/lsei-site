@@ -2718,6 +2718,10 @@ a.nbh-row:hover { background: var(--surface-2); }
   .hub-switch-nav a { flex: none; white-space: nowrap; }
   /* Nombre impair de disciplines : la dernière carte prend toute la largeur. */
   .discs > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Accueil (demande de Marc, 07/12/2026) : le grand cadre va au BILLARD et passe en tête ;
+     les autres disciplines suivent deux par deux. Seulement si le nombre de cartes est impair. */
+  .hf-disc .discs:has(> :last-child:nth-child(odd)) > [data-disc="billard"] { order: -1; grid-column: 1 / -1; }
+  .hf-disc .discs:has(> [data-disc="billard"]) > :last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (max-width: 620px) {
   /* Titres de section : le lien « Tout voir » passe sous le titre au lieu de l'écraser. */
