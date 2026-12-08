@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-08 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Page 404 personnalisée (aux couleurs LSEI) + ErrorDocument dans .htaccess |
+| **Dernier push** | Perf : photos détourées des fiches joueurs en WebP (−92 %) + repli PNG |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (6 444 pages, exit 0) ; `dist/404.html` généré |
+| **Build local** | OK (6 444 pages, exit 0) |
+
+## 🟢 08/12/2026 (2) — Fiches joueurs : hero en WebP (gros gain vitesse)
+Les fiches joueurs affichaient un détouré **PNG 800×800 de 400-700 Ko** en hero. Conversion en **WebP q86** (`alphaQuality:100`) : **62 Mo → 5 Mo (−92 %)**, chaque hero passe de ~700 Ko à ~60 Ko (indiscernable à l'œil, validé par Marc).
+- `scripts/build-player-assets.mjs` : génère désormais aussi `cutouts/<slug>.webp` pleine taille (en plus du PNG source et de la vignette `thumb/`).
+- Les **9 fiches** (`billard, femmes, mixte, espoir, junior, prestige, veteran, para-billard, para-billard-malvoyants /joueur/[id].astro`) pointent le hero sur `.webp` avec **repli PNG via `onerror`** (zéro changement de mise en page, aucun joueur ne perd sa photo).
+- **Volontairement laissés en PNG** : `matchAffiche.ts` / cartes OG (`ogCard.ts`) → génération d'image côté serveur qui peut ne pas gérer le WebP. Les PNG restent donc nécessaires (source + repli + affiches + OG).
 
 ## 🟢 08/12/2026 — Page 404 personnalisée
 Avant : une mauvaise URL affichait la 404 générique d'OVH (sans menu/logo). Ajout de `src/pages/404.astro` (layout Base, `noindex`, titre « Cette page a quitté le terrain », boutons vers Accueil/Vidéothèque/Direct/Disciplines/Programme/Actualités + lien recherche) et de `ErrorDocument 404 /404.html` dans `public/.htaccess` pour qu'Apache/OVH la serve réellement. Quick win #1 de la liste d'améliorations.

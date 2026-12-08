@@ -178,7 +178,7 @@ const heroFit = `--fw:${_longest(heroFirst)};--lw:${_longest(heroLast)}`;
 const _clubKey = (clubLogos as Record<string, string>)[String(pid)];
 const clubLogo = _clubKey ? `/billard/clubs/${_clubKey}.png` : null;
 const _cutoutKey = (playerCutouts as Record<string, string>)[String(pid)];
-const cutout = _cutoutKey ? `/billard/cutouts/${_cutoutKey}.png` : null;   // photo détourée (fond transparent) → flotte sans cadre
+const cutout = _cutoutKey ? `/billard/cutouts/${_cutoutKey}.webp` : null;   // photo détourée (fond transparent) → flotte sans cadre
 const _pc = (playerColors as Record<string, { band: string; band2: string }>)[String(pid)];
 const heroBand = _pc ? { c1: _pc.band, c2: _pc.band2, eband: _pc.band2 } : { c1: '#1d5176', c2: '#103349', eband: '#0d2c49' };
 
@@ -228,7 +228,7 @@ const playerVideos = playerVideosFor(name, await getReplays({ discipline: 'billa
         <div class="jh-in">
           <div class={`jh-ph ${cutout ? 'cut' : 'framed'}`}>
             {cutout
-              ? <img class="jh-cut" src={cutout} alt={name} />
+              ? <img class="jh-cut" src={cutout} alt={name} onerror={`this.onerror=null;this.src='${cutout.replace('.webp','.png')}'`} />
               : (photo ? <img src={photo} alt={name} onerror="this.closest('.jh-ph').classList.add('noimg')" /> : null)}
             <span class="jh-av">{name.slice(0, 1)}</span>
           </div>

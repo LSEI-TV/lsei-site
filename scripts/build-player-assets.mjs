@@ -71,6 +71,9 @@ let okCut = 0, okColor = 0, noMatch = [], noCut = [];
 async function addCutout(id, slug, path) {
   const out = join(CUT_DIR, `${slug}.png`);
   await sharp(path).png().toFile(out);
+  // Version WebP pleine taille (≈ 60 Ko au lieu de 400-700 Ko en PNG) servie en hero de
+  // fiche via <picture> (repli PNG pour vieux navigateurs). Gros gain LCP + déploiement (08/12/2026).
+  await sharp(path).webp({ quality: 86, alphaQuality: 100 }).toFile(join(CUT_DIR, `${slug}.webp`));
   // Miniature légère (≈ 15 Ko) pour les listes : résultats de recherche (04/12/2026).
   mkdirSync(join(CUT_DIR, 'thumb'), { recursive: true });
   await sharp(path).resize(260, 260, { fit: 'inside' }).webp({ quality: 82 }).toFile(join(CUT_DIR, 'thumb', `${slug}.webp`));
