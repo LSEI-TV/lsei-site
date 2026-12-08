@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-08 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Perf : photos détourées des fiches joueurs en WebP (−92 %) + repli PNG |
+| **Dernier push** | Nettoyage : suppression d'un PNG orphelin de 2,8 Mo (vignette programme en double) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (6 444 pages, exit 0) |
+| **Build local** | n/a (suppression d'un fichier non référencé) |
+
+## 🟢 08/12/2026 (3) — Nettoyage PNG orphelin
+Supprimé `public/programme/2026-2027/…Saison 2026-2027 - Blackball - masters.png` (2,8 Mo), référencé **nulle part** (vérifié dans tout le dépôt) et doublon de son twin `.webp` (conservé, conforme à la convention « vignette webp de préférence »).
 
 ## 🟢 08/12/2026 (2) — Fiches joueurs : hero en WebP (gros gain vitesse)
 Les fiches joueurs affichaient un détouré **PNG 800×800 de 400-700 Ko** en hero. Conversion en **WebP q86** (`alphaQuality:100`) : **62 Mo → 5 Mo (−92 %)**, chaque hero passe de ~700 Ko à ~60 Ko (indiscernable à l'œil, validé par Marc).
