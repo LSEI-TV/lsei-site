@@ -1,0 +1,78 @@
+---
+// Page 404 personnalisée — affichée quand une adresse n'existe pas.
+// Servie par Apache/OVH grâce à « ErrorDocument 404 /404.html » dans public/.htaccess.
+// noindex : une page d'erreur ne doit pas être indexée par Google.
+import Base from '../layouts/Base.astro';
+
+const liens = [
+  { href: '/', label: 'Accueil', primary: true },
+  { href: '/videotheque', label: 'Vidéothèque' },
+  { href: '/direct', label: 'En direct' },
+  { href: '/disciplines', label: 'Les disciplines' },
+  { href: '/programme', label: 'Programme' },
+  { href: '/actualites', label: 'Actualités' },
+];
+---
+<Base title="Page introuvable" description="Cette page n'existe pas ou a été déplacée." noindex={true}>
+  <main class="nf">
+    <div class="wrap nf-wrap">
+      <p class="nf-code">404</p>
+      <h1 class="nf-title">Cette page a quitté le terrain</h1>
+      <p class="nf-lead">
+        L'adresse demandée n'existe pas, a été déplacée, ou comporte une erreur de frappe.
+        Pas de panique — voici par où reprendre.
+      </p>
+      <div class="nf-actions">
+        {liens.map((l) => (
+          <a href={l.href} class={`btn${l.primary ? '' : ' ghost'}`}>{l.label}</a>
+        ))}
+      </div>
+      <p class="nf-help">
+        Vous cherchez un joueur, un club ou un match ?
+        <a href="/recherche">Utilisez la recherche</a>.
+      </p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf { display: flex; align-items: center; min-height: 62vh; padding: 56px 0 72px; }
+  .nf-wrap { max-width: 720px; text-align: center; }
+  .nf-code {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(88px, 22vw, 180px);
+    line-height: 1;
+    margin: 0;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .nf-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(26px, 6vw, 40px);
+    margin: 8px 0 14px;
+    color: var(--ink);
+  }
+  .nf-lead {
+    font-size: clamp(15px, 3.4vw, 18px);
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 auto 28px;
+    max-width: 560px;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 26px;
+  }
+  .nf-help {
+    font-size: 14px;
+    color: var(--ink-faint);
+    margin: 0;
+  }
+  .nf-help a { color: var(--accent); font-weight: 600; }
+  .nf-help a:hover { text-decoration: underline; }
+</style>

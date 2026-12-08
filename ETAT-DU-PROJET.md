@@ -4,11 +4,19 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-06 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-08 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Basket : pages classement et résultats, 143 fiches joueurs ; billard : pages d'avant-tournoi (TN3, TN4) |
+| **Dernier push** | Page 404 personnalisée (aux couleurs LSEI) + ErrorDocument dans .htaccess |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | aperçu local vérifié (ordinateur, tablette 768, téléphone 375) |
+| **Build local** | OK (6 444 pages, exit 0) ; `dist/404.html` généré |
+
+## 🟢 08/12/2026 — Page 404 personnalisée
+Avant : une mauvaise URL affichait la 404 générique d'OVH (sans menu/logo). Ajout de `src/pages/404.astro` (layout Base, `noindex`, titre « Cette page a quitté le terrain », boutons vers Accueil/Vidéothèque/Direct/Disciplines/Programme/Actualités + lien recherche) et de `ErrorDocument 404 /404.html` dans `public/.htaccess` pour qu'Apache/OVH la serve réellement. Quick win #1 de la liste d'améliorations.
+
+## 📋 Améliorations validées par Marc, à faire ensuite
+- **#4 Fiabilité déploiement OVH** : déploiements FTP parfois ~1h qui bloquent la file de concurrence `deploy-ovh`. Tester **FTPS** (`protocol: ftps` dans deploy.yml + live-status.yml + refresh-data.yml) et vérifier le fichier d'état de synchro de SamKirkland/FTP-Deploy-Action (s'il est corrompu → ré-upload des 6 400 pages à chaque fois). Objectif : revenir à ~5 min.
+- **Audits** : performance (Core Web Vitals / poids images), accessibilité (contrastes, alt, clavier), suivi SEO (idéalement avec export Search Console).
+- Quick win #2 (mentions légales : directeur de publication + email contact) et bandeaux hero (photos à fournir) toujours en attente.
 
 ## 🟢 Mise à jour du 06/12/2026 (8) — lot « attirer plus de monde » (envoyé)
 Demande de Marc : points 1, 2, 3, 5 et 6 du plan (le 4, liens depuis les fédérations, est écarté : la FFBB ne le fera pas).
