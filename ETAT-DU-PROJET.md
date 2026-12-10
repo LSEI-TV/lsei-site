@@ -4,11 +4,17 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-08 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-10 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Nettoyage : suppression d'un PNG orphelin de 2,8 Mo (vignette programme en double) |
+| **Dernier push** | Mesure d'audience Cloudflare Web Analytics (sans cookie, RGPD) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | n/a (suppression d'un fichier non référencé) |
+| **Build local** | OK, 6 444 pages |
+
+## 🟢 10/12/2026 — Mesure d'audience : Cloudflare Web Analytics
+Le site n'avait aucune statistique de fréquentation exploitable. Choix d'un outil **gratuit, sans cookie et anonyme** (pas de bandeau de consentement requis, conforme RGPD) et déjà intégré à l'infra Cloudflare existante — plutôt qu'un Pixel Meta (inutile sans campagne pub payante) ou Google Analytics (cookies lourds).
+- **Diagnostic** : Web Analytics était en fait déjà activé depuis ~4 mois mais en mode **« Activer, à l'exclusion des données des visiteurs de l'UE »** → quasiment aucun Français compté (16 vues en 4 mois). Basculé en **« Activer avec l'installation du Snippet JS »** (comptage de tout le monde + pose manuelle du script = fiable, pas dépendant du cache).
+- **Code** : balise beacon ajoutée dans le `<head>` de `src/layouts/Base.astro` (`is:inline`, token `0da8ddf8…`). Couvre automatiquement toutes les vraies pages (4 546 vérifiées dans `dist` : accueil, hubs, fiches joueurs en URL-slug…). Les 1 887 pages restantes sont de simples redirections instantanées (pas besoin d'analytics).
+- **Où voir les stats** : dash.cloudflare.com → Observability → Analytics → Web Analytics → lsei.tv.
 
 ## 🟢 08/12/2026 (3) — Nettoyage PNG orphelin
 Supprimé `public/programme/2026-2027/…Saison 2026-2027 - Blackball - masters.png` (2,8 Mo), référencé **nulle part** (vérifié dans tout le dépôt) et doublon de son twin `.webp` (conservé, conforme à la convention « vignette webp de préférence »).

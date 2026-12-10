@@ -101,6 +101,9 @@ const websiteLd = {
     <!-- Données structurées (SEO) : organisation + site + recherche interne -->
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
+    <!-- Cloudflare Web Analytics : mesure d'audience anonyme, sans cookie (conforme
+         RGPD, pas de bandeau requis). is:inline → Astro laisse la balise telle quelle. -->
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0da8ddf85ee649d28ef03a5266a20ced"}'></script>
   </head>
   <body>
     {chrome !== 'bare' && <Header active={active} />}
