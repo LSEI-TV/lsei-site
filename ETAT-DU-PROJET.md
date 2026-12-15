@@ -7,11 +7,11 @@
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
 | **Dernier push** | Case « Visites par mois sur lsei.tv » : seuil d'affichage 10 000 visites/mois |
+| **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
+| **Build local** | OK, 6 455 pages |
 
 ## 🟢 15/12/2026 (3) — Seuil d'affichage de la case visites
 Requête GraphQL validée via le connecteur Cloudflare (compte de Marc, lecture seule) : depuis le comptage fiable (11/12), **60 à 110 visites humaines/jour ≈ 2 500–3 500/mois** (les 44 550 « visiteurs uniques » de la vue d'ensemble du domaine = surtout des robots). Pour ne pas afficher « 3 K+ » à côté de « 6 M+ vues YouTube », `SITE_STAT_MIN = 10_000` dans `src/pages/index.astro` : case visible seulement au-delà (choix laissé à Claude par Marc). Le relevé continue 4×/jour dans `site-stats.json` → chiffre disponible pour un bilan/media-kit à la demande.
-| **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK, 6 455 pages |
 
 ## 🟢 15/12/2026 (2) — Audience cumulée honnête : visites du site dans « LSEI en chiffres »
 - `scripts/fetch-site-stats.mjs` (étape de `refresh-data.yml`, 4×/jour) : interroge l'API GraphQL Cloudflare (`rumPageloadEventsAdaptiveGroups`, host lsei.tv, 30 jours complets) → `src/data/cache/site-stats.json` (`visits30d`, `pageviews30d`, `fullMonth`). Secrets GitHub créés par Marc le 15/12 : `CLOUDFLARE_ANALYTICS_TOKEN` (jeton « LSEI stats site », 1 seule permission : Analyses de compte → Lecture, sans expiration, pivoté après une capture) + `CLOUDFLARE_ACCOUNT_ID`. Sans secret ou en erreur : rien n'est modifié.
