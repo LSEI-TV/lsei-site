@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Record de spectateurs de chaque direct (live-peaks.json) + ligne « Record en direct » sur les replays |
+| **Dernier push** | Bloc « Au micro » : Maïwen Danton, commentatrice LSEI (basket + billard) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 455 pages |
+
+## 🟢 15/12/2026 (5) — Bloc « Au micro » (commentateurs)
+- `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé sur `/basket` (sous le classement) et `/billard/hub` (sous « Choisissez votre jeu »).
+- 1re entrée : **Maïwen Danton**, « Commentatrice LSEI », basket + billard, Instagram @maii__sport (demande de Marc). Les PNG d'origine déposés par Marc restent non suivis (seuls les webp sont commités).
 
 ## 🟢 15/12/2026 (4) — Record de spectateurs des directs
 - `scripts/check-live.mjs` : après live.json, relit `https://lsei.tv/live-peaks.json` (404 = vide ; illisible = on n'écrit RIEN) et garde le max de `concurrentViewers` par id vidéo `{peak, at, title, discipline}` ; écrit `live-peaks.json` seulement si un record tombe. `live-status.yml` l'envoie sur OVH `/site/` ; `deploy.yml` l'exclut de la synchro FTP. Ce fichier = historique d'audience pour les partenaires.

@@ -1,0 +1,51 @@
+---
+// Bloc « Au micro » : les voix des directs LSEI, mis en avant sur /basket et /billard/hub.
+// Pour ajouter quelqu'un : une entrée dans `team` + sa photo (webp carrée) dans
+// public/<discipline>/commentateurs/.
+interface Props { discipline: 'basket' | 'billard'; color: string }
+const { discipline, color } = Astro.props;
+
+const team = [
+  { name: 'Maïwen Danton', role: 'Commentatrice LSEI', photo: 'maiwen-danton.webp',
+    sports: ['basket', 'billard'], instagram: 'https://www.instagram.com/maii__sport', handle: '@maii__sport' },
+].filter((p) => p.sports.includes(discipline));
+
+const SPORT = { basket: { label: 'Basket', c: 'var(--c-basket)' }, billard: { label: 'Billard', c: 'var(--c-billard)' } } as const;
+const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>';
+---
+{team.length > 0 && (
+  <div class="micro" style={`--mc:${color}`}>
+    <div class="sec-head"><div><div class="eyebrow" style={`color:${color}`}>Au micro</div><h2>La voix de <em>nos directs</em></h2></div></div>
+    <div class="micro-list">
+      {team.map((p) => (
+        <div class="micro-card">
+          <img class="micro-ph" src={`/${discipline}/commentateurs/${p.photo}`} alt={p.name} width="96" height="96" loading="lazy" />
+          <div class="micro-txt">
+            <div class="micro-name">{p.name}</div>
+            <div class="micro-role">{p.role}</div>
+            <div class="micro-tags">
+              {[discipline, ...p.sports.filter((s) => s !== discipline)].map((s) => (
+                <span style={`--tc:${SPORT[s as keyof typeof SPORT].c}`}>{SPORT[s as keyof typeof SPORT].label}</span>
+              ))}
+            </div>
+            {p.instagram && <a class="micro-ig" href={p.instagram} target="_blank" rel="noopener"><span set:html={IG}></span>{p.handle}</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  .micro { margin-top: 36px; }
+  .micro-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .micro-card { display: flex; align-items: center; gap: 16px; background: var(--paper, #fff); border: 1px solid var(--line, #e3e3e3); border-radius: 14px; padding: 16px 18px; }
+  .micro-ph { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--mc); flex: none; }
+  .micro-name { font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .micro-role { font-size: 14px; color: var(--ink-soft, #555); margin-top: 2px; }
+  .micro-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .micro-tags span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, transparent); padding: 2px 9px; border-radius: 999px; }
+  .micro-ig { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--mc); text-decoration: none; }
+  .micro-ig:hover { text-decoration: underline; }
+  .micro-ig :global(svg) { width: 16px; height: 16px; }
+</style>

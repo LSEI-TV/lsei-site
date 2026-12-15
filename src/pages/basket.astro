@@ -7,6 +7,7 @@ import { getDiscipline } from '../data/site';
 import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, nm1Standings, seasonStarted, standingsUpdated, standingsIsOfficial, clubHasSite, poolCalendar, cdfCalendar } from '../data/basket';
 import { assetExists, assetUrl } from '../lib/publicAssets';
 import NextMatchScript from '../components/NextMatchScript.astro';
+import Commentateurs from '../components/Commentateurs.astro';
 
 const d = getDiscipline('basket');
 const standings = nm1Standings();
@@ -165,6 +166,7 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         {standingsIsOfficial && standingsMaj && (
           <p class="nb-rank-src">Classement officiel FFBB (<a href="https://nm1.ffbb.com/saison-reguliere/classement" target="_blank" rel="noopener">nm1.ffbb.com</a>) · mis à jour le {standingsMaj}.</p>
         )}
+        <Commentateurs discipline="basket" color={d.colorVar} />
       </div>
 
       <!-- CALENDRIER complet de la Poule B -->
