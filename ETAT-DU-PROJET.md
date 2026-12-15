@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Bloc « Au micro » sur l'accueil (sous le week-end sport) et les 9 hubs de compétition Blackball |
+| **Dernier push** | Hub Masters 2026/2027 : nouvel en-tête « cinéma » (façon écran de pause Netflix) à la place de l'ancien en-tête |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 456 pages |
+
+## 🟢 15/12/2026 (7) — Hub Masters : en-tête « cinéma » (pilote)
+- Nouveau composant `src/components/CinemaHero.astro` : vraie image plein cadre (vignette HD de la dernière vidéo Masters), étalonnage bleu/rose, voile sombre à gauche, surtitre / titre (h1) / saison / prochaine étape + résumé, 2 boutons (dernière vidéo, classement), sélecteur de saison.
+- Branché sur `src/pages/billard/saison/[season]/index.astro` pour la saison en cours seulement (`status === 'current'`) : remplace SeasonHero. Les saisons passées gardent l'ancien en-tête.
+- Tout se met à jour seul (nouvelle vidéo = nouvelle image, prochaine étape = calendrier). Les pistes « grunge » dessinées en code ont été abandonnées (refusées par Marc).
+- À décliner ensuite sur les autres hubs si validé (pour le basket : il faudra une capture du match, les vignettes sont des affiches de logos).
 
 ## 🟢 15/12/2026 (6) — « Le week-end sport » : vidéos rangées au jour du match
 Constat de Marc : la finale Lambert – Ballon (TN2, Albi, 22/11) s'affichait dans le week-end du 11-13/12, car son résumé a été publié le 15/12 (les vidéos étaient classées à leur date de mise en ligne).

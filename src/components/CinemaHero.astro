@@ -1,0 +1,73 @@
+---
+// En-tête « cinéma » façon écran de pause Netflix (demande de Marc 15/12/2026, pilote : hub Masters).
+// Une vraie image de nos directs en plein cadre, étalonnée (couleurs + halo), voile sombre à gauche,
+// typographie sobre sur 4 niveaux : surtitre · titre · sous-titre · épisode + résumé, puis un bouton.
+interface Props {
+  image: string;              // image plein cadre (vignette YouTube haute définition)
+  kicker: string;             // « Vous regardez » / « Prochainement en direct »
+  title: string;
+  sub?: string;               // « Saison 2026 / 2027 »
+  ep?: string;                // « TN3 : Saint-Nicolas-de-Port »
+  desc?: string;
+  cta?: { label: string; href: string; play?: boolean };
+  cta2?: { label: string; href: string };
+  tint1?: string;             // couleur du halo haut-gauche
+  tint2?: string;             // couleur du halo haut-droite
+  h1?: boolean;               // titre principal de la page (remplace l'ancien en-tête)
+}
+const { image, kicker, title, sub, ep, desc, cta, cta2, tint1 = 'rgba(60,90,255,.4)', tint2 = 'rgba(230,0,126,.3)', h1 = false } = Astro.props;
+const H = h1 ? 'h1' : 'h2';
+---
+<section class="cine" style={`--t1:${tint1};--t2:${tint2}`}>
+  <img class="cine-bg" src={image} alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
+  <div class="cine-grade" aria-hidden="true"></div>
+  <div class="cine-haze" aria-hidden="true"></div>
+  <div class="wrap cine-in">
+    <div class="cine-txt">
+      <p class="cine-k">{kicker}</p>
+      <H class="cine-t">{title}</H>
+      {sub && <p class="cine-s">{sub}</p>}
+      {ep && <p class="cine-e">{ep}</p>}
+      {desc && <p class="cine-d">{desc}</p>}
+      {(cta || cta2) && (
+        <div class="cine-btns">
+          {cta && <a class="cine-b" href={cta.href}>{cta.play && <span aria-hidden="true">▶</span>}{cta.label}</a>}
+          {cta2 && <a class="cine-b cine-b2" href={cta2.href}>{cta2.label}</a>}
+        </div>
+      )}
+      {Astro.slots.has('default') && <div class="cine-extra"><slot /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cine { position: relative; overflow: hidden; background: #000; min-height: clamp(460px, 42vw, 720px); display: flex; align-items: center; isolation: isolate; }
+  .cine-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; object-position: center;
+    filter: saturate(1.35) contrast(1.1) brightness(.85) blur(1.5px); z-index: -3; }
+  .cine-grade { position: absolute; inset: 0; z-index: -2; mix-blend-mode: screen;
+    background: radial-gradient(ellipse 50% 60% at 20% 20%, var(--t1), transparent 70%), radial-gradient(ellipse 50% 60% at 85% 30%, var(--t2), transparent 70%); }
+  .cine-haze { position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgba(0,0,0,.88) 0, rgba(0,0,0,.6) 35%, transparent 65%), linear-gradient(0deg, rgba(0,0,0,.9) 0, transparent 35%); }
+  .cine-in { width: 100%; padding-top: 60px; padding-bottom: 60px; }
+  .cine-txt { max-width: 760px; color: #fff; }
+  .cine-txt p, .cine-t { margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  .cine-k { font-weight: 700; font-size: clamp(15px, 1.3vw, 22px); opacity: .85; }
+  .cine-t { font-weight: 800; font-size: clamp(42px, 5.2vw, 92px); line-height: 1; margin: 8px 0 6px !important; letter-spacing: -.01em; }
+  .cine-s { font-weight: 800; font-size: clamp(18px, 1.6vw, 28px); }
+  .cine-e { font-weight: 800; font-size: clamp(18px, 1.6vw, 28px); margin-top: clamp(18px, 2vw, 32px) !important; }
+  .cine-d { font-weight: 600; font-size: clamp(15px, 1.15vw, 20px); line-height: 1.45; opacity: .92; margin-top: 8px !important; max-width: 640px; }
+  .cine-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 2vw, 30px); }
+  .cine-b { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #000; font-weight: 800; font-size: clamp(15px, 1.1vw, 20px); padding: 13px 26px; border-radius: 6px; text-decoration: none; transition: background .15s; }
+  .cine-b:hover { background: rgba(255,255,255,.8); }
+  .cine-b2 { background: rgba(109,109,110,.7); color: #fff; }
+  .cine-b2:hover { background: rgba(109,109,110,.5); }
+  .cine-extra { margin-top: 22px; }
+  .cine-extra :global(.season-bar) { margin: 0; }
+  .cine-extra :global(.season-lab) { color: rgba(255,255,255,.7); }
+  .cine-extra :global(.season-pick) { background: rgba(0,0,0,.45); color: #fff; border-color: rgba(255,255,255,.4); }
+  .cine-extra :global(.season-pick option) { color: #0A0E1A; }
+  @media (max-width: 760px) {
+    .cine { align-items: flex-end; min-height: 560px; }
+    .cine-haze { background: linear-gradient(0deg, rgba(0,0,0,.95) 0, rgba(0,0,0,.7) 45%, transparent 80%); }
+  }
+</style>

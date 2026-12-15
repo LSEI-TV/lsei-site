@@ -16,6 +16,8 @@ import PlayerSearch from '../../../../components/PlayerSearch.astro';
 import { getSeasons, getPalmares, DEFAULT_SEASON, mastersGuests2627, previewStops, type Season } from '../../../../data/billard/seasons';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
 import Commentateurs from '../../../../components/Commentateurs.astro';
+import SeasonPicker from '../../../../components/SeasonPicker.astro';
+import CinemaHero from '../../../../components/CinemaHero.astro';
 import NovaLive from '../../../../components/NovaLive.astro';
 import { novaStageOf } from '../../../../data/billard/nova';
 import rmixte2526 from '../../../../data/billard/results-mixte-2025-2026.json';
@@ -67,6 +69,18 @@ const seasonVideoKey = season.slug.replace('-', '/');
 const vids = (await getReplays({ discipline: 'billard' })).filter((v) => v.season === seasonVideoKey && v.category === 'Masters');
 const featured = vids[0];
 const latest = vids.slice(1, 5);
+// PILOTE en-tête « cinéma » (façon écran de pause Netflix, 15/12/2026) : saison en cours, image réelle du dernier direct.
+const _cNext = seasonNext(calSeason.calendar).nextEv;
+const cine = season.status === 'current' && featured ? {
+  image: `https://i.ytimg.com/vi/${featured.id}/maxresdefault.jpg`,
+  kicker: _cNext ? 'Prochainement en direct' : 'À revoir sur LSEI',
+  title: 'Masters Blackball',
+  sub: `Saison ${season.label}`,
+  ep: _cNext ? `${_cNext.short} : ${_cNext.place.replace(/\s*\(.*\)$/, '')}` : niceTitle(featured.title),
+  desc: _cNext ? `${_cNext.date}. Les meilleurs joueurs français, en direct et en intégralité sur LSEI.` : 'Tous les matchs de la saison, en intégralité sur LSEI.',
+  cta: { label: 'Regarder la dernière vidéo', href: `/replay/${featured.id}/`, play: true },
+  cta2: { label: 'Classement et joueurs', href: `${base}/classement/` },
+} : null;
 
 const billardArticles = hasData
   ? (await getCollection('articles', ({ data }) => !data.draft && data.date.valueOf() <= Date.now() && data.discipline === 'billard'))
@@ -244,9 +258,9 @@ if (!hasData) {
 <Base title={`Billard — Blackball Master ${season.label}`} description={`L'univers Billard de LSEI : vidéos, classements et statistiques du Blackball Master, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : DEFAULT_SEASON} active="accueil" archivesHref="/billard/archives" />
   <div class="sz">
-  <SeasonHero season={season} title="Blackball Master" crumb={[{ label: 'Masters' }]}
+  {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" /></CinemaHero>) : (<SeasonHero season={season} title="Blackball Master" crumb={[{ label: 'Masters' }]}
     desc={`Le circuit national masculin de la FFB : ${nCal} rendez-vous, des Tournois Nationaux au Championnat de France. Classement, joueurs, tableaux et vidéos de la saison.`}
-    nRanked={ranked.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/billard/joueur/${slugOf(spot.id)}` : undefined} />
+    nRanked={ranked.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/billard/joueur/${slugOf(spot.id)}` : undefined} />)}
 
   <section class="section hub-top" style="--dc:var(--c-billard)">
     <div class="wrap hub-hero">
