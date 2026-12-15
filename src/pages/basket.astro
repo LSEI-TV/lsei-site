@@ -118,6 +118,8 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         <div class="nb-info">🗓️ <b>Saison {SEASON} · {NM1_POOL}</b> — le championnat débute le {SEASON_START}. Les scores et le classement s'afficheront au fil des journées.</div>
       )}
 
+      <Commentateurs discipline="basket" color={d.colorVar} top />
+
       <!-- CLUBS -->
       <div class="sec-head" id="clubs" style="scroll-margin-top:90px"><div><div class="eyebrow" style={`color:${d.colorVar}`}>Les clubs</div><h2>Les {nmClubs.length} clubs de la <em>{NM1_POOL}</em></h2></div></div>
       <div class="nb-clubs">
@@ -166,7 +168,6 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         {standingsIsOfficial && standingsMaj && (
           <p class="nb-rank-src">Classement officiel FFBB (<a href="https://nm1.ffbb.com/saison-reguliere/classement" target="_blank" rel="noopener">nm1.ffbb.com</a>) · mis à jour le {standingsMaj}.</p>
         )}
-        <Commentateurs discipline="basket" color={d.colorVar} />
       </div>
 
       <!-- CALENDRIER complet de la Poule B -->
