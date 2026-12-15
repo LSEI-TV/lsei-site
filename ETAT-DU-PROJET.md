@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | /direct : compteur de spectateurs en direct (concurrentViewers YouTube) |
+| **Dernier push** | Accueil : case « Visites par mois sur lsei.tv » (Cloudflare Web Analytics, automatique) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK, 6 454 pages |
+| **Build local** | OK, 6 455 pages |
+
+## 🟢 15/12/2026 (2) — Audience cumulée honnête : visites du site dans « LSEI en chiffres »
+- `scripts/fetch-site-stats.mjs` (étape de `refresh-data.yml`, 4×/jour) : interroge l'API GraphQL Cloudflare (`rumPageloadEventsAdaptiveGroups`, host lsei.tv, 30 jours complets) → `src/data/cache/site-stats.json` (`visits30d`, `pageviews30d`, `fullMonth`). Secrets GitHub créés par Marc le 15/12 : `CLOUDFLARE_ANALYTICS_TOKEN` (jeton « LSEI stats site », 1 seule permission : Analyses de compte → Lecture, sans expiration, pivoté après une capture) + `CLOUDFLARE_ACCOUNT_ID`. Sans secret ou en erreur : rien n'est modifié.
+- `src/pages/index.astro` : case « Visites par mois sur lsei.tv » (icône globe) après « Vues cumulées sur YouTube » (libellé précisé), affichée SEULEMENT si `fullMonth` (30 jours entiers après le 10/12/2026, date du comptage UE fiable → vers le 10/01/2027). Chiffre du site seul, jamais additionné à YouTube.
+- `global.css` (fin) : grille `.hf-stats` en `minmax(128px)` + chiffres sans retour à la ligne ; avec 7 cases, chiffres un peu plus petits (`:has(nth-child(7))`) → une ligne sur grand écran ; téléphone : dernière case impaire en pleine largeur. Testé en local avec des chiffres fictifs (1366, 768, 375 px).
+- À vérifier : premier passage réel de l'étape « Fréquentation du site » dans les journaux de refresh-data (requête GraphQL non testable en local, faute de clé).
 
 ## 🟢 15/12/2026 — /direct : nombre de spectateurs en direct
 - `scripts/check-live.mjs` : chaque direct de `live.json` porte désormais `viewers` (= `liveStreamingDetails.concurrentViewers` YouTube, déjà interrogé ; `null` si YouTube ne le donne pas).

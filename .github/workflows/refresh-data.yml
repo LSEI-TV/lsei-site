@@ -60,6 +60,12 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YOUTUBE_CHANNEL_ID: UCYUOdKr28cOjLzHWv6pTpjQ
 
+      - name: Fréquentation du site (Cloudflare Web Analytics, 30 derniers jours)
+        run: node scripts/fetch-site-stats.mjs
+        env:
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Régénérer les photos / couleurs de fond / logos des joueurs
         run: node scripts/build-player-assets.mjs || echo "Régénération des assets joueurs échouée — fichiers existants conservés."
 

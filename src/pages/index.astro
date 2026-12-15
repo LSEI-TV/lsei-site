@@ -18,6 +18,7 @@ import { showcaseSeason, getSeasons, cal2627 } from '../data/billard/seasons';
 import { femmesShowcaseSeason, getFemmesSeasons } from '../data/billard/seasonsFemmes';
 import { photoOf, playerSlugs } from '../lib/billardStats';
 import { nm1Standings, nmClubBy, NM1_POOL, clubHasSite, nm1Calendar, poolCalendar } from '../data/basket';
+import siteStats from '../data/cache/site-stats.json';
 
 // Chiffres-clés : tirés en direct de l'API YouTube (abonnés, vues, vidéos) + nb de
 // disciplines. Toujours à jour, aucun chiffre saisi à la main. Repli sur les chiffres
@@ -36,11 +37,19 @@ const _compact = (n: number): string => {
 const _foundedStat = { num: '2005', label: 'Année de création', raw: true, ic: 'flag' };
 const _discStat = { num: String(disciplines.length), label: 'Disciplines couvertes', ic: 'grid' };
 const _partnersStat = { num: String(partners.length), label: 'Partenaires du projet', ic: 'partners' };
+// Fréquentation RÉELLE de lsei.tv (Cloudflare Web Analytics, 30 derniers jours), écrite par
+// scripts/fetch-site-stats.mjs. Affichée seulement une fois 30 jours complets de données
+// fiables (fullMonth) ; chiffre du SITE uniquement, jamais additionné aux vues YouTube.
+const _site = siteStats as { visits30d: number | null; fullMonth: boolean };
+const _siteStat = _site.fullMonth && _site.visits30d && _site.visits30d > 0
+  ? [{ num: _compact(_site.visits30d), unit: '+', label: 'Visites par mois sur lsei.tv', ic: 'globe' }]
+  : [];
 const liveStats = _ch
   ? [
       _foundedStat,
       { num: _compact(_ch.subscribers), unit: '+', label: 'Abonnés YouTube', ic: 'users' },
-      { num: _compact(_ch.views), unit: '+', label: 'Vues cumulées', ic: 'eye' },
+      { num: _compact(_ch.views), unit: '+', label: 'Vues cumulées sur YouTube', ic: 'eye' },
+      ..._siteStat,
       { num: _compact(_ch.videos), unit: _ch.videos >= 1000 ? '+' : '', label: 'Vidéos en ligne', ic: 'video' },
       _discStat,
       _partnersStat,
@@ -52,6 +61,7 @@ const STAT_ICONS: Record<string, string> = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   partners: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 6.6a4.5 4.5 0 0 0-6.4 0L12 9l-2.4-2.4a4.5 4.5 0 1 0-6.4 6.4L12 21.8l8.8-8.8a4.5 4.5 0 0 0 0-6.4z"/></svg>',
 };
 
