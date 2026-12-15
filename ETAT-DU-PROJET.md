@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Case « Visites par mois sur lsei.tv » : seuil d'affichage 10 000 visites/mois |
+| **Dernier push** | Record de spectateurs de chaque direct (live-peaks.json) + ligne « Record en direct » sur les replays |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 455 pages |
+
+## 🟢 15/12/2026 (4) — Record de spectateurs des directs
+- `scripts/check-live.mjs` : après live.json, relit `https://lsei.tv/live-peaks.json` (404 = vide ; illisible = on n'écrit RIEN) et garde le max de `concurrentViewers` par id vidéo `{peak, at, title, discipline}` ; écrit `live-peaks.json` seulement si un record tombe. `live-status.yml` l'envoie sur OVH `/site/` ; `deploy.yml` l'exclut de la synchro FTP. Ce fichier = historique d'audience pour les partenaires.
+- `src/lib/livePeaks.ts` (lecture au build, `LIVE_PEAKS_URL` surchargeable) + `replay/[id].astro` : `<li class="rp-peak">Record en direct : N spectateurs</li>` (or) si `peak >= LIVE_PEAK_MIN` (100). Apparaît au rebuild suivant le direct (refresh-data 4×/jour).
+- Écarté par Marc : part « dont X sur lsei.tv » (petit chiffre, peu vendeur).
 
 ## 🟢 15/12/2026 (3) — Seuil d'affichage de la case visites
 Requête GraphQL validée via le connecteur Cloudflare (compte de Marc, lecture seule) : depuis le comptage fiable (11/12), **60 à 110 visites humaines/jour ≈ 2 500–3 500/mois** (les 44 550 « visiteurs uniques » de la vue d'ensemble du domaine = surtout des robots). Pour ne pas afficher « 3 K+ » à côté de « 6 M+ vues YouTube », `SITE_STAT_MIN = 10_000` dans `src/pages/index.astro` : case visible seulement au-delà (choix laissé à Claude par Marc). Le relevé continue 4×/jour dans `site-stats.json` → chiffre disponible pour un bilan/media-kit à la demande.

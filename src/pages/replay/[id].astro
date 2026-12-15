@@ -12,6 +12,7 @@ import { replayInfo, compKeyOf, seasonOf, tournamentHint } from '../../lib/repla
 import { matchAffiche } from '../../lib/matchAffiche';
 import MatchAffiche from '../../components/MatchAffiche.astro';
 import { niceTitle as niceVid } from '../../lib/niceTitle';
+import { getLivePeaks, LIVE_PEAK_MIN } from '../../lib/livePeaks';
 
 export async function getStaticPaths() {
   const videos = await getReplays();
@@ -110,6 +111,9 @@ const rpSeason = seasonOf(video.title, video.date)?.replace('-', '/') ?? null;
 // C2 : relie un match en intégral à son RÉSUMÉ (et inversement), reconnus par le titre YouTube.
 const isRes = !upcoming && isResume(video);
 const twin = upcoming ? null : await counterpartOf(video);
+// Record de spectateurs en direct (live-peaks.json), affiché seulement s'il est flatteur.
+const _pk = upcoming ? null : (await getLivePeaks())[video.id];
+const rpPeak = _pk && _pk.peak >= LIVE_PEAK_MIN ? _pk.peak.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '\u00a0') : null;
 const rpDur = (() => { const m = String(video.duration || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?/); if (!m || (!m[1] && !m[2])) return null; const h = +(m[1] || 0), mn = +(m[2] || 0); return h ? `${h} h ${String(mn).padStart(2, '0')}` : `${mn} min`; })();
 // Navigation 04/12/2026 : « match précédent / suivant » dans la même série (billard : même tournoi ;
 // basket : matchs de la saison ; autres sports : même compétition et même saison), par date.
@@ -197,6 +201,7 @@ const videoLd = {
           {rpSeason && <li>Saison {rpSeason}</li>}
           {rpDur && <li>{rpDur}</li>}
           {video.views && <li>{video.views} vues</li>}
+          {rpPeak && <li class="rp-peak">Record en direct : {rpPeak} spectateurs</li>}
         </ul>
         {fiches.length > 0 && (
           <nav class="rp-fiches" aria-label="Fiches des joueurs">
@@ -340,6 +345,7 @@ const videoLd = {
   .rp-kick span { color: rgba(255,255,255,.72); }
   .rp-head h1 { font-family: var(--display); text-transform: uppercase; font-weight: 700; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.02; letter-spacing: -.005em; margin: 14px 0 0; color: #fff; text-align: left; }
   .rp-meta { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); }
+  .rp-peak { color: #f5b301; }
   .rp-meta li + li::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--c); margin: 0 12px 2px -10px; vertical-align: middle; }
   .rp-stage .rp-fiches { margin-top: 16px; }
   .rp-stage .rp-fiches-k { color: rgba(255,255,255,.65); }
