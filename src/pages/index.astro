@@ -6,6 +6,7 @@ import VideoPlayer from '../components/VideoPlayer.astro';
 import { disciplines, getDiscipline, partners, stats, cta, goodies, site } from '../data/site';
 import SportIcon from '../components/SportIcon.astro';
 import WeekendBlock from '../components/WeekendBlock.astro';
+import Commentateurs from '../components/Commentateurs.astro';
 import { currentWeekend } from '../lib/weekend';
 import { getLiveFeature, getBroadcasts, getReplays, getChannelStats, tagStyle } from '../lib/youtube';
 import { nextDirect } from '../lib/nextDirect';
@@ -929,6 +930,11 @@ const slides = programme
       <div class="wrap"><WeekendBlock w={weekend} /></div>
     </section>
   )}
+
+  <!-- AU MICRO : la voix de nos directs (sous le week-end sport, demande de Marc 15/12/2026) -->
+  <section class="section sec-tight">
+    <div class="wrap"><Commentateurs discipline="all" color="var(--accent, #1E7BE0)" /></div>
+  </section>
 
   {(bilTop.length > 0 || beltReplays.length > 0) && (
     <section class="section sec-tight hf-2col">

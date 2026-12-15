@@ -1,14 +1,14 @@
 ---
-// Bloc « Au micro » : les voix des directs LSEI, en haut de /basket, /billard/hub et /billard/blackball.
+// Bloc « Au micro » : les voix des directs LSEI, sur l'accueil (discipline "all"), /basket, /billard/hub, /billard/blackball et les 9 hubs de compétition Blackball.
 // Pour ajouter quelqu'un : une entrée dans `team` + sa photo (webp carrée) dans
 // public/<discipline>/commentateurs/.
-interface Props { discipline: 'basket' | 'billard'; color: string; top?: boolean }
+interface Props { discipline: 'basket' | 'billard' | 'all'; color: string; top?: boolean }
 const { discipline, color, top = false } = Astro.props;
 
 const team = [
   { name: 'Maïwen Danton', role: 'Commentatrice LSEI', photo: 'maiwen-danton.webp',
     sports: ['basket', 'billard'], instagram: 'https://www.instagram.com/maii__sport', handle: '@maii__sport' },
-].filter((p) => p.sports.includes(discipline));
+].filter((p) => discipline === 'all' || p.sports.includes(discipline));
 
 const SPORT = { basket: { label: 'Basket', c: 'var(--c-basket)' }, billard: { label: 'Billard', c: 'var(--c-billard)' } } as const;
 const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>';
@@ -19,12 +19,12 @@ const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
     <div class="micro-list">
       {team.map((p) => (
         <div class="micro-card">
-          <img class="micro-ph" src={`/${discipline}/commentateurs/${p.photo}`} alt={p.name} width="96" height="96" loading={top ? "eager" : "lazy"} />
+          <img class="micro-ph" src={`/${discipline === 'all' ? p.sports[0] : discipline}/commentateurs/${p.photo}`} alt={p.name} width="96" height="96" loading={top ? "eager" : "lazy"} />
           <div class="micro-txt">
             <div class="micro-name">{p.name}</div>
             <div class="micro-role">{p.role}</div>
             <div class="micro-tags">
-              {[discipline, ...p.sports.filter((s) => s !== discipline)].map((s) => (
+              {(discipline === 'all' ? p.sports : [discipline, ...p.sports.filter((s) => s !== discipline)]).map((s) => (
                 <span style={`--tc:${SPORT[s as keyof typeof SPORT].c}`}>{SPORT[s as keyof typeof SPORT].label}</span>
               ))}
             </div>

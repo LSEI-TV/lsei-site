@@ -6,7 +6,7 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Bloc « Le week-end sport » : vidéos rangées au jour du match |
+| **Dernier push** | Bloc « Au micro » sur l'accueil (sous le week-end sport) et les 9 hubs de compétition Blackball |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 456 pages |
 
@@ -16,7 +16,7 @@ Constat de Marc : la finale Lambert – Ballon (TN2, Albi, 22/11) s'affichait da
 - Vérifié sur `dist` avant/après : finales TN2 (Masters, Femmes) et leurs résumés passés au 20-22/11, finales TN1 au 2-4/10 ; aucune page `/week-end/` supprimée. Les interviews sans « TNn » dans le titre restent à leur date de mise en ligne.
 
 ## 🟢 15/12/2026 (5) — Bloc « Au micro » (commentateurs)
-- `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé EN HAUT du contenu de `/basket` (avant « Les clubs ») , de `/billard/hub` (avant « Choisissez votre jeu ») et de `/billard/blackball` (avant « Choisissez votre compétition »), demande de Marc ; prop `top` (image chargée tout de suite).
+- `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé EN HAUT du contenu de `/basket` (avant « Les clubs ») , de `/billard/hub` (avant « Choisissez votre jeu ») , de `/billard/blackball` (avant « Choisissez votre compétition »), sous la vidéo d'en-tête des 9 hubs de compétition (`<comp>/saison/[season]`, section `micro-sec`) et sur l'accueil sous « Le week-end sport » (`discipline="all"`), demandes de Marc ; prop `top` (image chargée tout de suite).
 - 1re entrée : **Maïwen Danton**, « Commentatrice LSEI », basket + billard, Instagram @maii__sport (demande de Marc). Les PNG d'origine déposés par Marc restent non suivis (seuls les webp sont commités).
 
 ## 🟢 15/12/2026 (4) — Record de spectateurs des directs
