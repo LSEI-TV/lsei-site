@@ -6,12 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Bloc « Au micro » (Maïwen Danton) remonté en haut de /basket et /billard/hub |
+| **Dernier push** | Bloc « Au micro » (Maïwen Danton) aussi en haut du hub Blackball |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 455 pages |
 
 ## 🟢 15/12/2026 (5) — Bloc « Au micro » (commentateurs)
-- `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé EN HAUT du contenu de `/basket` (avant « Les clubs ») et de `/billard/hub` (avant « Choisissez votre jeu »), demande de Marc ; prop `top` (image chargée tout de suite).
+- `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé EN HAUT du contenu de `/basket` (avant « Les clubs ») , de `/billard/hub` (avant « Choisissez votre jeu ») et de `/billard/blackball` (avant « Choisissez votre compétition »), demande de Marc ; prop `top` (image chargée tout de suite).
 - 1re entrée : **Maïwen Danton**, « Commentatrice LSEI », basket + billard, Instagram @maii__sport (demande de Marc). Les PNG d'origine déposés par Marc restent non suivis (seuls les webp sont commités).
 
 ## 🟢 15/12/2026 (4) — Record de spectateurs des directs
