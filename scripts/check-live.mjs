@@ -107,7 +107,10 @@ async function detectLives() {
     const title = v.snippet?.title || 'Direct LSEI';
     if (d.actualStartTime && !d.actualEndTime) {
       // EN DIRECT = diffusion commencée mais pas terminée
-      lives.push({ id: v.id, title, discipline: classify(title), start: d.actualStartTime });
+      // concurrentViewers = spectateurs EN DIRECT selon YouTube (chaîne de caractères,
+      // absente si la diffusion masque le compteur ou s'il est trop faible).
+      const vw = d.concurrentViewers != null ? parseInt(d.concurrentViewers, 10) : null;
+      lives.push({ id: v.id, title, discipline: classify(title), start: d.actualStartTime, viewers: Number.isFinite(vw) ? vw : null });
     } else if (d.scheduledStartTime && !d.actualStartTime) {
       // PROGRAMMÉ = planifié, pas encore diffusé (pour la grille /programme et /direct)
       upcoming.push({ id: v.id, title, discipline: classify(title), scheduled: d.scheduledStartTime });
@@ -119,7 +122,7 @@ async function detectLives() {
   // Programmés : le plus proche dans le temps en premier.
   upcoming.sort((a, b) => (a.scheduled < b.scheduled ? -1 : 1));
   return {
-    lives: lives.map((l) => enrich({ id: l.id, title: l.title, discipline: l.discipline })),
+    lives: lives.map((l) => enrich({ id: l.id, title: l.title, discipline: l.discipline, viewers: l.viewers })),
     upcoming: upcoming.map((u) => enrich({ id: u.id, title: u.title, discipline: u.discipline, scheduled: u.scheduled })),
   };
 }

@@ -4,11 +4,16 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-10 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Mesure d'audience Cloudflare Web Analytics (sans cookie, RGPD) |
+| **Dernier push** | /direct : compteur de spectateurs en direct (concurrentViewers YouTube) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK, 6 444 pages |
+| **Build local** | OK, 6 454 pages |
+
+## 🟢 15/12/2026 — /direct : nombre de spectateurs en direct
+- `scripts/check-live.mjs` : chaque direct de `live.json` porte désormais `viewers` (= `liveStreamingDetails.concurrentViewers` YouTube, déjà interrogé ; `null` si YouTube ne le donne pas).
+- `src/pages/direct.astro` : ligne « 👁 1 247 spectateurs en direct · il y a X min » sous le titre du direct (option B validée par Marc). Mise à jour EN PLACE à chaque lecture de live.json (60 s) + au changement d'onglet LIVE 1/2/3, sans reconstruire la zone → la vidéo en cours n'est jamais coupée (testé en local avec un faux live.json : 1 247 → 1 503, même iframe). Ligne masquée si pas de chiffre. Fraîcheur réelle = cadence de live-status.yml (~5 min).
+- Chiffre 100 % YouTube, jamais additionné aux visiteurs du site (refus d'un compteur gonflé). Prochaine étape demandée : bloc « audience cumulée » honnête (YouTube / site étiquetés) — chiffres à fournir par Marc.
 
 ## 🟢 10/12/2026 — Mesure d'audience : Cloudflare Web Analytics
 Le site n'avait aucune statistique de fréquentation exploitable. Choix d'un outil **gratuit, sans cookie et anonyme** (pas de bandeau de consentement requis, conforme RGPD) et déjà intégré à l'infra Cloudflare existante — plutôt qu'un Pixel Meta (inutile sans campagne pub payante) ou Google Analytics (cookies lourds).

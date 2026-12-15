@@ -147,6 +147,34 @@ const onerr = (id: string) => `this.onerror=null;this.src='https://i.ytimg.com/v
 
     function esc(s) { return (s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     var PLAY = '<span class="play" aria-hidden="true"><svg width="24" height="26" viewBox="0 0 20 22" fill="#fff"><path d="M0 0l20 11L0 22z"/></svg></span>';
+    var EYE = '<svg class="lw-eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+    // Compteur de spectateurs EN DIRECT (champ `viewers` de live.json, = concurrentViewers
+    // YouTube). Mis à jour EN PLACE à chaque rafraîchissement, sans reconstruire la zone
+    // (sinon on couperait la vidéo que l'utilisateur est en train de regarder).
+    var LIVE_DATA = {};      // id du direct → objet live (dont viewers)
+    var LIVE_UPDATED = null; // horodatage de la dernière détection (live.json.updated)
+    var currentLiveId = null;
+    function fmtNum(n) { try { return Number(n).toLocaleString('fr-FR'); } catch (e) { return '' + n; } }
+    function agoMin(updated) {
+      if (!updated) return '';
+      var m = Math.round((Date.now() - Date.parse(updated)) / 60000);
+      if (!isFinite(m) || m < 0) return '';
+      if (m < 1) return 'à l’instant';
+      return 'il y a ' + m + ' min';
+    }
+    function viewersHTML(l) {
+      if (!l || l.viewers == null || !(Number(l.viewers) >= 0)) return '';
+      var n = Number(l.viewers), ago = agoMin(LIVE_UPDATED);
+      return EYE + '<b>' + fmtNum(n) + '</b> spectateur' + (n > 1 ? 's' : '') + ' en direct' + (ago ? ' <small>· ' + ago + '</small>' : '');
+    }
+    function fillWatch() {
+      var el = document.getElementById('live-watch');
+      if (!el) return;
+      var inner = viewersHTML(LIVE_DATA[currentLiveId]);
+      el.innerHTML = inner;
+      el.style.display = inner ? '' : 'none';
+    }
 
     function parseTitle(t) {
       var parts = (t || '').split('|').map(function (p) { return p.trim(); }).filter(Boolean);
@@ -203,6 +231,7 @@ const onerr = (id: string) => `this.onerror=null;this.src='https://i.ytimg.com/v
           var subEl = document.getElementById('live-main-sub');
           if (titleEl) titleEl.textContent = tab.getAttribute('data-title') || '';
           if (subEl) subEl.textContent = tab.getAttribute('data-sub') || '';
+          currentLiveId = tab.getAttribute('data-id'); fillWatch();
         });
       });
     }
@@ -248,8 +277,10 @@ const onerr = (id: string) => `this.onerror=null;this.src='https://i.ytimg.com/v
       var p0 = ctxOf(lives[0]);
       html += '<div id="live-main">' + liveFacade(lives[0]) +
         '<h3 class="live-title" id="live-main-title">' + esc(p0.main) + '</h3>' +
+        '<div class="live-watch" id="live-watch" style="display:none"></div>' +
         '<div class="live-sub" id="live-main-sub">' + esc(p0.sub) + '</div></div>';
       zone.innerHTML = html; wire();
+      currentLiveId = lives[0].id; fillWatch();
     }
     // Planning des directs programmés (embarqué au build) : sert de garde-fou si la
     // détection live (API YouTube) est indisponible — un direct dont l'heure de début
@@ -289,7 +320,11 @@ const onerr = (id: string) => `this.onerror=null;this.src='https://i.ytimg.com/v
     }
     function refresh() {
       fetch('/live.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
-        var e = effective(s); render(e.lives, e.upcoming);
+        var e = effective(s);
+        LIVE_UPDATED = s && s.updated;
+        LIVE_DATA = {}; e.lives.forEach(function (l) { LIVE_DATA[l.id] = l; });
+        render(e.lives, e.upcoming);
+        fillWatch(); // met à jour le compteur EN PLACE même si la zone n'est pas reconstruite
       }).catch(function () { var e = effective(null); render(e.lives, e.upcoming); });
     }
     refresh(); setInterval(refresh, 60000);
@@ -377,6 +412,10 @@ const onerr = (id: string) => `this.onerror=null;this.src='https://i.ytimg.com/v
 #live-zone :global(.dru-disc) { grid-column: 1 / -1; }
   }
 #live-zone :global(.live-title) { font-family: var(--display); font-weight: 800; font-size: 20px; margin: 16px 0 0; color: var(--ink); }
+#live-zone :global(.live-watch) { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--live); font-size: 14px; font-weight: 700; }
+#live-zone :global(.live-watch b) { font-weight: 800; }
+#live-zone :global(.live-watch small) { color: var(--ink-faint); font-weight: 600; font-size: 12px; }
+#live-zone :global(.live-watch .lw-eye) { flex: none; }
 #live-zone :global(.live-sub) { color: var(--ink-faint); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
 #live-zone :global(.live-sub:empty) { display: none; }
 #live-zone :global(.live-tabs) { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
