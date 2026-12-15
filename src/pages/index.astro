@@ -40,8 +40,11 @@ const _partnersStat = { num: String(partners.length), label: 'Partenaires du pro
 // Fréquentation RÉELLE de lsei.tv (Cloudflare Web Analytics, 30 derniers jours), écrite par
 // scripts/fetch-site-stats.mjs. Affichée seulement une fois 30 jours complets de données
 // fiables (fullMonth) ; chiffre du SITE uniquement, jamais additionné aux vues YouTube.
+// Seuil d'affichage (choix du 15/12/2026) : mi-décembre ≈ 3 000 visites humaines/mois, chiffre
+// qui desservirait l'image à côté des 6 M de vues YouTube → case visible seulement au-delà.
+const SITE_STAT_MIN = 10_000;
 const _site = siteStats as { visits30d: number | null; fullMonth: boolean };
-const _siteStat = _site.fullMonth && _site.visits30d && _site.visits30d > 0
+const _siteStat = _site.fullMonth && _site.visits30d && _site.visits30d >= SITE_STAT_MIN
   ? [{ num: _compact(_site.visits30d), unit: '+', label: 'Visites par mois sur lsei.tv', ic: 'globe' }]
   : [];
 const liveStats = _ch
