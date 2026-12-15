@@ -61,6 +61,7 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/live.json
+            **/live-peaks.json
 
       - name: Notifier IndexNow (Bing) des mises à jour
         run: |

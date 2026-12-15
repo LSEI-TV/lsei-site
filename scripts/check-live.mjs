@@ -165,3 +165,32 @@ try {
 out.updated = new Date().toISOString();
 writeFileSync('live.json', JSON.stringify(out));
 console.log('live.json →', JSON.stringify(out));
+
+// ── Record de spectateurs de chaque direct (live-peaks.json, à côté de live.json) ──
+// Historique { <idVidéo>: { peak, at, title, discipline } } : on garde le MAXIMUM de
+// concurrentViewers relevé pendant le direct. Écrit SEULEMENT si un record bat l'ancien,
+// et jamais si l'historique en ligne n'a pas pu être relu (sinon on l'écraserait).
+if (!out.error && out.lives?.some((l) => Number.isFinite(l.viewers))) {
+  const PEAKS_URL = process.env.LIVE_PEAKS_URL || 'https://lsei.tv/live-peaks.json';
+  let peaks = null;
+  try {
+    const r = await fetch(PEAKS_URL, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (r.status === 404) peaks = {};                 // premier record : fichier pas encore créé
+    else if (r.ok) { const j = await r.json(); if (j && typeof j === 'object' && !Array.isArray(j)) peaks = j; }
+  } catch (e) { console.error('live-peaks.json illisible :', e.message); }
+  if (peaks) {
+    let changed = false;
+    for (const l of out.lives) {
+      if (!Number.isFinite(l.viewers)) continue;
+      const prev = peaks[l.id];
+      if (!prev || l.viewers > prev.peak) {
+        peaks[l.id] = { peak: l.viewers, at: out.updated, title: l.title, discipline: l.discipline };
+        changed = true;
+      }
+    }
+    if (changed) {
+      writeFileSync('live-peaks.json', JSON.stringify(peaks));
+      console.log('live-peaks.json →', out.lives.map((l) => `${l.id}: ${peaks[l.id]?.peak}`).join(', '));
+    }
+  }
+}

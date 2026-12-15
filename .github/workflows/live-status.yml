@@ -37,3 +37,10 @@ jobs:
             -T live.json "ftp://${FTP_SERVER}/site/live.json" \
             --user "${FTP_USERNAME}:${FTP_PASSWORD}"
           echo "live.json envoyé sur /site/"
+          # Record de spectateurs : n'existe que si un record vient d'être battu.
+          if [ -f live-peaks.json ]; then
+            curl --fail --silent --show-error \
+              -T live-peaks.json "ftp://${FTP_SERVER}/site/live-peaks.json" \
+              --user "${FTP_USERNAME}:${FTP_PASSWORD}"
+            echo "live-peaks.json envoyé sur /site/"
+          fi
