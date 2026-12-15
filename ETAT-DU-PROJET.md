@@ -6,9 +6,14 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Bloc « Au micro » (Maïwen Danton) aussi en haut du hub Blackball |
+| **Dernier push** | Bloc « Le week-end sport » : vidéos rangées au jour du match |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK, 6 455 pages |
+| **Build local** | OK, 6 456 pages |
+
+## 🟢 15/12/2026 (6) — « Le week-end sport » : vidéos rangées au jour du match
+Constat de Marc : la finale Lambert – Ballon (TN2, Albi, 22/11) s'affichait dans le week-end du 11-13/12, car son résumé a été publié le 15/12 (les vidéos étaient classées à leur date de mise en ligne).
+- `src/lib/weekend.ts`, `eventDayFinder()` : le jour vient du titre → billard « catégorie + TNn » = date du tournoi (`results-*.json`) ; basket « Fougères … NM1 … Journée n » = date du match (calendrier FFBB, saison en cours) ; sinon date de mise en ligne, comme avant.
+- Vérifié sur `dist` avant/après : finales TN2 (Masters, Femmes) et leurs résumés passés au 20-22/11, finales TN1 au 2-4/10 ; aucune page `/week-end/` supprimée. Les interviews sans « TNn » dans le titre restent à leur date de mise en ligne.
 
 ## 🟢 15/12/2026 (5) — Bloc « Au micro » (commentateurs)
 - `src/components/Commentateurs.astro` : liste `team` (nom, rôle, photo, sports, Instagram) ; photo ronde webp 320 px dans `public/<discipline>/commentateurs/`. Placé EN HAUT du contenu de `/basket` (avant « Les clubs ») , de `/billard/hub` (avant « Choisissez votre jeu ») et de `/billard/blackball` (avant « Choisissez votre compétition »), demande de Marc ; prop `top` (image chargée tout de suite).

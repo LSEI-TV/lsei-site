@@ -6,7 +6,8 @@
 //   - Vidéos  : chaîne YouTube LSEI — RÉSUMÉS (titre « RÉSUMÉ ») mis en avant, puis
 //               matchs en intégral.
 //  Rien n'est inventé : sans résultat, pas de ligne ; sans rien du tout, pas de week-end.
-//  Un week-end = du vendredi au lundi (résultats) ; vidéos publiées du vendredi au mardi.
+//  Un week-end = du vendredi au lundi (résultats) ; vidéos rangées au jour du match
+//  (tournoi ou journée lus dans le titre), sinon à leur date de mise en ligne.
 // ============================================================
 import { getReplays, isResume, type Video } from './youtube';
 import { poolCalendar, cdfCalendar, nmClubBy } from '../data/basket';
@@ -140,15 +141,53 @@ function basketByWeekend(): Map<string, WeekendGame[]> {
   return out;
 }
 
+// ---------- vidéos : rangées au jour du MATCH, pas de la mise en ligne ----------
+// 15/12/2026 : la finale Lambert – Ballon (TN2, Albi, 22/11) s'affichait dans le week-end du 11-13/12
+// parce que son résumé avait été publié le 15/12. Titre lisible (« BLACKBALL MASTERS … TN2 »,
+// « Pays de Fougères … Journée 14 ») → date du tournoi ou de la journée ; sinon date de mise en ligne.
+function eventDayFinder(): (v: Video) => string | null {
+  const tn = new Map<string, string>();            // « Masters|2026/2027|TN2 » → jour du tournoi
+  for (const c of COMPS) {
+    const re = new RegExp(`results-${c.key ? `${c.key}-` : ''}(\\d{4})-(\\d{4})\\.json$`);
+    for (const [path, data] of Object.entries(RESULTS)) {
+      const s = path.match(re);
+      if (!s) continue;
+      for (const x of (data?.tournaments ?? []) as any[]) {
+        const lv = String(x?.level || '').toUpperCase();
+        if (/^TN\d+$/.test(lv) && x.date) tn.set(`${c.label}|${s[1]}/${s[2]}|${lv}`, String(x.date).slice(0, 10));
+      }
+    }
+  }
+  const nm1 = new Map<number, string>();           // journée NM1 de Fougères (saison en cours) → jour du match
+  for (const m of poolCalendar()) {
+    if (m.journee && (m.homeSlug === 'fougeres' || m.awaySlug === 'fougeres')) nm1.set(m.journee, m.date.slice(0, 10));
+  }
+  return (v) => {
+    const title = v.title || '';
+    if (v.discipline === 'billard') {
+      const n = title.match(/\bTN\s*(\d+)\b/i)?.[1];
+      return (n && v.category && v.season && tn.get(`${v.category}|${v.season}|TN${n}`)) || null;
+    }
+    if (v.discipline === 'basket' && /foug[èe]res/i.test(title) && /\bNM1\b/i.test(title)) {
+      const day = nm1.get(Number(title.match(/journ[ée]e\s*(\d+)/i)?.[1]));
+      return day && v.season === seasonOfDay(day) ? day : null;
+    }
+    return null;
+  };
+}
+
 // ---------- tous les week-ends (le plus récent d'abord) ----------
 let _cache: Promise<Weekend[]> | null = null;
 export function getWeekends(): Promise<Weekend[]> {
   return (_cache ??= (async () => {
     const bil = billardByWeekend(), bsk = basketByWeekend();
     const vids = new Map<string, Video[]>();
+    const eventDay = eventDayFinder();
     for (const v of await getReplays()) {
       if (!v.date || v.date.slice(0, 10) < WEEKEND_START) continue;
-      const fri = fridayOf(v.date.slice(0, 10), 2);   // vidéos publiées jusqu'au mercredi (match du mardi compris)
+      const day = eventDay(v);
+      // jour du match s'il est connu, sinon mise en ligne (jusqu'au mercredi : match du mardi compris)
+      const fri = (day && fridayOf(day, 2)) || fridayOf(v.date.slice(0, 10), 2);
       // Archives mises en ligne ce week-end-là (autre saison dans le titre/playlist) : ce ne sont
       // pas des matchs du week-end → exclues (ex. 41 vidéos d'archives le 5-6 septembre 2026).
       if (fri && v.season && v.season !== seasonOfDay(fri)) continue;
