@@ -3,6 +3,8 @@ import Base from '../../../../layouts/Base.astro';
 import { niceTitle } from '../../../../lib/niceTitle';
 import HubNav from '../../../../components/HubNav.astro';
 import SeasonHero from '../../../../components/SeasonHero.astro';
+import CinemaHero from '../../../../components/CinemaHero.astro';
+import SeasonPicker from '../../../../components/SeasonPicker.astro';
 import { seasonNext } from '../../../../lib/seasonNext';
 import PlayerSearch from '../../../../components/PlayerSearch.astro';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
@@ -65,6 +67,22 @@ const d = getDiscipline('billard');
 const seasonVideoKey = season.slug.replace('-', '/');
 const vids = (await getReplays({ discipline: 'billard' })).filter((v) => v.season === seasonVideoKey && v.category === 'Mixte');
 const featured = vids[0];
+// En-tête « cinéma » (15/12/2026) : saison en cours, image réelle de la dernière vidéo de la compétition
+// (repli : dernière vidéo de la compétition toutes saisons confondues).
+const _cVid = featured ?? (await getReplays({ discipline: 'billard' })).find((v) => v.title.toLowerCase().includes('mixte'));
+const _cNext = seasonNext(calSeason.calendar).nextEv;
+const cine = season.status === 'current' && _cVid ? {
+  // Vignettes de cette compétition = affiches texte : on prend une vraie image du match (capture YouTube, choisie à la main).
+  image: 'https://i.ytimg.com/vi/p7SGVnoez_M/maxres2.jpg',
+  kicker: _cNext ? 'Prochainement en direct' : 'À revoir sur LSEI',
+  title: 'Mixte National',
+  sub: `Saison ${season.label}`,
+  ep: _cNext ? `${_cNext.short} : ${_cNext.place.replace(/\s*\(.*\)$/, '')}` : niceTitle(_cVid.title),
+  desc: _cNext ? `${_cNext.date}. Le circuit national mixte, en direct et en intégralité sur LSEI.` : 'Le circuit national mixte, en direct et en intégralité sur LSEI.',
+  cta: { label: 'Regarder la dernière vidéo', href: `/replay/${_cVid.id}/`, play: true },
+  cta2: { label: 'Classement et joueurs', href: `${base}/classement/` },
+  tint1: 'rgba(0,190,230,.38)', tint2: 'rgba(230,0,126,.3)',
+} : null;
 
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
@@ -72,10 +90,10 @@ const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 <Base title={`Billard Mixte — Mixte National ${season.label}`} description={`L'univers Billard Mixte de LSEI : classement, joueurs et statistiques du Mixte National, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : MIXTE_DEFAULT_SEASON} active="accueil" root="/mixte" brand="Billard Mixte" sub="· Mixte National" joueursLabel="Joueurs" videosHref={null} />
   <div class="sz">
-  <SeasonHero season={season} title="Mixte National" crumb={[{ label: 'Mixte National' }]}
+  {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" root="/mixte" seasons={getMixteSeasons()} /></CinemaHero>) : (<SeasonHero season={season} title="Mixte National" crumb={[{ label: 'Mixte National' }]}
     desc={`Le circuit national mixte de la FFB : ${nCal} rendez-vous, des Tournois Nationaux au Championnat de France. Classement, joueurs, tableaux et vidéos de la saison.`}
     pickerRoot="/mixte" pickerSeasons={getMixteSeasons()} rankedLabel="joueurs classés" feminine={false}
-    nRanked={players.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/mixte/joueur/${slugOf(spot.id)}` : undefined} />
+    nRanked={players.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/mixte/joueur/${slugOf(spot.id)}` : undefined} />)}
 
   <section class="section hub-top" style="--dc:var(--c-billard)">
     <div class="wrap hub-hero">

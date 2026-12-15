@@ -3,6 +3,8 @@ import Base from '../../../../layouts/Base.astro';
 import { niceTitle } from '../../../../lib/niceTitle';
 import HubNav from '../../../../components/HubNav.astro';
 import SeasonHero from '../../../../components/SeasonHero.astro';
+import CinemaHero from '../../../../components/CinemaHero.astro';
+import SeasonPicker from '../../../../components/SeasonPicker.astro';
 import { seasonNext } from '../../../../lib/seasonNext';
 import PlayerSearch from '../../../../components/PlayerSearch.astro';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
@@ -65,6 +67,22 @@ const d = getDiscipline('billard');
 const seasonVideoKey = season.slug.replace('-', '/');
 const vids = (await getReplays({ discipline: 'billard' })).filter((v) => v.season === seasonVideoKey && v.category === 'Espoir');
 const featured = vids[0];
+// En-tête « cinéma » (15/12/2026) : saison en cours, image réelle de la dernière vidéo de la compétition
+// (repli : dernière vidéo de la compétition toutes saisons confondues).
+const _cVid = featured ?? (await getReplays({ discipline: 'billard' })).find((v) => v.title.toLowerCase().includes('espoir'));
+const _cNext = seasonNext(calSeason.calendar).nextEv;
+const cine = season.status === 'current' && _cVid ? {
+  // Vignettes de cette compétition = affiches texte : on prend une vraie image du match (capture YouTube, choisie à la main).
+  image: 'https://i.ytimg.com/vi/eBpOe4RJTkE/maxres2.jpg',
+  kicker: _cNext ? 'Prochainement en direct' : 'À revoir sur LSEI',
+  title: 'Blackball Espoir',
+  sub: `Saison ${season.label}`,
+  ep: _cNext ? `${_cNext.short} : ${_cNext.place.replace(/\s*\(.*\)$/, '')}` : niceTitle(_cVid.title),
+  desc: _cNext ? `${_cNext.date}. La relève du blackball français, en direct et en intégralité sur LSEI.` : 'La relève du blackball français, en direct et en intégralité sur LSEI.',
+  cta: { label: 'Regarder la dernière vidéo', href: `/replay/${_cVid.id}/`, play: true },
+  cta2: { label: 'Classement et joueurs', href: `${base}/classement/` },
+  tint1: 'rgba(30,200,140,.36)', tint2: 'rgba(60,110,255,.32)',
+} : null;
 
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
@@ -72,10 +90,10 @@ const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 <Base title={`Billard Espoir — Espoir ${season.label}`} description={`L'univers Billard Espoir de LSEI : classement, joueurs et statistiques de l'Espoir, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : ESPOIR_DEFAULT_SEASON} active="accueil" root="/espoir" brand="Billard Espoir" sub="· Espoir" joueursLabel="Joueurs" videosHref={null} />
   <div class="sz">
-  <SeasonHero season={season} title="Espoir" crumb={[{ label: 'Espoir' }]}
+  {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" root="/espoir" seasons={getEspoirSeasons()} /></CinemaHero>) : (<SeasonHero season={season} title="Espoir" crumb={[{ label: 'Espoir' }]}
     desc={`La catégorie Espoir de la FFB : le circuit national des jeunes : ${nCal} rendez-vous, des Tournois Nationaux au Championnat de France. Classement, joueurs, tableaux et vidéos de la saison.`}
     pickerRoot="/espoir" pickerSeasons={getEspoirSeasons()} rankedLabel="joueurs classés" feminine={false}
-    nRanked={players.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/espoir/joueur/${slugOf(spot.id)}` : undefined} />
+    nRanked={players.length} nMatches={matches.length} spot={spot} spotPhoto={spotPhoto} spotResults={spotResults} spotHref={spot ? `/espoir/joueur/${slugOf(spot.id)}` : undefined} />)}
 
   <section class="section hub-top" style="--dc:var(--c-billard)">
     <div class="wrap hub-hero">

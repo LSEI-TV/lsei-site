@@ -6,9 +6,15 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Hub Masters 2026/2027 : nouvel en-tête « cinéma » (façon écran de pause Netflix) à la place de l'ancien en-tête |
+| **Dernier push** | En-tête « cinéma » décliné sur les hubs Femmes, Mixte et Espoir 2026/2027 |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 456 pages |
+
+## 🟢 16/12/2026 — En-tête « cinéma » sur Femmes, Mixte, Espoir
+- Même composant `CinemaHero` que le Masters, saison en cours seulement (remplace SeasonHero ; sélecteur de saison conservé, h1 = titre).
+- Femmes : image = vignette HD de la dernière vidéo Femmes (auto). Teintes rose/violet.
+- Mixte / Espoir : vignettes YouTube = affiches texte, donc image FIXE choisie à la main (capture auto YouTube `maxres2.jpg` : p7SGVnoez_M pour Mixte, eBpOe4RJTkE pour Espoir) — à changer à la main si besoin.
+- Bouton vidéo : dernière vidéo de la compétition (repli toutes saisons, recherche par mot-clé du titre). NB : les filtres vidéos existants de ces hubs (category `Mixte` / `Espoir`) ne trouvent rien (catégories réelles : aucune pour Mixte, `Espoirs`) — à corriger un jour.
 
 ## 🟢 15/12/2026 (7) — Hub Masters : en-tête « cinéma » (pilote)
 - Nouveau composant `src/components/CinemaHero.astro` : vraie image plein cadre (vignette HD de la dernière vidéo Masters), étalonnage bleu/rose, voile sombre à gauche, surtitre / titre (h1) / saison / prochaine étape + résumé, 2 boutons (dernière vidéo, classement), sélecteur de saison.
