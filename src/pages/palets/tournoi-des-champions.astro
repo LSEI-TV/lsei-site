@@ -166,6 +166,20 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
             })}
           </div>
           </>)}
+          {e.draws?.map((dr) => (<>
+          <h3 class="tdc-h3">Le tirage <small>{dr.label}</small></h3>
+          {dr.note && <p class="tdc-draw-note">{dr.note}</p>}
+          <ol class="tdc-draw">
+            {dr.matches.map(([a, b], k) => (
+              <li class="tdc-dm">
+                <span class="tdc-dm-n">{k + 1}</span>
+                <span class="tdc-dm-p"><span class="tdc-av">{photo(a) ? <img src={photo(a)} alt="" loading="lazy" /> : initials(a)}</span><b>{playerName(a)}</b></span>
+                <span class="tdc-dm-vs">{k % 2 === 0 ? 'Planche 1' : 'Planche 2'}</span>
+                <span class="tdc-dm-p is-r"><b>{playerName(b)}</b><span class="tdc-av">{photo(b) ? <img src={photo(b)} alt="" loading="lazy" /> : initials(b)}</span></span>
+              </li>
+            ))}
+          </ol>
+          </>))}
           </>) : (<>
           {/* Édition présente dans NOVA : le tableau et la poule sont dans le bloc NOVA au-dessus (pas de doublon) */}
           {!e.nova && (<>
@@ -419,4 +433,15 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
     .tdc-champ-n { font-size: 22px; }
     .tdc-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   }
+  /* Tirage d'une manche (édition à venir) */
+  .tdc-draw-note { margin: -4px 0 14px; font-size: 14px; color: var(--ink-soft); }
+  .tdc-draw { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+  .tdc-dm { display: grid; grid-template-columns: 34px 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .tdc-dm-n { font-weight: 800; color: var(--dc); font-size: 15px; }
+  .tdc-dm-p { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tdc-dm-p b { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tdc-dm-p.is-r { justify-content: flex-end; text-align: right; }
+  .tdc-dm .tdc-av { width: 36px; height: 36px; font-size: 13px; }
+  .tdc-dm-vs { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dc); border: 1px solid color-mix(in srgb, var(--dc) 40%, transparent); border-radius: 100px; padding: 4px 10px; white-space: nowrap; }
+  @media (max-width: 640px) { .tdc-dm { grid-template-columns: 24px 1fr; } .tdc-dm-vs { grid-column: 2; justify-self: start; order: 3; } .tdc-dm-p.is-r { grid-column: 2; justify-content: flex-end; flex-direction: row-reverse; } }
 </style>

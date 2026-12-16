@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | En-tête « cinéma » décliné sur les hubs Femmes, Mixte et Espoir 2026/2027 |
+| **Dernier push** | Tournoi des Champions 2027 : tirage de la Manche 1 affiché sous le plateau |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK, 6 456 pages |
+
+## 🟢 16/12/2026 (2) — Tournoi des Champions 2027 : tirage Manche 1
+- Nouveau champ `draws` dans `TdcEdition` (`src/data/palets/tournoi-champions.ts`) : `{ label, note?, matches: [idA, idB][] }[]`, affiché sous « Le plateau » d'une édition à venir (`tdc-draw`), avec photos et planche (impair = planche 1, pair = planche 2).
+- Manche 1 saisie depuis la capture NOVA de Marc (8 rencontres). Manches 2 et 3 : ajouter un objet dans `draws`.
 
 ## 🟢 16/12/2026 — En-tête « cinéma » sur Femmes, Mixte, Espoir
 - Même composant `CinemaHero` que le Masters, saison en cours seulement (remplace SeasonHero ; sélecteur de saison conservé, h1 = titre).

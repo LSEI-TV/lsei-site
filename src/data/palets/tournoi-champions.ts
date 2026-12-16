@@ -64,6 +64,8 @@ export interface TdcEdition {
   affiche?: string;
   /** plateau publié d'une édition À VENIR : les 16 qualifiés (ids), affichés avant les résultats */
   roster?: string[];
+  /** tirage des manches de poule d'une édition À VENIR (ids), affiché sous le plateau, dans l'ordre de passage */
+  draws?: { label: string; note?: string; matches: [string, string][] }[];
   /** vidéo YouTube du live (id) */
   video?: string;
   /** tournoi dans NOVA (slug de la vue publique nova.lsei.tv/live.html?t=<slug>) : toutes les parties, intégrées à la page */
@@ -95,6 +97,11 @@ export const editions: TdcEdition[] = [
     upcoming: true,
     affiche: '/tournoi-des-champions/2027/affiche%202027.jpg',
     roster: ['adrien-morel', 'anthony-palluet', 'benoit-dufil', 'cyrille-jouault', 'elody-guillot', 'eric-jeusset', 'gwendal-maine', 'helena-fromont', 'jean-francois-chasse', 'jean-marc-toutirais', 'kevin-lenoble', 'louhenvel-adam', 'maxence-morio', 'nathan-rehel', 'sebastien-brochard', 'sylvain-pechot'],
+    draws: [{
+      label: 'Manche 1',
+      note: 'Planche 1 : rencontres 1, 3, 5, 7 · Planche 2 : rencontres 2, 4, 6, 8, dans l\'ordre de la liste.',
+      matches: [['louhenvel-adam', 'eric-jeusset'], ['gwendal-maine', 'nathan-rehel'], ['jean-francois-chasse', 'maxence-morio'], ['elody-guillot', 'anthony-palluet'], ['jean-marc-toutirais', 'sebastien-brochard'], ['benoit-dufil', 'sylvain-pechot'], ['adrien-morel', 'kevin-lenoble'], ['cyrille-jouault', 'helena-fromont']],
+    }],
     pool: [],
     quarters: [],
     semis: [],
