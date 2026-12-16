@@ -95,6 +95,7 @@ export const editions: TdcEdition[] = [
     color: '#1F62C9',
     date: '2027-01-02',
     upcoming: true,
+    nova: 'tournoi-des-champions-2027',   // 16/12/2026 : scores en direct depuis NOVA (remplace le tirage recopié à la main)
     affiche: '/tournoi-des-champions/2027/affiche%202027.jpg',
     roster: ['adrien-morel', 'anthony-palluet', 'benoit-dufil', 'cyrille-jouault', 'elody-guillot', 'eric-jeusset', 'gwendal-maine', 'helena-fromont', 'jean-francois-chasse', 'jean-marc-toutirais', 'kevin-lenoble', 'louhenvel-adam', 'maxence-morio', 'nathan-rehel', 'sebastien-brochard', 'sylvain-pechot'],
     draws: [{

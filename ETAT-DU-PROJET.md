@@ -4,11 +4,16 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-15 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-16 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Tournoi des Champions 2027 : tirage de la Manche 1 affiché sous le plateau |
+| **Dernier push** | Tournoi des Champions 2027 : scores en direct via NOVA |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK, 6 456 pages |
+| **Build local** | non relancé (changement d’une donnée + une condition ; build par GitHub Actions) |
+
+## 🟢 16/12/2026 (3) — Tournoi des Champions 2027 : scores en direct (NOVA)
+- `nova: 'tournoi-des-champions-2027'` sur l'édition 2027 (`src/data/palets/tournoi-champions.ts`) : la page affiche le cadre NOVA en direct (composant `NovaLive`, maj toutes les 10 s), comme 2026.
+- `src/pages/palets/tournoi-des-champions.astro` : le tirage recopié à la main (`draws`) n'est plus affiché quand l'édition a `nova` (anti-doublon). Plus besoin d'ajouter les manches 2 et 3 à la main.
+- Tournoi public dans NOVA (v355 le même jour : noms cliquables, « À suivre » complet).
 
 ## 🟢 16/12/2026 (2) — Tournoi des Champions 2027 : tirage Manche 1
 - Nouveau champ `draws` dans `TdcEdition` (`src/data/palets/tournoi-champions.ts`) : `{ label, note?, matches: [idA, idB][] }[]`, affiché sous « Le plateau » d'une édition à venir (`tdc-draw`), avec photos et planche (impair = planche 1, pair = planche 2).

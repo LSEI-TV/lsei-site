@@ -166,7 +166,7 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
             })}
           </div>
           </>)}
-          {e.draws?.map((dr) => (<>
+          {!e.nova && e.draws?.map((dr) => (<>
           <h3 class="tdc-h3">Le tirage <small>{dr.label}</small></h3>
           {dr.note && <p class="tdc-draw-note">{dr.note}</p>}
           <ol class="tdc-draw">
