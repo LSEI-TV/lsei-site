@@ -216,3 +216,73 @@ export function careerOf(id: string) {
     finals: editions.filter((e) => e.final && (e.final.win === id || e.final.lose === id)).length,
   };
 }
+
+// ─── FICHES JOUEURS (/palets/joueur/<id>/) ────────────────────────────────────
+/** Tous les joueurs passés par le tournoi (poules jouées + plateaux publiés). */
+export function allPlayerIds(): string[] {
+  const ids = new Set<string>();
+  for (const e of editions) { e.pool.forEach((r) => ids.add(r.id)); e.roster?.forEach((id) => ids.add(id)); }
+  return [...ids].filter((id) => players[id]);
+}
+
+export const playerUrl = (id: string) => `/palets/joueur/${id}/`;
+
+/** Profondeur atteinte dans une édition jouée : 1 poule, 2 quart, 3 demi, 4 finaliste, 5 champion. */
+function depthOf(e: TdcEdition, id: string) {
+  if (e.final?.win === id) return 5;
+  if (e.final?.lose === id) return 4;
+  if (e.semis.some((m) => m.lose === id)) return 3;
+  if (e.quarters.some((m) => m.lose === id)) return 2;
+  return 1;
+}
+const DEPTH = [
+  '', { short: 'Poule', long: 'Phase de poule', epi: 'Participant' },
+  { short: 'Quart', long: 'Quart de finale', epi: 'Quart de finaliste' },
+  { short: 'Demi', long: 'Demi-finale', epi: 'Demi-finaliste' },
+  { short: 'Finale', long: 'Finaliste', epi: 'Finaliste' },
+  { short: 'Champion', long: 'Champion', epi: 'Champion' },
+] as const;
+
+/** Bilan complet d'un joueur, pour sa fiche. */
+export function playerRecord(id: string) {
+  const played = editions.filter((e) => e.final && e.pool.some((r) => r.id === id));
+  const runs = played.map((e) => {
+    const pos = e.pool.findIndex((r) => r.id === id) + 1;
+    const row = e.pool[pos - 1];
+    const depth = depthOf(e, id);
+    const ko = [
+      ...e.quarters.map((m) => ({ round: 'Quart de finale', m })),
+      ...e.semis.map((m) => ({ round: 'Demi-finale', m })),
+      ...(e.final ? [{ round: 'Finale', m: e.final }] : []),
+    ].filter(({ m }) => m.win === id || m.lose === id)
+      .map(({ round, m }) => {
+        const won = m.win === id;
+        return { round, won, opp: won ? m.lose : m.win, me: won ? m.sw : m.sl, them: won ? m.sl : m.sw };
+      });
+    return { year: e.year, color: e.color, video: e.video, pos, w: row.w, ga: row.ga, depth, stage: DEPTH[depth] as { short: string; long: string; epi: string }, ko };
+  });
+  const best = runs.reduce<(typeof runs)[number] | null>((b, r) => (!b || r.depth > b.depth || (r.depth === b.depth && r.year > b.year) ? r : b), null);
+  const titles = runs.filter((r) => r.depth === 5).map((r) => r.year);
+  // Face à face (phases finales), cumulé par adversaire.
+  const h2h = new Map<string, { w: number; l: number }>();
+  for (const r of runs) for (const k of r.ko) {
+    const x = h2h.get(k.opp) ?? { w: 0, l: 0 };
+    k.won ? x.w++ : x.l++;
+    h2h.set(k.opp, x);
+  }
+  // Prochaine édition (à venir) où il est qualifié + son dernier tirage connu.
+  const next = editions.find((e) => (e.upcoming || !e.final) && e.roster?.includes(id));
+  let nextMatch: { label: string; opp: string; planche: number } | null = null;
+  if (next?.draws) for (const dr of next.draws) dr.matches.forEach(([a, b], k) => {
+    if (a === id || b === id) nextMatch = { label: dr.label, opp: a === id ? b : a, planche: k % 2 === 0 ? 1 : 2 };
+  });
+  return {
+    runs: [...runs].sort((a, b) => b.year - a.year),
+    played: runs.length,
+    wins: runs.reduce((s, r) => s + r.w + r.ko.filter((k) => k.won).length, 0),
+    ga: runs.reduce((s, r) => s + r.ga, 0),
+    best, titles,
+    h2h: [...h2h.entries()].map(([opp, v]) => ({ opp, ...v })).sort((a, b) => b.w + b.l - (a.w + a.l) || b.w - a.w),
+    next: next ? { year: next.year, date: next.date, color: next.color, match: nextMatch as { label: string; opp: string; planche: number } | null } : null,
+  };
+}

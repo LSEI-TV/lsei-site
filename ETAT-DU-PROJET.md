@@ -6,9 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-16 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Tournoi des Champions 2027 : scores en direct via NOVA |
+| **Dernier push** | Palets : fiches joueurs (28 joueurs du Tournoi des Champions) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | non relancé (changement d’une donnée + une condition ; build par GitHub Actions) |
+| **Build local** | OK (28 pages /palets/joueur/ générées, vérifiées desktop + mobile) |
+
+## 🟢 16/12/2026 (4) — Palets : fiches joueurs
+- Nouvelle page `src/pages/palets/joueur/[id].astro` → `/palets/joueur/<id>/`, une par joueur passé par le Tournoi des Champions (poules jouées + plateaux publiés : 28). Style sombre « broadcast » comme les fiches billard, or du palet (`--c-palets`).
+- Contenu : en-tête (photo détourée, club, épithète = meilleur résultat/titres, chiffres clés), prochain match (édition à venir + son dernier tirage `draws`), parcours par édition (rang de poule, jauge, scores des phases finales, vidéo), face à face en phases finales.
+- Données : `playerRecord(id)`, `allPlayerIds()`, `playerUrl(id)` ajoutés dans `src/data/palets/tournoi-champions.ts` (tout est calculé depuis `editions`, rien à saisir en plus).
+- Page Tournoi des Champions : cartes joueurs, classement de poule et tirage pointent vers les fiches.
+- Évolution possible : enrichir avec les parties de poule NOVA (bilan contre chaque adversaire).
 
 ## 🟢 16/12/2026 (3) — Tournoi des Champions 2027 : scores en direct (NOVA)
 - `nova: 'tournoi-des-champions-2027'` sur l'édition 2027 (`src/data/palets/tournoi-champions.ts`) : la page affiche le cadre NOVA en direct (composant `NovaLive`, maj toutes les 10 s), comme 2026.

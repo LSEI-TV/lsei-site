@@ -1,0 +1,196 @@
+---
+// FICHE JOUEUR PALET — une page par joueur passé par le Tournoi des Champions
+// (poules jouées + plateaux publiés). Données : src/data/palets/tournoi-champions.ts
+// (playerRecord). Style sombre « broadcast » comme les fiches billard, or du palet.
+import Base from '../../../layouts/Base.astro';
+import { getDiscipline } from '../../../data/site';
+import { players, playerName, playerRecord, allPlayerIds, playerUrl } from '../../../data/palets/tournoi-champions';
+import { assetExists, assetUrl } from '../../../lib/publicAssets';
+
+export function getStaticPaths() {
+  return allPlayerIds().map((id) => ({ params: { id } }));
+}
+
+const { id } = Astro.params as { id: string };
+const p = players[id];
+const r = playerRecord(id);
+const d = getDiscipline('palets');
+
+const photo = (pid: string) => {
+  const src = `/tournoi-des-champions/joueurs/${pid}.webp`;
+  return assetExists(src) ? assetUrl(src) : null;
+};
+const initials = (pid: string) => { const x = players[pid]; return x ? `${x.first[0]}${x.last[0]}` : '?'; };
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+const fmtDate = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+const img = photo(id);
+const name = playerName(id);
+
+const epithet = r.titles.length > 1
+  ? `${r.titles.length} fois champion du Tournoi des Champions (${[...r.titles].sort().join(', ')})`
+  : r.titles.length === 1
+    ? `Champion du Tournoi des Champions ${r.titles[0]}`
+    : r.best
+      ? `${r.best.stage.epi} du Tournoi des Champions ${r.best.year}`
+      : r.next ? `Qualifié pour le Tournoi des Champions ${r.next.year}` : 'Joueur du Tournoi des Champions';
+const bestShort = !r.best ? '—' : ({ 5: 'Titre', 4: 'Finale', 3: '½', 2: '¼', 1: 'Poule' } as Record<number, string>)[r.best.depth];
+const nextOpp = r.next?.match?.opp;
+const desc = `${name}${p.club ? ` (${p.club})` : ''}, joueur de palet : ${epithet.charAt(0).toLowerCase() + epithet.slice(1)}. Parcours, résultats et face à face au Tournoi des Champions sur LSEI.`;
+---
+<Base title={`${name} — Palets`} description={desc} active="disciplines" image={img ? img.replace(/\?.*$/, '') : undefined}>
+  <section class="pf-hero" style={`--g:${d.colorVar}`}>
+    <div class="pf-big" aria-hidden="true">PALETS</div>
+    {img && <img class="pf-ph" src={img} alt={name} loading="eager" fetchpriority="high" />}
+    <div class="wrap pf-txt">
+      <nav class="pf-crumb"><a href="/disciplines/palets">Palets</a><span aria-hidden="true">/</span><a href="/palets/tournoi-des-champions">Tournoi des Champions</a><span aria-hidden="true">/</span>{name}</nav>
+      <h1 class="pf-name"><span class="pf-first">{p.first}</span><span class="pf-last">{p.last}</span></h1>
+      <p class="pf-epi">{epithet}</p>
+      <div class="pf-chips">
+        {p.club && <span class="pf-chip">Club : {p.club}</span>}
+        {r.next && <span class="pf-chip">Qualifié {r.next.year}</span>}
+      </div>
+      <div class="pf-kpis">
+        <div><b>{r.played + (r.next ? 1 : 0)}</b><span>Participation{r.played + (r.next ? 1 : 0) > 1 ? 's' : ''}</span></div>
+        <div><b class="g">{bestShort}</b><span>Meilleur résultat</span></div>
+        <div><b>{r.wins}</b><span>Victoire{r.wins > 1 ? 's' : ''}</span></div>
+        {r.played > 0 && <div><b>{signed(r.ga)}</b><span>Goal average poule</span></div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-body" style={`--g:${d.colorVar}`}>
+    <div class="wrap pf-grid">
+      {r.next && (
+        <div class="pf-card pf-next">
+          <div class="pf-pl">
+            <span class="pf-av">{img ? <img src={img} alt="" /> : initials(id)}</span>
+            <div><div class="pf-k">Tournoi des Champions {r.next.year}</div><div class="pf-d">{name}</div></div>
+          </div>
+          <div class="pf-vs">
+            <span class="pf-k">{r.next.match ? `${r.next.match.label} · Planche ${r.next.match.planche}` : 'Prochain rendez-vous'}</span>
+            <b>VS</b>
+            <span class="pf-k">{fmtDate(r.next.date)}</span>
+          </div>
+          {nextOpp ? (
+            <a class="pf-pl is-r" href={playerUrl(nextOpp)}>
+              <span class="pf-av">{photo(nextOpp) ? <img src={photo(nextOpp)} alt="" loading="lazy" /> : initials(nextOpp)}</span>
+              <div><div class="pf-k">{players[nextOpp]?.club ?? 'Adversaire'}</div><div class="pf-d">{playerName(nextOpp)}</div></div>
+            </a>
+          ) : (
+            <a class="pf-pl is-r pf-tbd" href={`/palets/tournoi-des-champions#edition-${r.next.year}`}><div><div class="pf-k">Adversaire</div><div class="pf-d">Tirage à venir</div></div></a>
+          )}
+        </div>
+      )}
+
+      <div class="pf-card">
+        <h2 class="pf-h">Parcours <small>Tournoi des Champions</small></h2>
+        {r.runs.length === 0 ? (
+          <p class="pf-empty">Première participation en {r.next?.year}. Son parcours s'affichera ici après le tournoi.</p>
+        ) : r.runs.map((run) => (
+          <div class="pf-ed">
+            <div class="pf-yr">{run.year}</div>
+            <div>
+              <div class="pf-res"><span style={`background:${run.depth === 5 ? 'var(--g)' : run.color}`}>{run.stage.short}</span>{run.pos}<sup>e</sup> de poule · {run.w} victoire{run.w > 1 ? 's' : ''} · goal average {signed(run.ga)}</div>
+              <div class="pf-path" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i class={run.depth >= n ? 'on' : ''} />)}</div>
+              {run.ko.map((k) => (
+                <div class="pf-m">{k.round} contre <a href={playerUrl(k.opp)}>{playerName(k.opp)}</a><b class={k.won ? 'w' : 'l'}>{k.me} - {k.them}</b></div>
+              ))}
+              {run.video && <a class="pf-vid" href={`/replay/${run.video}/`}><img src={`https://i.ytimg.com/vi/${run.video}/mqdefault.jpg`} alt="" loading="lazy" /><span><small>À revoir</small>Tournoi des Champions {run.year}, le direct intégral</span></a>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="pf-card pf-opp">
+        <h2 class="pf-h">Face à face <small>phases finales</small></h2>
+        {r.h2h.length === 0 ? (
+          <p class="pf-empty">{r.played ? 'Pas encore de phase finale disputée.' : 'Aucune rencontre de phase finale pour le moment.'}</p>
+        ) : r.h2h.map((o) => (
+          <a class="pf-row" href={playerUrl(o.opp)}>
+            <span class="pf-av sm">{photo(o.opp) ? <img src={photo(o.opp)} alt="" loading="lazy" /> : initials(o.opp)}</span>
+            <span class="pf-n">{playerName(o.opp)}</span>
+            {o.w > 0 && <span class="pf-s w">{o.w} V</span>}
+            {o.l > 0 && <span class="pf-s l">{o.l} D</span>}
+          </a>
+        ))}
+        <a class="pf-back" href="/palets/tournoi-des-champions">Voir le Tournoi des Champions</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pf-hero { position: relative; overflow: hidden; color: #fff; min-height: 440px; background: radial-gradient(70% 140% at 80% 0%, color-mix(in srgb, var(--g) 38%, #0A0E1A) 0%, #0A0E1A 66%), #0A0E1A; }
+  .pf-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--g); z-index: 2; }
+  .pf-big { position: absolute; right: -20px; bottom: -60px; font-family: var(--display); font-weight: 700; font-size: 340px; line-height: 1; color: color-mix(in srgb, var(--g) 7%, transparent); pointer-events: none; }
+  .pf-ph { position: absolute; right: max(40px, calc((100% - 1200px) / 2 + 40px)); bottom: 0; width: 340px; height: 425px; object-fit: cover; object-position: top; -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent); }
+  .pf-txt { position: relative; padding-top: 50px; padding-bottom: 50px; }
+  .pf-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .pf-crumb a { color: var(--g); text-decoration: none; }
+  .pf-name { margin: 26px 0 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; color: #fff; }
+  .pf-first { display: block; font-size: 30px; line-height: 1; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+  .pf-last { display: block; font-size: clamp(56px, 8vw, 92px); line-height: .9; margin-top: 4px; max-width: 640px; }
+  .pf-epi { margin: 14px 0 0; font-size: 17px; color: var(--g); font-weight: 700; max-width: 640px; }
+  .pf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+  .pf-chip { padding: 6px 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .pf-kpis { display: flex; flex-wrap: wrap; gap: 20px 34px; margin-top: 30px; }
+  .pf-kpis div { display: flex; flex-direction: column; }
+  .pf-kpis b { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; }
+  .pf-kpis b.g { color: var(--g); }
+  .pf-kpis span, .pf-k { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .pf-kpis span { margin-top: 4px; }
+
+  .pf-body { background: #0A0E1A; color: #fff; padding: 40px 0 64px; }
+  .pf-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
+  .pf-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 22px 24px; }
+  .pf-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 22px; margin: 0 0 16px; display: flex; align-items: baseline; gap: 10px; color: #fff; }
+  .pf-h small { font-family: var(--sans, inherit); font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--g); }
+  .pf-empty { color: rgba(255,255,255,.65); margin: 0; line-height: 1.5; text-align: left; }
+
+  .pf-next { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; background: linear-gradient(90deg, color-mix(in srgb, var(--g) 18%, transparent), rgba(255,255,255,.03)); border-color: color-mix(in srgb, var(--g) 45%, transparent); }
+  .pf-pl { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; min-width: 0; }
+  .pf-pl.is-r { flex-direction: row-reverse; text-align: right; }
+  .pf-d { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 24px; line-height: 1; margin-top: 2px; }
+  a.pf-pl:hover .pf-d { color: var(--g); }
+  .pf-av { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 2px solid var(--g); display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--g) 25%, #0A0E1A); }
+  .pf-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pf-av.sm { width: 40px; height: 40px; border-width: 0; font-size: 13px; }
+  .pf-vs { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .pf-vs b { font-family: var(--display); font-size: 30px; color: var(--g); }
+
+  .pf-ed { display: grid; grid-template-columns: 70px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .pf-ed:first-of-type { border-top: 0; padding-top: 0; }
+  .pf-yr { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
+  .pf-res { font-weight: 800; font-size: 15px; }
+  .pf-res span { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; color: #fff; }
+  .pf-path { display: flex; gap: 6px; margin: 8px 0 4px; }
+  .pf-path i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); }
+  .pf-path i.on { background: var(--g); }
+  .pf-m { display: flex; gap: 6px; font-size: 14px; color: rgba(255,255,255,.75); margin-top: 6px; }
+  .pf-m a { color: #fff; text-decoration: none; font-weight: 700; }
+  .pf-m a:hover { color: var(--g); }
+  .pf-m b { margin-left: auto; font-family: var(--display); font-size: 16px; }
+  .w { color: #4ade80; } .l { color: #f87171; }
+  .pf-vid { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; margin-top: 14px; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pf-vid img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+  .pf-vid small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .pf-vid:hover span { color: var(--g); }
+
+  .pf-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); color: #fff; text-decoration: none; }
+  .pf-row:first-of-type { border-top: 0; }
+  .pf-row:hover .pf-n { color: var(--g); }
+  .pf-n { flex: 1; font-weight: 700; }
+  .pf-s { font-family: var(--display); font-size: 17px; }
+  .pf-back { display: inline-block; margin-top: 18px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--g); text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .pf-hero { min-height: 0; display: flex; flex-direction: column; padding-top: 24px; }
+    .pf-ph { position: relative; display: block; right: auto; margin: 0 auto -1px; width: 260px; height: 320px; }
+    .pf-txt { padding-top: 0; padding-bottom: 36px; }
+    .pf-hero .pf-crumb { margin-top: 0; }
+    .pf-big { font-size: 180px; bottom: auto; top: 120px; }
+    .pf-grid { grid-template-columns: 1fr; }
+    .pf-next { grid-template-columns: 1fr; text-align: center; }
+    .pf-pl, .pf-pl.is-r { flex-direction: column; text-align: center; }
+  }
+</style>

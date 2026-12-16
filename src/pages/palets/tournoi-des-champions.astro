@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import LiveNow from '../../components/LiveNow.astro';
 import { getDiscipline } from '../../data/site';
-import { editions, players, playerName, careerOf, QUALIFIED, ORGANIZER, type TdcEdition, type TdcMatch } from '../../data/palets/tournoi-champions';
+import { editions, players, playerName, careerOf, playerUrl, QUALIFIED, ORGANIZER, type TdcEdition, type TdcMatch } from '../../data/palets/tournoi-champions';
 import { assetExists, assetUrl } from '../../lib/publicAssets';
 import NovaLive from '../../components/NovaLive.astro';
 
@@ -155,13 +155,13 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
             {e.roster.map((id) => {
               const img = photo(id);
               return (
-                <div class="tdc-pl">
+                <a class="tdc-pl" href={playerUrl(id)}>
                   <div class="tdc-pl-img">{img ? <img src={img} alt={playerName(id)} loading="lazy" /> : <span class="tdc-ini">{initials(id)}</span>}</div>
                   <div class="tdc-pl-body">
                     <b>{players[id]?.first} <span>{players[id]?.last}</span></b>
                     <small>{club(id)}</small>
                   </div>
-                </div>
+                </a>
               );
             })}
           </div>
@@ -173,9 +173,9 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
             {dr.matches.map(([a, b], k) => (
               <li class="tdc-dm">
                 <span class="tdc-dm-n">{k + 1}</span>
-                <span class="tdc-dm-p"><span class="tdc-av">{photo(a) ? <img src={photo(a)} alt="" loading="lazy" /> : initials(a)}</span><b>{playerName(a)}</b></span>
+                <span class="tdc-dm-p"><span class="tdc-av">{photo(a) ? <img src={photo(a)} alt="" loading="lazy" /> : initials(a)}</span><a class="tdc-plink" href={playerUrl(a)}><b>{playerName(a)}</b></a></span>
                 <span class="tdc-dm-vs">{k % 2 === 0 ? 'Planche 1' : 'Planche 2'}</span>
-                <span class="tdc-dm-p is-r"><b>{playerName(b)}</b><span class="tdc-av">{photo(b) ? <img src={photo(b)} alt="" loading="lazy" /> : initials(b)}</span></span>
+                <span class="tdc-dm-p is-r"><a class="tdc-plink" href={playerUrl(b)}><b>{playerName(b)}</b></a><span class="tdc-av">{photo(b) ? <img src={photo(b)} alt="" loading="lazy" /> : initials(b)}</span></span>
               </li>
             ))}
           </ol>
@@ -212,7 +212,7 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
                     {e.pool.map((r, k) => (
                       <tr class={k < QUALIFIED ? 'q' : ''}>
                         <td>{k + 1}</td>
-                        <td><b>{playerName(r.id)}</b><small>{club(r.id)}</small></td>
+                        <td><a class="tdc-plink" href={playerUrl(r.id)}><b>{playerName(r.id)}</b></a><small>{club(r.id)}</small></td>
                         <td>{r.w}</td>
                         <td>{signed(r.ga)}</td>
                       </tr>
@@ -236,7 +236,7 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
               const c = careerOf(id);
               const img = photo(id);
               return (
-                <div class={`tdc-pl s-${stage.cls}`}>
+                <a class={`tdc-pl s-${stage.cls}`} href={playerUrl(id)}>
                   <div class="tdc-pl-img">{img ? <img src={img} alt={playerName(id)} loading="lazy" /> : <span class="tdc-ini">{initials(id)}</span>}</div>
                   <div class="tdc-pl-body">
                     <span class="tdc-badge">{stage.label}</span>
@@ -244,7 +244,7 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
                     <small>{club(id)}</small>
                     {c.played > 1 && <small class="tdc-pl-c">{c.played} participations{c.titles > 0 ? ` · ${c.titles} titre${c.titles > 1 ? 's' : ''}` : ''}</small>}
                   </div>
-                </div>
+                </a>
               );
             })}
           </div>
@@ -384,6 +384,10 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
   .tdc-group figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
 
   .tdc-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .tdc-plink { color: inherit; text-decoration: none; }
+  .tdc-plink:hover b { color: var(--dc); }
+  a.tdc-pl { text-decoration: none; color: inherit; transition: transform .2s, border-color .2s; }
+  a.tdc-pl:hover { transform: translateY(-3px); border-color: var(--dc); }
   .tdc-pl { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
   .tdc-pl-img { aspect-ratio: 4 / 5; background: linear-gradient(160deg, color-mix(in srgb, var(--dc) 60%, #0A0E1A), #0A0E1A); display: grid; place-items: center; }
   .tdc-pl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
