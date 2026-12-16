@@ -6,9 +6,12 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-16 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Palets : fiches joueurs (28 joueurs du Tournoi des Champions) |
+| **Dernier push** | Page Palets : bloc « Les joueurs du Tournoi des Champions » (liens vers les fiches) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (28 pages /palets/joueur/ générées, vérifiées desktop + mobile) |
+| **Build local** | OK (bloc vérifié sur /disciplines/palets/, 28 liens) |
+
+## 🟢 16/12/2026 (5) — Page Palets : bloc des joueurs
+- `src/pages/disciplines/[slug]/[...page].astro` : pour `palets` seulement, bloc « Les joueurs du Tournoi des Champions » sous le bandeau du tournoi (page 1) : 28 vignettes rondes → `/palets/joueur/<id>/`. Ordre : titrés (cercle or), puis meilleur parcours, puis participations, puis nom. Styles `.pp-*`.
 
 ## 🟢 16/12/2026 (4) — Palets : fiches joueurs
 - Nouvelle page `src/pages/palets/joueur/[id].astro` → `/palets/joueur/<id>/`, une par joueur passé par le Tournoi des Champions (poules jouées + plateaux publiés : 28). Style sombre « broadcast » comme les fiches billard, or du palet (`--c-palets`).

@@ -15,7 +15,7 @@ import { clubForDiscipline } from '../../../data/clubs';
 import SportIcon from '../../../components/SportIcon.astro';
 import { parseProgTitle } from '../../../lib/programmeTitle';
 import { niceCase } from '../../../lib/niceTitle';
-import { latestChampion } from '../../../data/palets/tournoi-champions';
+import { latestChampion, allPlayerIds, playerRecord, playerName, playerUrl, players as tdcPlayers } from '../../../data/palets/tournoi-champions';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const routes = [];
@@ -58,6 +58,15 @@ const seoTitle = seo ? `${seo.what} : ${nVid} replay${nVid > 1 ? 's' : ''} (${se
 const seoDesc = seo ? `${nVid} vidéo${nVid > 1 ? 's' : ''} à revoir gratuitement sur LSEI : ${seo.extra}. ${disc.blurb}` : disc.blurb;
 // Bandeau « Tournoi des Champions » : vainqueur de la dernière édition.
 const featChamp = disc.slug === 'palets' ? latestChampion() : null;
+// Palets : vignettes des joueurs (fiches /palets/joueur/), titrés puis meilleurs parcours d'abord.
+const paletPlayers = disc.slug === 'palets'
+  ? allPlayerIds().map((id) => {
+      const r = playerRecord(id);
+      const photo = `/tournoi-des-champions/joueurs/${id}.webp`;
+      return { id, name: playerName(id), first: tdcPlayers[id].first, last: tdcPlayers[id].last, club: tdcPlayers[id].club, photo: assetExists(photo) ? photo : null,
+        score: r.titles.length * 100 + (r.best?.depth ?? 0) * 10 + r.played, champ: r.titles.length > 0 };
+    }).sort((a, b) => b.score - a.score || a.last.localeCompare(b.last, 'fr'))
+  : [];
 
 const seasonCounts = await getSeasonCounts(disc.slug);
 const seasonOptions = [
@@ -150,6 +159,27 @@ const categoryOptions = [
               </div>
               <span class="sb-cta">{disc.feature.cta}</span>
             </a>
+          </div>
+        </section>
+      )}
+
+      {paletPlayers.length > 0 && page.currentPage === 1 && (
+        <section class="section" style="padding-bottom:0">
+          <div class="wrap">
+            <div class="pp-box" style={`--dc:${disc.colorVar}`}>
+              <div class="pp-head">
+                <div><div class="sb-kick">Fiches joueurs</div><div class="pp-t">Les joueurs du Tournoi des Champions</div></div>
+                <span class="pp-n">{paletPlayers.length} fiches</span>
+              </div>
+              <div class="pp-list">
+                {paletPlayers.map((pl) => (
+                  <a class={`pp-pl${pl.champ ? ' is-champ' : ''}`} href={playerUrl(pl.id)} title={pl.name}>
+                    <span class="pp-av">{pl.photo ? <img src={pl.photo} alt="" loading="lazy" /> : `${pl.first[0]}${pl.last[0]}`}</span>
+                    <span class="pp-nm">{pl.first}<b>{pl.last}</b></span>
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -257,4 +287,18 @@ const categoryOptions = [
     .dh-hero-in { grid-template-columns: 1fr; gap: 26px; padding-top: 34px; padding-bottom: 32px; }
     .dh-last-t { font-size: 17px; }
   }
+  .pp-box { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--dc); border-radius: 14px; padding: 20px 22px; }
+  .pp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+  .pp-t { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 22px; line-height: 1.1; color: var(--ink); }
+  .pp-n { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dc); white-space: nowrap; }
+  .pp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+  .pp-pl { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); text-align: center; }
+  .pp-av { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-weight: 800; border: 2px solid var(--line); background: color-mix(in srgb, var(--dc) 25%, #0A0E1A); color: #fff; transition: transform .2s, border-color .2s; }
+  .pp-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pp-pl.is-champ .pp-av { border-color: var(--dc); }
+  .pp-pl:hover .pp-av { transform: translateY(-3px); border-color: var(--dc); }
+  .pp-nm { font-size: 12px; line-height: 1.2; color: var(--ink-soft); }
+  .pp-nm b { display: block; font-size: 13px; color: var(--ink); text-transform: uppercase; }
+  .pp-pl:hover .pp-nm b { color: var(--dc); }
+  @media (max-width: 640px) { .pp-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pp-av { width: 56px; height: 56px; } .pp-t { font-size: 18px; } }
 </style>
