@@ -1,128 +1,128 @@
 {
-  "updated": "2026-12-15T15:56:21.590Z",
+  "updated": "2026-12-16T03:50:59.645Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/classement",
   "pool": "Poule B",
   "rows": [
     {
       "slug": "rennes",
       "rank": 1,
-      "pts": 24,
-      "played": 14,
-      "w": 10,
+      "pts": 26,
+      "played": 15,
+      "w": 11,
       "l": 4,
-      "pf": 1197,
-      "pa": 1094,
-      "diff": 103
+      "pf": 1289,
+      "pa": 1179,
+      "diff": 110
     },
     {
       "slug": "challans",
       "rank": 2,
-      "pts": 24,
-      "played": 14,
-      "w": 10,
+      "pts": 26,
+      "played": 15,
+      "w": 11,
       "l": 4,
-      "pf": 1245,
-      "pa": 1064,
-      "diff": 181
-    },
-    {
-      "slug": "sables",
-      "rank": 3,
-      "pts": 23,
-      "played": 14,
-      "w": 9,
-      "l": 5,
-      "pf": 1141,
-      "pa": 1075,
-      "diff": 66
-    },
-    {
-      "slug": "vitre",
-      "rank": 4,
-      "pts": 23,
-      "played": 14,
-      "w": 9,
-      "l": 5,
-      "pf": 1084,
-      "pa": 1057,
-      "diff": 27
+      "pf": 1348,
+      "pa": 1146,
+      "diff": 202
     },
     {
       "slug": "fougeres",
-      "rank": 5,
-      "pts": 22,
-      "played": 14,
-      "w": 8,
+      "rank": 3,
+      "pts": 24,
+      "played": 15,
+      "w": 9,
       "l": 6,
-      "pf": 1013,
-      "pa": 1066,
-      "diff": -53
+      "pf": 1082,
+      "pa": 1133,
+      "diff": -51
+    },
+    {
+      "slug": "sables",
+      "rank": 4,
+      "pts": 24,
+      "played": 15,
+      "w": 9,
+      "l": 6,
+      "pf": 1223,
+      "pa": 1178,
+      "diff": 45
+    },
+    {
+      "slug": "vitre",
+      "rank": 5,
+      "pts": 24,
+      "played": 15,
+      "w": 9,
+      "l": 6,
+      "pf": 1159,
+      "pa": 1134,
+      "diff": 25
     },
     {
       "slug": "angers",
       "rank": 6,
-      "pts": 22,
-      "played": 14,
+      "pts": 23,
+      "played": 15,
       "w": 8,
-      "l": 6,
-      "pf": 1027,
-      "pa": 1036,
-      "diff": -9
+      "l": 7,
+      "pf": 1094,
+      "pa": 1105,
+      "diff": -11
     },
     {
       "slug": "lorient",
       "rank": 7,
-      "pts": 21,
-      "played": 14,
-      "w": 7,
+      "pts": 23,
+      "played": 15,
+      "w": 8,
       "l": 7,
-      "pf": 1044,
-      "pa": 1077,
-      "diff": -33
+      "pf": 1121,
+      "pa": 1152,
+      "diff": -31
     },
     {
       "slug": "toulouse",
       "rank": 8,
-      "pts": 20,
-      "played": 13,
-      "w": 7,
+      "pts": 22,
+      "played": 14,
+      "w": 8,
       "l": 6,
-      "pf": 1060,
-      "pa": 1074,
-      "diff": -14
+      "pf": 1140,
+      "pa": 1137,
+      "diff": 3
     },
     {
       "slug": "bordeaux",
       "rank": 9,
-      "pts": 19,
-      "played": 14,
-      "w": 5,
+      "pts": 21,
+      "played": 15,
+      "w": 6,
       "l": 9,
-      "pf": 1061,
-      "pa": 1087,
-      "diff": -26
-    },
-    {
-      "slug": "tarbes",
-      "rank": 10,
-      "pts": 19,
-      "played": 14,
-      "w": 5,
-      "l": 9,
-      "pf": 1088,
-      "pa": 1120,
-      "diff": -32
+      "pf": 1148,
+      "pa": 1156,
+      "diff": -8
     },
     {
       "slug": "tours",
-      "rank": 11,
-      "pts": 19,
-      "played": 14,
+      "rank": 10,
+      "pts": 20,
+      "played": 15,
       "w": 5,
-      "l": 9,
-      "pf": 1098,
-      "pa": 1092,
-      "diff": 6
+      "l": 10,
+      "pf": 1167,
+      "pa": 1179,
+      "diff": -12
+    },
+    {
+      "slug": "tarbes",
+      "rank": 11,
+      "pts": 20,
+      "played": 15,
+      "w": 5,
+      "l": 10,
+      "pf": 1151,
+      "pa": 1200,
+      "diff": -49
     },
     {
       "slug": "chartres",
@@ -138,13 +138,13 @@
     {
       "slug": "laval",
       "rank": 13,
-      "pts": 15,
-      "played": 13,
+      "pts": 16,
+      "played": 14,
       "w": 2,
-      "l": 11,
-      "pf": 959,
-      "pa": 1077,
-      "diff": -118
+      "l": 12,
+      "pf": 1044,
+      "pa": 1169,
+      "diff": -125
     }
   ]
 }

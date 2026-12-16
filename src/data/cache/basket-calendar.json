@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T15:56:22.339Z",
+  "updated": "2026-12-16T03:51:00.335Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/calendrier",
   "pool": "Poule B",
   "matches": [
@@ -727,36 +727,48 @@
       "date": "2026-12-15",
       "homeSlug": "bordeaux",
       "awaySlug": "tours",
+      "homeScore": 84,
+      "awayScore": 67,
       "journee": 16
     },
     {
       "date": "2026-12-15",
       "homeSlug": "sables",
       "awaySlug": "challans",
+      "homeScore": 82,
+      "awayScore": 103,
       "journee": 16
     },
     {
       "date": "2026-12-15",
       "homeSlug": "fougeres",
       "awaySlug": "angers",
+      "homeScore": 69,
+      "awayScore": 67,
       "journee": 16
     },
     {
       "date": "2026-12-15",
       "homeSlug": "toulouse",
       "awaySlug": "tarbes",
+      "homeScore": 80,
+      "awayScore": 63,
       "journee": 16
     },
     {
       "date": "2026-12-15",
       "homeSlug": "laval",
       "awaySlug": "rennes",
+      "homeScore": 85,
+      "awayScore": 92,
       "journee": 16
     },
     {
       "date": "2026-12-15",
       "homeSlug": "vitre",
       "awaySlug": "lorient",
+      "homeScore": 75,
+      "awayScore": 77,
       "journee": 16
     },
     {
