@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T23:20:59.596Z",
+  "updated": "2026-12-19T01:02:30.492Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/calendrier",
   "pool": "Poule B",
   "matches": [
@@ -799,6 +799,8 @@
       "date": "2026-12-18",
       "homeSlug": "rennes",
       "awaySlug": "chartres",
+      "homeScore": 107,
+      "awayScore": 73,
       "journee": 17
     },
     {
@@ -813,6 +815,8 @@
       "date": "2026-12-18",
       "homeSlug": "lorient",
       "awaySlug": "bordeaux",
+      "homeScore": 68,
+      "awayScore": 86,
       "journee": 17
     },
     {
