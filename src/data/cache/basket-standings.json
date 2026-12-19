@@ -1,44 +1,77 @@
 {
-  "updated": "2026-12-18T19:25:57.869Z",
+  "updated": "2026-12-18T23:20:58.680Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/classement",
   "pool": "Poule B",
   "rows": [
     {
       "slug": "rennes",
       "rank": 1,
-      "pts": 26,
-      "played": 15,
-      "w": 11,
+      "pts": 28,
+      "played": 16,
+      "w": 12,
       "l": 4,
-      "pf": 1289,
-      "pa": 1179,
-      "diff": 110
+      "pf": 1396,
+      "pa": 1252,
+      "diff": 144
     },
     {
       "slug": "challans",
       "rank": 2,
-      "pts": 26,
-      "played": 15,
-      "w": 11,
+      "pts": 28,
+      "played": 16,
+      "w": 12,
       "l": 4,
-      "pf": 1348,
-      "pa": 1146,
-      "diff": 202
+      "pf": 1437,
+      "pa": 1223,
+      "diff": 214
     },
     {
       "slug": "fougeres",
       "rank": 3,
-      "pts": 24,
-      "played": 15,
-      "w": 9,
+      "pts": 26,
+      "played": 16,
+      "w": 10,
       "l": 6,
-      "pf": 1082,
-      "pa": 1133,
-      "diff": -51
+      "pf": 1175,
+      "pa": 1220,
+      "diff": -45
+    },
+    {
+      "slug": "vitre",
+      "rank": 4,
+      "pts": 26,
+      "played": 16,
+      "w": 10,
+      "l": 6,
+      "pf": 1232,
+      "pa": 1200,
+      "diff": 32
+    },
+    {
+      "slug": "angers",
+      "rank": 5,
+      "pts": 24,
+      "played": 16,
+      "w": 8,
+      "l": 8,
+      "pf": 1160,
+      "pa": 1178,
+      "diff": -18
+    },
+    {
+      "slug": "lorient",
+      "rank": 6,
+      "pts": 24,
+      "played": 16,
+      "w": 8,
+      "l": 8,
+      "pf": 1189,
+      "pa": 1238,
+      "diff": -49
     },
     {
       "slug": "sables",
-      "rank": 4,
+      "rank": 7,
       "pts": 24,
       "played": 15,
       "w": 9,
@@ -48,103 +81,70 @@
       "diff": 45
     },
     {
-      "slug": "vitre",
-      "rank": 5,
-      "pts": 24,
-      "played": 15,
-      "w": 9,
-      "l": 6,
-      "pf": 1159,
-      "pa": 1134,
-      "diff": 25
-    },
-    {
-      "slug": "angers",
-      "rank": 6,
-      "pts": 23,
-      "played": 15,
-      "w": 8,
-      "l": 7,
-      "pf": 1094,
-      "pa": 1105,
-      "diff": -11
-    },
-    {
-      "slug": "lorient",
-      "rank": 7,
-      "pts": 23,
-      "played": 15,
-      "w": 8,
-      "l": 7,
-      "pf": 1121,
-      "pa": 1152,
-      "diff": -31
-    },
-    {
       "slug": "toulouse",
       "rank": 8,
-      "pts": 22,
-      "played": 14,
+      "pts": 23,
+      "played": 15,
       "w": 8,
-      "l": 6,
-      "pf": 1140,
-      "pa": 1137,
-      "diff": 3
+      "l": 7,
+      "pf": 1209,
+      "pa": 1226,
+      "diff": -17
     },
     {
       "slug": "bordeaux",
       "rank": 9,
-      "pts": 21,
-      "played": 15,
-      "w": 6,
+      "pts": 23,
+      "played": 16,
+      "w": 7,
       "l": 9,
-      "pf": 1148,
-      "pa": 1156,
-      "diff": -8
+      "pf": 1234,
+      "pa": 1224,
+      "diff": 10
     },
     {
       "slug": "tours",
       "rank": 10,
-      "pts": 20,
-      "played": 15,
-      "w": 5,
+      "pts": 22,
+      "played": 16,
+      "w": 6,
       "l": 10,
-      "pf": 1167,
-      "pa": 1179,
-      "diff": -12
+      "pf": 1256,
+      "pa": 1248,
+      "diff": 8
     },
     {
       "slug": "tarbes",
       "rank": 11,
-      "pts": 20,
-      "played": 15,
+      "pts": 21,
+      "played": 16,
       "w": 5,
-      "l": 10,
-      "pf": 1151,
-      "pa": 1200,
-      "diff": -49
+      "l": 11,
+      "pf": 1238,
+      "pa": 1293,
+      "diff": -55
     },
     {
       "slug": "chartres",
       "rank": 12,
-      "pts": 19,
-      "played": 14,
+      "pts": 20,
+      "played": 15,
       "w": 5,
-      "l": 9,
-      "pf": 1076,
-      "pa": 1174,
-      "diff": -98
+      "l": 10,
+      "pf": 1149,
+      "pa": 1281,
+      "diff": -132
     },
     {
       "slug": "laval",
       "rank": 13,
-      "pts": 16,
-      "played": 14,
+      "pts": 17,
+      "played": 15,
       "w": 2,
-      "l": 12,
-      "pf": 1044,
-      "pa": 1169,
-      "diff": -125
+      "l": 13,
+      "pf": 1121,
+      "pa": 1258,
+      "diff": -137
     }
   ]
 }
