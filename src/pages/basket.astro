@@ -7,7 +7,6 @@ import { getDiscipline } from '../data/site';
 import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, nm1Standings, seasonStarted, standingsUpdated, standingsIsOfficial, clubHasSite, poolCalendar, cdfCalendar } from '../data/basket';
 import { assetExists, assetUrl } from '../lib/publicAssets';
 import NextMatchScript from '../components/NextMatchScript.astro';
-import Commentateurs from '../components/Commentateurs.astro';
 
 const d = getDiscipline('basket');
 const standings = nm1Standings();
@@ -118,7 +117,6 @@ const lastWin = pfbLast ? ((pfbLast.homeSlug === 'fougeres') === (pfbLast.homeSc
         <div class="nb-info">🗓️ <b>Saison {SEASON} · {NM1_POOL}</b> — le championnat débute le {SEASON_START}. Les scores et le classement s'afficheront au fil des journées.</div>
       )}
 
-      <Commentateurs discipline="basket" color={d.colorVar} top />
 
       <!-- CLUBS -->
       <div class="sec-head" id="clubs" style="scroll-margin-top:90px"><div><div class="eyebrow" style={`color:${d.colorVar}`}>Les clubs</div><h2>Les {nmClubs.length} clubs de la <em>{NM1_POOL}</em></h2></div></div>

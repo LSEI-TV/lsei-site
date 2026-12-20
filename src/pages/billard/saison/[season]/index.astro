@@ -15,7 +15,6 @@ import SportIcon from '../../../../components/SportIcon.astro';
 import PlayerSearch from '../../../../components/PlayerSearch.astro';
 import { getSeasons, getPalmares, DEFAULT_SEASON, mastersGuests2627, previewStops, type Season } from '../../../../data/billard/seasons';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
-import Commentateurs from '../../../../components/Commentateurs.astro';
 import SeasonPicker from '../../../../components/SeasonPicker.astro';
 import CinemaHero from '../../../../components/CinemaHero.astro';
 import NovaLive from '../../../../components/NovaLive.astro';
@@ -412,7 +411,6 @@ if (!hasData) {
     </div>
   </section>
 
-  <section class="section micro-sec" style="padding-top:0;padding-bottom:0"><div class="wrap"><Commentateurs discipline="billard" color="var(--c-billard)" top /></div></section>
 
   {nova && (
     <section class="section" style="padding-top:0">

@@ -4,7 +4,6 @@
 import Base from '../../layouts/Base.astro';
 import LiveNow from '../../components/LiveNow.astro';
 import HubSwitch from '../../components/HubSwitch.astro';
-import Commentateurs from '../../components/Commentateurs.astro';
 import { getReplays } from '../../lib/youtube';
 import { showcaseSeason, getPalmares, cal2627, LANDING_SEASON, getSeasons } from '../../data/billard/seasons';
 import arbitresData from '../../data/billard/arbitres.json';
@@ -225,7 +224,6 @@ const nbActive = arbitres.filter((a) => a.active).length;
 
   <section class="section bb-body">
     <div class="wrap">
-      <Commentateurs discipline="billard" color="var(--c-billard)" top />
 
       <div class="sec-head"><div><div class="eyebrow" style="color:var(--c-billard)">Circuits nationaux FFB</div><h2>Choisissez votre <em>compétition</em></h2></div></div>
       <div class="bchoose">

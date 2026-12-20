@@ -4,11 +4,15 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-16 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-20 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | Page Palets : bloc « Les joueurs du Tournoi des Champions » (liens vers les fiches) |
+| **Dernier push** | « Au micro » uniquement sur l'accueil (au-dessus des derniers replays sur téléphone) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (bloc vérifié sur /disciplines/palets/, 28 liens) |
+| **Build local** | OK (« Au micro » présent seulement dans dist/index.html) |
+
+## 🟢 20/12/2026 — « Au micro » uniquement sur l'accueil
+- Composant `Commentateurs` retiré de 12 pages (basket, hub billard, blackball, hubs saison Masters/Femmes/Mixte/Espoir/Junior/Vétéran/Prestige/Para/Para malvoyants) : demande de Marc, il ne reste que sur `src/pages/index.astro`.
+- Téléphone (≤760px) : section `hf-micro` (`order: 2` dans `.home-flow`, global.css) → juste au-dessus de « Derniers replays ».
 
 ## 🟢 16/12/2026 (5) — Page Palets : bloc des joueurs
 - `src/pages/disciplines/[slug]/[...page].astro` : pour `palets` seulement, bloc « Les joueurs du Tournoi des Champions » sous le bandeau du tournoi (page 1) : 28 vignettes rondes → `/palets/joueur/<id>/`. Ordre : titrés (cercle or), puis meilleur parcours, puis participations, puis nom. Styles `.pp-*`.

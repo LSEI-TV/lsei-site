@@ -6,7 +6,6 @@ import SeasonHero from '../../../../components/SeasonHero.astro';
 import { seasonNext } from '../../../../lib/seasonNext';
 import PlayerSearch from '../../../../components/PlayerSearch.astro';
 import AffichesTournois from '../../../../components/AffichesTournois.astro';
-import Commentateurs from '../../../../components/Commentateurs.astro';
 import VideoPlayer from '../../../../components/VideoPlayer.astro';
 import { getReplays } from '../../../../lib/youtube';
 import { getDiscipline } from '../../../../data/site';
@@ -177,7 +176,6 @@ const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
     </div>
   </section>
 
-  <section class="section micro-sec" style="padding-top:0;padding-bottom:0"><div class="wrap"><Commentateurs discipline="billard" color="var(--c-billard)" top /></div></section>
 
   {hi && (
     <section class="section sz-facts-sec">

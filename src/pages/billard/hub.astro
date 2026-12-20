@@ -4,7 +4,6 @@
 // - Snooker & Billard américain : uniquement des vidéos -> vidéothèque de la catégorie
 import Base from '../../layouts/Base.astro';
 import LiveNow from '../../components/LiveNow.astro';
-import Commentateurs from '../../components/Commentateurs.astro';
 import { getReplays } from '../../lib/youtube';
 import { getSeasons, cal2627 } from '../../data/billard/seasons';
 
@@ -82,7 +81,6 @@ const ICONS: Record<string, string> = {
 
   <section class="section bh-body">
     <div class="wrap">
-      <Commentateurs discipline="billard" color="var(--c-billard)" top />
 
       <!-- 3 cartes univers -->
       <div class="sec-head"><div><div class="eyebrow" style="color:var(--c-billard)">Trois univers</div><h2>Choisissez votre <em>jeu</em></h2></div></div>

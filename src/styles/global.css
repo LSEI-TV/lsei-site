@@ -2659,6 +2659,8 @@ a.nbh-row:hover { background: var(--surface-2); }
   /* 29/11 (Marc) : « 7 disciplines » puis « Le week-end sport » en tête, comme sur ordinateur. */
   .home-flow > .hf-disc { order: 1; }
   .home-flow > .hf-wk { order: 2; }
+  /* 20/12 (Marc) : « Au micro » juste au-dessus de « Derniers replays » (même ordre que le week-end, placé après lui dans la page). */
+  .home-flow > .hf-micro { order: 2; }
   .home-flow > .hf-2col { order: 3; }
   .home-flow > .hf-news { order: 4; }
   .home-flow > .hf-basket { order: 5; }
