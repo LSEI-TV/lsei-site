@@ -174,14 +174,39 @@ for (const t of titresMondiaux(slug, name)) titles.unshift({ label: t.label, slu
 
 // Distinctions : pour chaque saison jouée, les « faits marquants » que CE joueur détient.
 const allSeasonsList = getSeasons();
-const distinctions: { label: string; value: string; sub?: string; seasonLabel: string }[] = [];
+const distinctions: { key: string; label: string; value: string; sub?: string; seasonLabel: string }[] = [];
 for (const x of bySeason) {
   const i = allSeasonsList.findIndex((s) => s.slug === x.slug);
   const prev = allSeasonsList.slice(i + 1).find((s) => s.results);
   for (const sup of seasonSuperlatives(x.R, prev?.results)) {
-    if (sup.playerId === pid) distinctions.push({ label: sup.label, value: sup.value, sub: sup.sub, seasonLabel: x.label });
+    if (sup.playerId === pid) distinctions.push({ key: sup.key, label: sup.label, value: sup.value, sub: sup.sub, seasonLabel: x.label });
   }
 }
+
+// Distinctions en TABLEAU (demande de Marc 20/12/2026) : une ligne par saison, une colonne
+// par type de record (seulement ceux que le joueur détient) + record absolu de chaque type.
+const _num = (v: string) => { const m = v.replace('−', '-').match(/-?\d+/g); return m ? m.map(Number) : [0]; };
+const DIST_COLS = [
+  { key: 'serie', long: 'Plus longue série', short: 'Série', unit: 'victoires', cell: (v: string) => String(_num(v)[0]), score: (v: string) => _num(v)[0] },
+  { key: 'winpct', long: 'Meilleur % de victoires', short: '% vict.', unit: '', cell: (v: string) => `${_num(v)[0]} %`, score: (v: string) => _num(v)[0] },
+  { key: 'tournois', long: 'Plus de tournois gagnés', short: 'Tournois', unit: 'tournois', cell: (v: string) => String(_num(v)[0]), score: (v: string) => _num(v)[0] },
+  { key: 'largevictoire', long: 'Plus large victoire', short: 'Large vict.', unit: '', cell: (v: string) => v, score: (v: string) => { const [a, b = 0] = _num(v); return a - b; } },
+  { key: 'progression', long: 'Plus forte progression', short: 'Progr.', unit: 'places', cell: (v: string) => `+${Math.abs(_num(v)[0])}`, score: (v: string) => Math.abs(_num(v)[0]) },
+  { key: 'baisse', long: 'Plus forte baisse', short: 'Baisse', unit: 'places', cell: (v: string) => `−${Math.abs(_num(v)[0])}`, score: (v: string) => Math.abs(_num(v)[0]) },
+];
+const distCols = DIST_COLS.filter((c) => distinctions.some((d) => d.key === c.key)).map((c) => {
+  const list = distinctions.filter((d) => d.key === c.key);
+  const best = list.reduce((b, d) => (c.score(d.value) > c.score(b.value) ? d : b), list[0]);
+  return { ...c, n: list.length, best, bestCell: c.cell(best.value), bestScore: c.score(best.value) };
+});
+const distRows = [...new Set(distinctions.map((d) => d.seasonLabel))].map((season) => ({
+  season,
+  cells: distCols.map((c) => {
+    const d = distinctions.find((x) => x.seasonLabel === season && x.key === c.key);
+    return d ? { txt: c.cell(d.value), top: c.score(d.value) === c.bestScore, title: `${c.long} : ${d.value}${d.sub ? ` (${d.sub})` : ''}` } : null;
+  }),
+}));
+const distSeason = (l: string) => l.replace(/\s*\/\s*20(\d\d)$/, '/$1');
 
 // Confrontations carrière : bilan cumulé + détail (quand / où) face à chaque adversaire.
 interface Enc { seasonLabel: string; slug: string; level: string; city: string; my: number; opp: number; win: boolean; date: string }
@@ -518,11 +543,31 @@ const personLd = {
       {distinctions.length > 0 && (
         <section class="fpanel">
           <div class="sec-head" style="margin-top:30px"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 10.8 6 3M15.5 10.8 18 3M9 4h6"/></svg></span><div><div class="eyebrow" style="color:var(--c-billard)">Records</div><h2>Distinctions par saison</h2></div></div>
-          <div class="car-dists">
-            {distinctions.map((d) => (
-              <span class="car-dist"><b>{d.label}</b> — {d.value} <em>· {d.seasonLabel}</em></span>
+          <div class="dist-kp">
+            {distCols.map((c) => (
+              <div class="dist-k">
+                <small>{c.long}</small>
+                <b>{c.bestCell}</b>
+                <span>{c.unit && `${c.unit} · `}{distSeason(c.best.seasonLabel)}{distRows.length > 1 && <> · <em>×{c.n}</em></>}</span>
+              </div>
             ))}
           </div>
+          {distRows.length > 1 && (
+            <div class="dist-tw">
+              <table class="dist-t">
+                <thead><tr><th>Saison</th>{distCols.map((c) => <th><span class="dl">{c.long}</span><span class="ds">{c.short}</span></th>)}</tr></thead>
+                <tbody>
+                  {distRows.map((r) => (
+                    <tr>
+                      <td><span class="dl">{r.season}</span><span class="ds">{distSeason(r.season)}</span></td>
+                      {r.cells.map((x) => <td>{x ? <span class={`dist-v${x.top ? ' top' : ''}`} title={x.title}>{x.txt}</span> : <span class="dist-e">—</span>}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p class="dist-foot">{distinctions.length} distinction{distinctions.length > 1 ? 's' : ''} sur {distRows.length} saison{distRows.length > 1 ? 's' : ''}{distRows.length > 1 ? ' · ×N = nombre de saisons où il détient ce record · en plein : son record absolu' : ''}</p>
         </section>
       )}
 

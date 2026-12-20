@@ -2777,3 +2777,29 @@ a.nbh-row:hover { background: var(--surface-2); }
   .hf-stats .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hf-stats .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Fiche joueur billard : « Distinctions par saison » en tableau (20/12/2026, Marc) */
+.dist-kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.dist-k { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.dist-k small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); line-height: 1.3; min-height: 28px; }
+.dist-k b { display: block; font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; margin-top: 6px; color: var(--ink); }
+.dist-k span { font-size: 12px; color: var(--ink-soft); }
+.dist-k em { font-style: normal; color: var(--pc-lite, var(--c-billard)); font-weight: 800; }
+.dist-tw { overflow-x: auto; }
+.dist-t { width: 100%; border-collapse: collapse; }
+.dist-t th { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding: 0 6px 10px; line-height: 1.3; vertical-align: bottom; }
+.dist-t th:first-child, .dist-t td:first-child { text-align: left; }
+.dist-t td { border-top: 1px solid var(--line); padding: 10px 6px; text-align: center; }
+.dist-t td:first-child { font-family: var(--display); font-weight: 600; font-size: 16px; white-space: nowrap; color: var(--ink); }
+.dist-v { display: inline-block; min-width: 54px; padding: 4px 10px; border-radius: 8px; background: color-mix(in srgb, var(--c-billard) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c-billard) 45%, transparent); font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--ink); }
+.dist-v.top { background: var(--c-billard); border-color: var(--c-billard); color: #fff; }
+.dist-e { color: var(--ink-faint); opacity: .5; }
+.dist-t .ds { display: none; }
+.dist-foot { margin: 12px 0 0; font-size: 12px; color: var(--ink-faint); }
+@media (max-width: 620px) {
+  .dist-kp { grid-template-columns: 1fr 1fr; }
+  .dist-t .dl { display: none; } .dist-t .ds { display: inline; }
+  .dist-t th { font-size: 9.5px; padding: 0 3px 8px; } .dist-t td { padding: 9px 3px; }
+  .dist-t td:first-child { font-size: 14px; }
+  .dist-v { min-width: 0; padding: 3px 7px; font-size: 15px; }
+}

@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-20 (heure de Paris) |
 | **Machine** | PC1 |
-| **Dernier push** | « Au micro » uniquement sur l'accueil (au-dessus des derniers replays sur téléphone) |
+| **Dernier push** | Fiches joueurs billard : « Distinctions par saison » en tableau |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (« Au micro » présent seulement dans dist/index.html) |
+| **Build local** | OK (fiche Christophe Lambert vérifiée ordinateur + téléphone) |
+
+## 🟢 20/12/2026 (2) — Fiches billard : « Distinctions par saison » en tableau
+- `src/pages/billard/joueur/[id].astro` : les étiquettes en vrac (`.car-dist`) sont remplacées par 1) des tuiles « record absolu » par type (valeur, saison, ×N saisons) et 2) un tableau saison × type de record (colonnes = seulement les types détenus ; record absolu en plein ; libellés courts sur téléphone). Une seule saison → tuiles seules.
+- `distinctions` porte maintenant `key` (serie, winpct, tournois, largevictoire, progression, baisse — cf. `seasonSuperlatives` dans `src/lib/billardStats.ts`). Styles `.dist-*` en fin de `global.css` (couleur du joueur via `--c-billard`/`--pc-lite`).
 
 ## 🟢 20/12/2026 — « Au micro » uniquement sur l'accueil
 - Composant `Commentateurs` retiré de 12 pages (basket, hub billard, blackball, hubs saison Masters/Femmes/Mixte/Espoir/Junior/Vétéran/Prestige/Para/Para malvoyants) : demande de Marc, il ne reste que sur `src/pages/index.astro`.
