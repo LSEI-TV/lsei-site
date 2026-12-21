@@ -4,15 +4,19 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-20 (heure de Paris) |
-| **Machine** | PC1 |
-| **Dernier push** | Fiches joueurs billard : « Distinctions par saison » en tableau |
+| **Dernière mise à jour** | 2026-12-21 (heure de Paris) |
+| **Machine** | PC2 (LSEIDECKLINK) |
+| **Dernier push** | `.htaccess` : live.json lisible par le site de Christophe Lambert (CORS) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | OK (fiche Christophe Lambert vérifiée ordinateur + téléphone) |
+| **Build local** | non relancé (seul `public/.htaccess` change) |
+
+## 🟢 21/12/2026 (2) — live.json lisible par le site de Christophe Lambert
+- `public/.htaccess` : en-tête `Access-Control-Allow-Origin: *` sur `live.json` seulement (dans `<IfModule mod_headers.c>`). Demande de Marc : christophelambert8pool.com (dépôt `c8lambert/site-lambert`) lit `https://lsei.tv/live.json` dans le navigateur et affiche un bandeau + le cadre « Tournoi en cours » quand un direct LSEI avec LAMBERT dans le titre est en cours ou programmé.
+- Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
+- `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
 ## 🟢 21/12/2026 — Programme : 5ᵉ Tournoi international de Para-billard
 - `src/data/calendrier.ts` : rendez-vous saisi à la main, 23-25 avril 2027, Gymnase Matarazzo, Joué-lès-Tours (37), rangé en billard, étiquette « Blackball · Para-billard ». Visible sur /programme/ et sur sa page /rendez-vous/5-tournoi-international-de-para-billard-2027/.
-- `public/.htaccess` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
 ## 🟢 20/12/2026 (2) — Fiches billard : « Distinctions par saison » en tableau
 - `src/pages/billard/joueur/[id].astro` : les étiquettes en vrac (`.car-dist`) sont remplacées par 1) des tuiles « record absolu » par type (valeur, saison, ×N saisons) et 2) un tableau saison × type de record (colonnes = seulement les types détenus ; record absolu en plein ; libellés courts sur téléphone). Une seule saison → tuiles seules.

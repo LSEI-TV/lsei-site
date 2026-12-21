@@ -14,3 +14,12 @@ ErrorDocument 404 /404.html
 
 # Fiches joueurs fusionnees : l ancienne adresse renvoie vers la fiche unique (04/12/2026).
 RedirectMatch 301 ^/billard/joueur/levent-afyon-2/?$ /billard/joueur/levent-afyon/
+
+# live.json (directs YouTube en cours / programmés) peut être lu par d'autres sites,
+# pour l'instant le site de Christophe Lambert (christophelambert8pool.com), qui
+# affiche ses directs LSEI (21/12/2026). Données publiques, aucun cookie.
+<IfModule mod_headers.c>
+  <Files "live.json">
+    Header set Access-Control-Allow-Origin "*"
+  </Files>
+</IfModule>
