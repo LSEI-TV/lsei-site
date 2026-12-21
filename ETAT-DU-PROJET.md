@@ -15,6 +15,11 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟢 21/12/2026 (3) — Photos joueurs 2026-2027 complétées
+- Comparaison `D:\BLACKBALL\joueurs` ↔ `public/billard/blackball/{FEMMES,MASTERS}/2026-2027/`. Ajoutées (800×800, WebP q82) : Femmes Emilie Akil, Karine Cruz ; Masters Arthur Crespin, Amine Bounif, Christophe Lechat, Abdou Adlaine.
+- Envoyées en même temps, les 4 photos déposées par Marc (PNG) : Ambre Olivier, Lova Gontare, Benoit Pinaud, Kyllian Costa (ces deux derniers pas encore dans les résultats Masters 26/27 importés).
+- Toujours sans photo : Thomas Robert (dossier `photos` vide côté BLACKBALL), Sap Nhi Tsan, Christophe Faurie, Fabien Langlet, Youssef Boughanzai ; 30 joueuses Femmes sur 45.
+
 ## 🟢 21/12/2026 (2) — Images de partage des grandes pages
 - Huit images 1200×630 (`public/og-*.jpg`) : programme, actualites, direct, videotheque, disciplines, week-end, web-tv (page /le-club/), nova (page /chrono-billard/). Titre de la page en grand + un élément repris de la page ; aucun nom de match ni score.
 - Fabriquées par `node scripts/make-og-pages.mjs [clé]` (rendu par Edge/Chrome sans fenêtre pour les vraies polices, puis sharp). Pour en ajouter une : une entrée dans `PAGES`, puis `image="/og-<clé>.jpg"` sur le `<Base>` de la page.
