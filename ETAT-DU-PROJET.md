@@ -11,7 +11,7 @@
 | **Build local** | OK (fiche Christophe Lambert vérifiée ordinateur + téléphone) |
 
 ## 🟢 21/12/2026 — Programme : 5ᵉ Tournoi international de Para-billard
-- `src/data/calendrier.ts` : rendez-vous saisi à la main, 23-25 avril 2027, Gymnase Matarazzo, Joué-lès-Tours (37), rangé en billard. Visible sur /programme/ et sur sa page /rendez-vous/5-tournoi-international-de-para-billard-2027/.
+- `src/data/calendrier.ts` : rendez-vous saisi à la main, 23-25 avril 2027, Gymnase Matarazzo, Joué-lès-Tours (37), rangé en billard, étiquette « Blackball · Para-billard ». Visible sur /programme/ et sur sa page /rendez-vous/5-tournoi-international-de-para-billard-2027/.
 - `public/.htaccess` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
 ## 🟢 20/12/2026 (2) — Fiches billard : « Distinctions par saison » en tableau
