@@ -488,20 +488,20 @@
    "invite": false
   },
   {
-   "id": 31580935,
-   "name": "Christophe Faurie",
-   "slug": "christophe-faurie",
-   "country": "FRA",
+   "id": 30347497,
+   "name": "Yasser AMRANI HANCHI",
+   "slug": "yasser-amrani-hanchi",
+   "country": "MAR",
    "rank": 28,
-   "points": 100,
-   "played": 1,
+   "points": 300,
+   "played": 3,
    "wins": 0,
-   "losses": 1,
+   "losses": 3,
    "winPct": 0,
-   "pf": 3,
-   "pa": 7,
-   "diff": -4,
-   "tourns": 1,
+   "pf": 12,
+   "pa": 24,
+   "diff": -12,
+   "tourns": 3,
    "invite": false
   },
   {
@@ -539,23 +539,6 @@
    "tourns": 2,
    "invite": true,
    "mixteRank": 1
-  },
-  {
-   "id": 30347497,
-   "name": "Yasser AMRANI HANCHI",
-   "slug": "yasser-amrani-hanchi",
-   "country": "MAR",
-   "rank": null,
-   "points": 300,
-   "played": 3,
-   "wins": 0,
-   "losses": 3,
-   "winPct": 0,
-   "pf": 12,
-   "pa": 24,
-   "diff": -12,
-   "tourns": 3,
-   "invite": true
   },
   {
    "id": 8443119,
@@ -700,6 +683,24 @@
    "tourns": 1,
    "invite": true,
    "mixteRank": 8
+  },
+  {
+   "id": 31580935,
+   "name": "Christophe Faurie",
+   "slug": "christophe-faurie",
+   "country": "FRA",
+   "rank": null,
+   "points": 100,
+   "played": 1,
+   "wins": 0,
+   "losses": 1,
+   "winPct": 0,
+   "pf": 3,
+   "pa": 7,
+   "diff": -4,
+   "tourns": 1,
+   "invite": true,
+   "mixteRank": 10
   }
  ],
  "matches": [

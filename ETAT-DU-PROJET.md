@@ -17,7 +17,7 @@
 
 ## 🟢 21/12/2026 (4) — Page Joueurs Masters : permanents et invités séparés
 - `src/pages/billard/saison/[season]/joueurs.astro` : bloc « Les N permanents » (classés) puis bloc « Les N invités de la saison » (étiquette « Invité », cadre pointillé, étapes jouées lues dans les matchs, ex. « TN1 · TN3 ») ; étiquette « Invité » aussi dans « Le plus de victoires ». Statut = champ `invite` des résultats (absent du classement officiel Cuescore). Saisons sans invités : page inchangée.
-- À TRANCHER PAR MARC : Yasser Amrani Hanchi sort « invité » sur TN1-TN2-TN3 (absent du classement officiel) alors qu'il est dans `roster2627` ; Christophe Faurie est 28ᵉ permanent en n'ayant joué que le TN3. Rien modifié.
+- RÉGLÉ le 21/12 : Amrani Hanchi/Faurie étaient inversés parce que les données dataient du 20/12 16 h 19 (classement Cuescore corrigé depuis). `node scripts/import-blackball.mjs` relancé : Yasser Amrani Hanchi = permanent, Christophe Faurie = invité du TN3 ; 28 permanents + 11 invités.
 
 ## 🟢 21/12/2026 (3) — Photos joueurs 2026-2027 complétées
 - Comparaison `D:\BLACKBALL\joueurs` ↔ `public/billard/blackball/{FEMMES,MASTERS}/2026-2027/`. Ajoutées (800×800, WebP q82) : Femmes Emilie Akil, Karine Cruz ; Masters Arthur Crespin, Amine Bounif, Christophe Lechat, Abdou Adlaine.
