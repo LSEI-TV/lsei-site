@@ -207,7 +207,7 @@ const fmtArtDate = (dt: Date) => new Intl.DateTimeFormat('fr-FR', { day: 'numeri
 // auto par le nom de famille ; filtre « Junior »).
 const playerVideos = playerVideosFor(name, await getReplays({ discipline: 'billard' }), 'junior');
 ---
-<Base title={`${name} — Fiche carrière · Junior`} description={`Fiche carrière de ${name} au Junior : palmarès, statistiques et confrontations sur ${bySeason.length} saison${bySeason.length > 1 ? 's' : ''}.`} image={`/og/joueur/${Astro.params.id}.jpg`} canonical={`/junior/joueur/${slug}/`} active="disciplines">
+<Base title={`${name} — Fiche carrière · Junior`} description={`Fiche carrière de ${name} au Junior : palmarès, statistiques et confrontations sur ${bySeason.length} saison${bySeason.length > 1 ? 's' : ''}.`} image={`/og/joueur/junior/${Astro.params.id}.jpg`} canonical={`/junior/joueur/${slug}/`} active="disciplines">
   <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name, url: new URL(Astro.url.pathname, Astro.site).href, ...(photo ? { image: new URL(photo, Astro.site).href } : {}), description: `${name}, joueur de billard blackball au Junior, suivie par LSEI — Le Sport en Image.`, memberOf: { '@type': 'SportsOrganization', name: 'Junior' } })} />
   <HubNav season={latest.slug} active="joueurs" root="/junior" brand="Billard Junior" sub="· Junior" joueursLabel="Joueurs" videosHref={null} />
   <CrossComp pid={pid} root="/junior" />

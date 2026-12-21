@@ -85,3 +85,41 @@ export function playerNamePhoto(pid: number, nc?: any): { name: string; photo: s
   }
   return { name: String(pid), photo: null, subtitle: 'Fiche carrière' };
 }
+
+// ---------- Une image par COMPÉTITION (21/12/2026) ----------
+// /og/joueur/<catégorie>/<id>.jpg : la compétition écrite sous le nom est celle de la fiche partagée
+// (un joueur du Mixte ET du Master avait sinon « Blackball Master » sur sa fiche Mixte).
+// Le Master garde l'adresse d'origine /og/joueur/<id>.jpg.
+export const OG_CATS: { key: string; label: string; seasons: () => any[] }[] = [
+  { key: 'femmes', label: 'Blackball Femmes', seasons: getFemmesSeasons },
+  { key: 'mixte', label: 'Mixte National', seasons: getMixteSeasons },
+  { key: 'espoir', label: 'Espoir', seasons: getEspoirSeasons },
+  { key: 'junior', label: 'Junior', seasons: getJuniorSeasons },
+  { key: 'veteran', label: 'Vétéran', seasons: getVeteranSeasons },
+  { key: 'prestige', label: 'Prestige Vétéran', seasons: getPrestigeSeasons },
+  { key: 'para-billard', label: 'Para-billard fauteuil', seasons: getParaSeasons },
+  { key: 'para-billard-malvoyants', label: 'Para-billard malvoyants', seasons: getParaMvSeasons },
+];
+export function playerCatPaths(): { params: { cat: string; id: string }; props: { pid: number; cat: string } }[] {
+  const paths: { params: { cat: string; id: string }; props: { pid: number; cat: string } }[] = [];
+  for (const c of OG_CATS) {
+    const seen = new Set<string>();
+    for (const { id, slug } of playerSlugs(c.seasons()).entries) {
+      for (const k of [slug, String(id)]) { if (seen.has(k)) continue; seen.add(k); paths.push({ params: { cat: c.key, id: k }, props: { pid: id, cat: c.key } }); }
+    }
+  }
+  return paths;
+}
+export function playerNamePhotoIn(cat: string, pid: number): { name: string; photo: string | null; subtitle: string } {
+  const c = OG_CATS.find((x) => x.key === cat);
+  if (c) for (const s of c.seasons()) {
+    if (!s.results) continue;
+    const p = (s.results.players as any[]).find((x) => x.id === pid);
+    if (p) {
+      // Photo : celle de la compétition, sinon celle que le joueur a ailleurs (comme avant).
+      const photo = photoOf(p, s.slug) || playerNamePhoto(pid).photo;
+      return { name: p.name, photo, subtitle: `${c.label} · Fiche carrière` };
+    }
+  }
+  return playerNamePhoto(pid);
+}

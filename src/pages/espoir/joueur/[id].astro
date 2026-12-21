@@ -207,7 +207,7 @@ const fmtArtDate = (dt: Date) => new Intl.DateTimeFormat('fr-FR', { day: 'numeri
 // auto par le nom de famille ; filtre « Espoir »).
 const playerVideos = playerVideosFor(name, await getReplays({ discipline: 'billard' }), 'espoir');
 ---
-<Base title={`${name} — Fiche carrière · Espoir`} description={`Fiche carrière de ${name} au Espoir : palmarès, statistiques et confrontations sur ${bySeason.length} saison${bySeason.length > 1 ? 's' : ''}.`} image={`/og/joueur/${Astro.params.id}.jpg`} canonical={`/espoir/joueur/${slug}/`} active="disciplines">
+<Base title={`${name} — Fiche carrière · Espoir`} description={`Fiche carrière de ${name} au Espoir : palmarès, statistiques et confrontations sur ${bySeason.length} saison${bySeason.length > 1 ? 's' : ''}.`} image={`/og/joueur/espoir/${Astro.params.id}.jpg`} canonical={`/espoir/joueur/${slug}/`} active="disciplines">
   <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name, url: new URL(Astro.url.pathname, Astro.site).href, ...(photo ? { image: new URL(photo, Astro.site).href } : {}), description: `${name}, joueur de billard blackball au Espoir, suivie par LSEI — Le Sport en Image.`, memberOf: { '@type': 'SportsOrganization', name: 'Espoir' } })} />
   <HubNav season={latest.slug} active="joueurs" root="/espoir" brand="Billard Espoir" sub="· Espoir" joueursLabel="Joueurs" videosHref={null} />
   <CrossComp pid={pid} root="/espoir" />
