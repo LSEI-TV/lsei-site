@@ -17,7 +17,7 @@ const byRank = [...(R.players as any[])].sort((a, b) => a.rank - b.rank);
 const byWins = [...(R.players as any[])].sort((a, b) => b.wins - a.wins || b.winPct - a.winPct);
 const maxWins = byWins[0]?.wins || 1;
 ---
-<Base title={`Joueurs ${season.label} — Prestige Vétéran`} description={`Les joueurs du Prestige Vétéran, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/prestige/${season.slug}/joueurs.jpg`} title={`Joueurs ${season.label} — Prestige Vétéran`} description={`Les joueurs du Prestige Vétéran, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="joueurs" root="/prestige" brand="Billard Prestige Vétéran" sub="· Prestige Vétéran" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

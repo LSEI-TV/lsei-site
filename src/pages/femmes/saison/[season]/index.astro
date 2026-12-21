@@ -85,7 +85,7 @@ const cine = season.status === 'current' && _cVid ? {
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Billard Femmes — Blackball Femmes ${season.label}`} description={`L'univers Billard Femmes de LSEI : classement, joueuses et statistiques du Blackball Femmes, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/femmes/${season.slug}/index.jpg`} title={`Billard Femmes — Blackball Femmes ${season.label}`} description={`L'univers Billard Femmes de LSEI : classement, joueuses et statistiques du Blackball Femmes, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : FEMMES_DEFAULT_SEASON} active="accueil" root="/femmes" brand="Billard Femmes" sub="· Blackball Femmes" joueursLabel="Joueuses" videosHref="/disciplines/billard/categorie/femmes" />
   <div class="sz">
   {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" root="/femmes" seasons={getFemmesSeasons()} /></CinemaHero>) : (<SeasonHero season={season} title="Blackball Femmes" crumb={[{ label: 'Femmes' }]}

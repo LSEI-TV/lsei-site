@@ -16,7 +16,7 @@ const players = R.players as any[];
 const base = `/femmes/saison/${season.slug}`;
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Blackball Femmes`} description={`Classement officiel FFB du Blackball Femmes, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/femmes/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Blackball Femmes`} description={`Classement officiel FFB du Blackball Femmes, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/femmes" brand="Billard Femmes" sub="· Blackball Femmes" joueursLabel="Joueuses" videosHref="/disciplines/billard/categorie/femmes" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

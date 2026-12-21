@@ -15,7 +15,7 @@ const R = season.results!;
 const players = R.players as any[];
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Blackball Para-billard fauteuil`} description={`Classement officiel FFB du Para-billard fauteuil, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/para-billard/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Blackball Para-billard fauteuil`} description={`Classement officiel FFB du Para-billard fauteuil, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/para-billard" brand="Para-billard" sub="· Fauteuil" joueursLabel="Joueurs" videosHref="/disciplines/billard/categorie/para-billard" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

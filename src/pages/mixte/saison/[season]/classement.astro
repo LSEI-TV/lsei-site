@@ -16,7 +16,7 @@ const players = R.players as any[];
 const base = `/mixte/saison/${season.slug}`;
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Mixte National`} description={`Classement officiel FFB du Mixte National, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/mixte/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Mixte National`} description={`Classement officiel FFB du Mixte National, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/mixte" brand="Billard Mixte" sub="· Mixte National" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

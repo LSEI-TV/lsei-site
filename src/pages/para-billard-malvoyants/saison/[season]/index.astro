@@ -47,7 +47,7 @@ const featured = vids[0];
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Para-billard malvoyants — Blackball Para-billard malvoyants ${season.label}`} description={`L'univers Para-billard malvoyants de LSEI : classement, joueurs et statistiques, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/para-billard-malvoyants/${season.slug}/index.jpg`} title={`Para-billard malvoyants — Blackball Para-billard malvoyants ${season.label}`} description={`L'univers Para-billard malvoyants de LSEI : classement, joueurs et statistiques, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : PARAMV_DEFAULT_SEASON} active="accueil" root="/para-billard-malvoyants" brand="Para-billard" sub="· Malvoyants" joueursLabel="Joueurs" videosHref="/disciplines/billard/categorie/para-billard" />
   <div class="sz">
   <SeasonHero season={season} title="Para-billard malvoyants" crumb={[{ label: 'Para malvoyants' }]}

@@ -16,7 +16,7 @@ const players = R.players as any[];
 const base = `/espoir/saison/${season.slug}`;
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Espoir`} description={`Classement officiel FFB de l'Espoir, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/espoir/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Espoir`} description={`Classement officiel FFB de l'Espoir, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/espoir" brand="Billard Espoir" sub="· Espoir" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

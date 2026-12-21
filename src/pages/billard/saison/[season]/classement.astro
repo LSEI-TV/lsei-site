@@ -22,7 +22,7 @@ const curIdx = allSeasons.findIndex((s) => s.slug === season.slug);
 const prevSeason = allSeasons.slice(curIdx + 1).find((s) => s.results);
 const facts = seasonSuperlatives(R, prevSeason?.results);
 ---
-<Base title={`Classement ${season.label} — Blackball Master`} description={`Classement officiel FFB du Blackball Master, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/billard/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Blackball Master`} description={`Classement officiel FFB du Blackball Master, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" archivesHref="/billard/archives" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

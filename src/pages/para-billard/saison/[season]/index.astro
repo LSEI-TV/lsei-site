@@ -46,7 +46,7 @@ const featured = vids[0];
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Para-billard fauteuil — Blackball Para-billard fauteuil ${season.label}`} description={`L'univers Para-billard fauteuil de LSEI : classement, joueurs et statistiques, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/para-billard/${season.slug}/index.jpg`} title={`Para-billard fauteuil — Blackball Para-billard fauteuil ${season.label}`} description={`L'univers Para-billard fauteuil de LSEI : classement, joueurs et statistiques, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : PARA_DEFAULT_SEASON} active="accueil" root="/para-billard" brand="Para-billard" sub="· Fauteuil" joueursLabel="Joueurs" videosHref="/disciplines/billard/categorie/para-billard" />
   <div class="sz">
   <SeasonHero season={season} title="Para-billard fauteuil" crumb={[{ label: 'Para fauteuil' }]}

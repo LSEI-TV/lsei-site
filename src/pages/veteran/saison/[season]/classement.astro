@@ -16,7 +16,7 @@ const players = R.players as any[];
 const base = `/veteran/saison/${season.slug}`;
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Vétéran`} description={`Classement officiel FFB du Vétéran, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/veteran/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Vétéran`} description={`Classement officiel FFB du Vétéran, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/veteran" brand="Billard Vétéran" sub="· Vétéran" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

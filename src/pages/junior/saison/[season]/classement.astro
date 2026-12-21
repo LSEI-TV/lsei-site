@@ -16,7 +16,7 @@ const players = R.players as any[];
 const base = `/junior/saison/${season.slug}`;
 const cnt = { tourns: R.tournaments.length, players: players.length, matches: R.matches.length };
 ---
-<Base title={`Classement ${season.label} — Junior`} description={`Classement officiel FFB du Junior, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/junior/${season.slug}/classement.jpg`} title={`Classement ${season.label} — Junior`} description={`Classement officiel FFB du Junior, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="classement" root="/junior" brand="Billard Junior" sub="· Junior" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

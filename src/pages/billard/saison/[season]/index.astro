@@ -254,7 +254,7 @@ if (!hasData) {
     : 'Ils accèdent au Blackball Master cette saison. Voici leur bilan sur le plateau — cliquez pour ouvrir leur fiche.';
 }
 ---
-<Base title={`Billard — Blackball Master ${season.label}`} description={`L'univers Billard de LSEI : vidéos, classements et statistiques du Blackball Master, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/billard/${season.slug}/index.jpg`} title={`Billard — Blackball Master ${season.label}`} description={`L'univers Billard de LSEI : vidéos, classements et statistiques du Blackball Master, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : DEFAULT_SEASON} active="accueil" archivesHref="/billard/archives" />
   <div class="sz">
   {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" /></CinemaHero>) : (<SeasonHero season={season} title="Blackball Master" crumb={[{ label: 'Masters' }]}

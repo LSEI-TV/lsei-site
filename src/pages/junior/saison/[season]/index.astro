@@ -68,7 +68,7 @@ const featured = vids[0];
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Billard Junior — Junior ${season.label}`} description={`L'univers Billard Junior de LSEI : classement, joueurs et statistiques du Junior, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/junior/${season.slug}/index.jpg`} title={`Billard Junior — Junior ${season.label}`} description={`L'univers Billard Junior de LSEI : classement, joueurs et statistiques du Junior, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : JUNIOR_DEFAULT_SEASON} active="accueil" root="/junior" brand="Billard Junior" sub="· Junior" joueursLabel="Joueurs" videosHref={null} />
   <div class="sz">
   <SeasonHero season={season} title="Junior" crumb={[{ label: 'Junior' }]}

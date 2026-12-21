@@ -86,7 +86,7 @@ const cine = season.status === 'current' && _cVid ? {
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Billard Mixte — Mixte National ${season.label}`} description={`L'univers Billard Mixte de LSEI : classement, joueurs et statistiques du Mixte National, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/mixte/${season.slug}/index.jpg`} title={`Billard Mixte — Mixte National ${season.label}`} description={`L'univers Billard Mixte de LSEI : classement, joueurs et statistiques du Mixte National, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : MIXTE_DEFAULT_SEASON} active="accueil" root="/mixte" brand="Billard Mixte" sub="· Mixte National" joueursLabel="Joueurs" videosHref={null} />
   <div class="sz">
   {cine ? (<CinemaHero {...cine} h1><SeasonPicker current={season.slug} sub="" root="/mixte" seasons={getMixteSeasons()} /></CinemaHero>) : (<SeasonHero season={season} title="Mixte National" crumb={[{ label: 'Mixte National' }]}

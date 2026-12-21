@@ -17,7 +17,7 @@ const byRank = [...(R.players as any[])].sort((a, b) => a.rank - b.rank);
 const byWins = [...(R.players as any[])].sort((a, b) => b.wins - a.wins || b.winPct - a.winPct);
 const maxWins = byWins[0]?.wins || 1;
 ---
-<Base title={`Joueurs ${season.label} — Espoir`} description={`Les joueurs de l'Espoir, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/espoir/${season.slug}/joueurs.jpg`} title={`Joueurs ${season.label} — Espoir`} description={`Les joueurs de l'Espoir, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="joueurs" root="/espoir" brand="Billard Espoir" sub="· Espoir" joueursLabel="Joueurs" videosHref={null} />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

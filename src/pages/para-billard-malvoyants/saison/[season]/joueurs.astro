@@ -17,7 +17,7 @@ const byRank = [...(R.players as any[])].sort((a, b) => a.rank - b.rank);
 const byWins = [...(R.players as any[])].sort((a, b) => b.wins - a.wins || b.winPct - a.winPct);
 const maxWins = byWins[0]?.wins || 1;
 ---
-<Base title={`Joueurs ${season.label} — Blackball Para-billard malvoyants`} description={`Les joueurs du Para-billard malvoyants, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/para-billard-malvoyants/${season.slug}/joueurs.jpg`} title={`Joueurs ${season.label} — Blackball Para-billard malvoyants`} description={`Les joueurs du Para-billard malvoyants, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="joueurs" root="/para-billard-malvoyants" brand="Para-billard" sub="· Malvoyants" joueursLabel="Joueurs" videosHref="/disciplines/billard/categorie/para-billard" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

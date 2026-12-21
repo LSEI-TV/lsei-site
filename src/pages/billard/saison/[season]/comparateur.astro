@@ -22,7 +22,7 @@ const sorted = [...(R.players as any[])].sort((a, b) => a.name.localeCompare(b.n
 const defA = R.players[0]?.id;
 const defB = R.players[2]?.id;
 ---
-<Base title={`Comparateur ${season.label} — Blackball Master`} description="Comparez deux joueurs du Blackball Master : confrontations directes et statistiques." active="disciplines">
+<Base image={`/og/saison/billard/${season.slug}/comparateur.jpg`} title={`Comparateur ${season.label} — Blackball Master`} description="Comparez deux joueurs du Blackball Master : confrontations directes et statistiques." active="disciplines">
   <HubNav season={season.slug} active="comparateur" archivesHref="/billard/archives" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

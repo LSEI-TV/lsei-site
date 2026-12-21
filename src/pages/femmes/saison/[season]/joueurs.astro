@@ -17,7 +17,7 @@ const byRank = [...(R.players as any[])].sort((a, b) => a.rank - b.rank);
 const byWins = [...(R.players as any[])].sort((a, b) => b.wins - a.wins || b.winPct - a.winPct);
 const maxWins = byWins[0]?.wins || 1;
 ---
-<Base title={`Joueuses ${season.label} — Blackball Femmes`} description={`Les joueuses du Blackball Femmes, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/femmes/${season.slug}/joueurs.jpg`} title={`Joueuses ${season.label} — Blackball Femmes`} description={`Les joueuses du Blackball Femmes, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="joueurs" root="/femmes" brand="Billard Femmes" sub="· Blackball Femmes" joueursLabel="Joueuses" videosHref="/disciplines/billard/categorie/femmes" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">

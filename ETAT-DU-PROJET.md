@@ -15,6 +15,12 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟢 21/12/2026 (6) — Images de partage automatiques : week-ends et saisons de billard
+- `src/lib/ogCard.ts` : `renderWeekendCard()` (dates, billard/basket/vidéos du week-end, vignettes SAM/DIM) et `renderSeasonCard()` (podium du classement, nombre de joueurs, « VS » ou saison selon la page).
+- `src/pages/og/week-end/[date].jpg.ts` et `src/pages/og/saison/[cat]/[season]/[view].jpg.ts` (cat = billard, femmes, mixte, espoir, junior, veteran, prestige, para-billard, para-billard-malvoyants ; view = index, classement, joueurs, comparateur).
+- Branché sur `week-end/[date].astro` et sur les 36 pages `<cat>/saison/[season]/*.astro` (prop `image` du `<Base>`).
+- RESTE (proposé à Marc, pas lancé) : fiches joueurs de billard.
+
 ## 🟢 21/12/2026 (5) — Images de partage automatiques des rendez-vous
 - `src/lib/ogCard.ts` : `renderRendezVousCard()` (sport, titre sur 1-2 lignes, dates, lieu, vignette date, teinte du sport). `src/pages/og/rendez-vous/[slug].jpg.ts` en fabrique une par rendez-vous (`allRendezVous()`), au build. `src/pages/rendez-vous/[slug].astro` : `image={`/og/rendez-vous/${r.slug}.jpg`}`.
 - RESTE (proposé à Marc, pas lancé) : images automatiques des week-ends et des saisons de billard ; fiches joueurs de billard.

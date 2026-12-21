@@ -17,7 +17,7 @@ const desc = [
   (w.resumes.length + w.matches.length) ? `${w.resumes.length + w.matches.length} vidéo${w.resumes.length + w.matches.length > 1 ? 's' : ''}` : '',
 ].filter(Boolean).join(', ');
 ---
-<Base title={`Le week-end sport · ${w.label}`} description={`Le week-end du ${w.label} sur LSEI : ${desc}. Résultats et vidéos.`} active="replays">
+<Base image={`/og/week-end/${w.key}.jpg`} title={`Le week-end sport · ${w.label}`} description={`Le week-end du ${w.label} sur LSEI : ${desc}. Résultats et vidéos.`} active="replays">
   <section class="section wkp">
     <div class="wrap">
       <nav class="wkp-crumb" aria-label="Fil d'Ariane"><a href="/week-end/">Les week-ends sport</a><span aria-hidden="true">›</span>{w.label}</nav>

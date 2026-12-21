@@ -68,7 +68,7 @@ const featured = vids[0];
 const fmtShort = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso));
 const evDate = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtShort(s) : s);
 ---
-<Base title={`Billard Vétéran — Vétéran ${season.label}`} description={`L'univers Billard Vétéran de LSEI : classement, joueurs et statistiques du Vétéran, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/veteran/${season.slug}/index.jpg`} title={`Billard Vétéran — Vétéran ${season.label}`} description={`L'univers Billard Vétéran de LSEI : classement, joueurs et statistiques du Vétéran, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} dataSeason={hasData ? season.slug : VETERAN_DEFAULT_SEASON} active="accueil" root="/veteran" brand="Billard Vétéran" sub="· Vétéran" joueursLabel="Joueurs" videosHref={null} />
   <div class="sz">
   <SeasonHero season={season} title="Vétéran" crumb={[{ label: 'Vétéran' }]}

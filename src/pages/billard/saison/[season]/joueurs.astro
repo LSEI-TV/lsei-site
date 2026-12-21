@@ -26,7 +26,7 @@ const byWins = [...(R.players as any[])].sort((a, b) => b.wins - a.wins || b.win
 const maxWins = byWins[0]?.wins || 1;
 const base = `/billard/saison/${season.slug}`;
 ---
-<Base title={`Joueurs ${season.label} — Blackball Master`} description={`Les joueurs du Blackball Master et leurs victoires, saison ${season.label}.`} active="disciplines">
+<Base image={`/og/saison/billard/${season.slug}/joueurs.jpg`} title={`Joueurs ${season.label} — Blackball Master`} description={`Les joueurs du Blackball Master et leurs victoires, saison ${season.label}.`} active="disciplines">
   <HubNav season={season.slug} active="joueurs" archivesHref="/billard/archives" />
   <section class="disc-hero" style="--dc:var(--c-billard)">
     <div class="wrap">
