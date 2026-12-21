@@ -20,6 +20,13 @@ export interface ExtraEvent {
 
 export const extraCalendar: ExtraEvent[] = [
   {
+    sport: 'billard',
+    kicker: 'Billard · Para-billard',
+    title: '5ᵉ Tournoi international de Para-billard',
+    day: '2027-04-23', endDay: '2027-04-25', when: '23-25 avril 2027',
+    place: 'Gymnase Matarazzo, Joué-lès-Tours (37)',
+  },
+  {
     sport: 'football',
     kicker: 'Football · Ligue de Bretagne',
     title: 'Finales de la Coupe de Région Bretagne',

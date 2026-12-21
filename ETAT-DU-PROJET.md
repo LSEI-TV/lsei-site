@@ -10,6 +10,10 @@
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | OK (fiche Christophe Lambert vérifiée ordinateur + téléphone) |
 
+## 🟢 21/12/2026 — Programme : 5ᵉ Tournoi international de Para-billard
+- `src/data/calendrier.ts` : rendez-vous saisi à la main, 23-25 avril 2027, Gymnase Matarazzo, Joué-lès-Tours (37), rangé en billard. Visible sur /programme/ et sur sa page /rendez-vous/5-tournoi-international-de-para-billard-2027/.
+- `public/.htaccess` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
+
 ## 🟢 20/12/2026 (2) — Fiches billard : « Distinctions par saison » en tableau
 - `src/pages/billard/joueur/[id].astro` : les étiquettes en vrac (`.car-dist`) sont remplacées par 1) des tuiles « record absolu » par type (valeur, saison, ×N saisons) et 2) un tableau saison × type de record (colonnes = seulement les types détenus ; record absolu en plein ; libellés courts sur téléphone). Une seule saison → tuiles seules.
 - `distinctions` porte maintenant `key` (serie, winpct, tournois, largevictoire, progression, baisse — cf. `seasonSuperlatives` dans `src/lib/billardStats.ts`). Styles `.dist-*` en fin de `global.css` (couleur du joueur via `--c-billard`/`--pc-lite`).
