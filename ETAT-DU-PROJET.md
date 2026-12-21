@@ -20,7 +20,8 @@
 - `public/pour-toi/.htaccess` : le serveur répond 410 à partir du 27/12/2026 0 h, sans intervention.
 - Version neutre (fond gris, champ Code, document seul) envoyée le soir même à la demande de Marc.
 - Image d'en-tête ajoutée (fichier chiffré `d.bin`, visible seulement après le code).
-- À FAIRE le 27/12 : vérifier la fermeture puis supprimer le dossier `public/pour-toi/`.
+- Retrait AUTOMATIQUE : `.github/workflows/retirer-page-temporaire.yml` supprime `public/pour-toi/` le 27/12 (0 h 10, 6 h, midi, heure de Paris) puis relance `deploy.yml`. Ne fait rien si le dossier n'existe plus.
+- À FAIRE après le 27/12 : vérifier que la page et les fichiers ont disparu, supprimer ce workflow. Nettoyage de l'historique git (fichiers chiffrés) : seulement si Marc le demande, opération manuelle sur les 2 PC.
 
 ## 🟢 21/12/2026 (8) — Relecture YouTube à la demande (direct Palet du 02/01/2027)
 - Marc a programmé le direct « Tournoi des Champions » Palet à Châteaubourg (02/01/2027, 13 h 45). Relecture locale (`REFRESH_YOUTUBE=1 npm run build`, clé du `.env` local) puis envoi des 3 caches `src/data/cache/{broadcasts,channel-stats,replays}.json`, sans attendre le rafraîchissement automatique.
