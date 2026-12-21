@@ -82,7 +82,7 @@ const ld = {
   organizer: { '@type': 'Organization', name: 'LSEI — Le Sport en Image', url: new URL('/', Astro.site).href },
 };
 ---
-<Base title={title} description={desc} active="programme">
+<Base title={title} description={desc} image={`/og/rendez-vous/${r.slug}.jpg`} active="programme">
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <section class="rv-hero" style={`--dc:${d.colorVar}`}>
     <div class="wrap">

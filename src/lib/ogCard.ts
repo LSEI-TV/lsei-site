@@ -227,3 +227,68 @@ export async function renderAfficheCard(d: {
 </svg>`;
   return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
 }
+
+// Carte de partage d'un RENDEZ-VOUS du programme (21/12/2026) : à gauche le sport, le titre
+// (sur une ou deux lignes), les dates et le lieu ; à droite la vignette « date » de la page
+// Programme (jour de la semaine, numéro, mois). Teinte = couleur du sport. Une image par rendez-vous.
+export async function renderRendezVousCard(r: {
+  kicker: string; title: string; when: string; place?: string; day: string; endDay?: string;
+}, color: string = '#1E7BE0'): Promise<Buffer> {
+  const d0 = new Date(`${r.day}T12:00:00Z`);
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { ...o, timeZone: 'UTC' }).format(d0);
+  const dow = fmt({ weekday: 'short' }).replace('.', '').toUpperCase();
+  const num = fmt({ day: 'numeric' });
+  const mon = fmt({ month: 'short' }).replace('.', '').toUpperCase();
+  const year = fmt({ year: 'numeric' });
+  const days = r.endDay && r.endDay !== r.day
+    ? Math.round((Date.parse(`${r.endDay}T12:00:00Z`) - d0.getTime()) / 86400000) + 1 : 1;
+
+  // Titre : une ligne si elle tient en grand, sinon coupé en deux lignes équilibrées.
+  const title = (r.title || '').toUpperCase();
+  const MAXW = 700;
+  let lines = [title];
+  if (fitSize(title, MAXW, 84, 0.6) < 60) {
+    const words = title.split(/\s+/);
+    let best = [title], bestLen = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+      const m = Math.max(a.length, b.length);
+      if (m < bestLen) { bestLen = m; best = [a, b]; }
+    }
+    lines = best;
+  }
+  const size = Math.min(...lines.map((l) => fitSize(l, MAXW, lines.length > 1 ? 70 : 84, 0.6)));
+  const top = lines.length > 1 ? 300 : 340;
+  const titleSvg = lines.map((l, i) => `<text x="72" y="${top + i * (size + 8)}" font-family="Arial, sans-serif" font-size="${size}" font-weight="800" letter-spacing="-1" fill="#ffffff">${esc(l)}</text>`).join('');
+  const afterTitle = top + (lines.length - 1) * (size + 8);
+  const kick = (r.kicker || '').toUpperCase();
+  const place = r.place || '';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0A0E1A"/><stop offset="0.55" stop-color="#0A0E1A"/><stop offset="1" stop-color="${esc(color)}"/>
+  </linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="#0A0E1A"/>
+  <rect width="${W}" height="${H}" fill="url(#bg)" opacity="0.8"/>
+  <circle cx="1010" cy="300" r="290" fill="${esc(color)}" opacity="0.22"/>
+  <rect width="${W}" height="8" fill="${esc(color)}"/>
+  <text x="72" y="96" font-family="Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="#ffffff" opacity="0.75">LSEI · LE PROGRAMME</text>
+  <text x="72" y="${top - size - 18}" font-family="Arial, sans-serif" font-size="${fitSize(kick, MAXW, 26, 0.72)}" font-weight="800" letter-spacing="3" fill="${esc(color)}">${esc(kick)}</text>
+  ${titleSvg}
+  <rect x="72" y="${afterTitle + 30}" width="64" height="6" rx="3" fill="${esc(color)}"/>
+  <text x="72" y="${afterTitle + 88}" font-family="Arial, sans-serif" font-size="${fitSize(r.when || '', MAXW, 40, 0.56)}" font-weight="700" fill="#ffffff">${esc(r.when || '')}</text>
+  <text x="72" y="${afterTitle + 134}" font-family="Arial, sans-serif" font-size="${fitSize(place, MAXW, 30, 0.54)}" font-weight="600" fill="#ffffff" opacity="0.8">${esc(place)}</text>
+  <text x="72" y="580" font-family="Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#ffffff">LSEI<tspan fill="${esc(color)}">.TV</tspan></text>
+
+  <g transform="translate(870,150)">
+    <rect x="6" y="14" width="260" height="330" rx="26" fill="#000000" opacity="0.35"/>
+    <rect x="0" y="0" width="260" height="330" rx="26" fill="#ffffff"/>
+    <text x="130" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="5" fill="#6B7385">${esc(dow)}</text>
+    <text x="130" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="${num.length > 1 ? 150 : 160}" font-weight="800" letter-spacing="-4" fill="#12151C">${esc(num)}</text>
+    <path d="M0 250 H260 V304 a26 26 0 0 1 -26 26 H26 a26 26 0 0 1 -26 -26 Z" fill="${esc(color)}"/>
+    <text x="130" y="304" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="3" fill="#ffffff">${esc(mon)} ${esc(year)}</text>
+    ${days > 1 ? `<text x="130" y="392" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="2" fill="#ffffff">${days} JOURS</text>` : ''}
+  </g>
+</svg>`;
+  return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
+}

@@ -15,6 +15,10 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟢 21/12/2026 (5) — Images de partage automatiques des rendez-vous
+- `src/lib/ogCard.ts` : `renderRendezVousCard()` (sport, titre sur 1-2 lignes, dates, lieu, vignette date, teinte du sport). `src/pages/og/rendez-vous/[slug].jpg.ts` en fabrique une par rendez-vous (`allRendezVous()`), au build. `src/pages/rendez-vous/[slug].astro` : `image={`/og/rendez-vous/${r.slug}.jpg`}`.
+- RESTE (proposé à Marc, pas lancé) : images automatiques des week-ends et des saisons de billard ; fiches joueurs de billard.
+
 ## 🟢 21/12/2026 (4) — Page Joueurs Masters : permanents et invités séparés
 - `src/pages/billard/saison/[season]/joueurs.astro` : bloc « Les N permanents » (classés) puis bloc « Les N invités de la saison » (étiquette « Invité », cadre pointillé, étapes jouées lues dans les matchs, ex. « TN1 · TN3 ») ; étiquette « Invité » aussi dans « Le plus de victoires ». Statut = champ `invite` des résultats (absent du classement officiel Cuescore). Saisons sans invités : page inchangée.
 - RÉGLÉ le 21/12 : Amrani Hanchi/Faurie étaient inversés parce que les données dataient du 20/12 16 h 19 (classement Cuescore corrigé depuis). `node scripts/import-blackball.mjs` relancé : Yasser Amrani Hanchi = permanent, Christophe Faurie = invité du TN3 ; 28 permanents + 11 invités.
