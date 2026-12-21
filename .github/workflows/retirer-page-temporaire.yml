@@ -1,0 +1,44 @@
+name: Retirer la page privée temporaire
+
+# Supprime le dossier public/pour-toi/ du site, sans intervention, après sa date de fin
+# (27/12/2026 0 h, heure de Paris), puis relance la mise en ligne pour que les fichiers
+# disparaissent aussi du serveur OVH. La page est de toute façon déjà fermée à cette
+# heure-là par son propre .htaccess : ce workflow fait le ménage derrière.
+# Si le dossier n'existe plus, il ne fait rien (il peut donc être supprimé ensuite).
+on:
+  schedule:
+    - cron: '10 23 26 12 *'   # 26/12 23h10 UTC = 27/12 0h10 à Paris
+    - cron: '0 5 27 12 *'     # 27/12 6h à Paris : second passage, si le premier a été sauté par GitHub
+    - cron: '0 11 27 12 *'    # 27/12 midi à Paris : troisième passage
+  workflow_dispatch:
+
+permissions:
+  contents: write   # supprimer le dossier et recommiter
+  actions: write    # relancer la mise en ligne
+
+jobs:
+  retirer:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Paris
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Supprimer le dossier si la date de fin est passée
+        id: menage
+        run: |
+          if [ ! -d public/pour-toi ]; then echo "Dossier déjà supprimé : rien à faire."; exit 0; fi
+          if [ "$(date +%Y%m%d)" -lt 20261227 ]; then echo "Date de fin pas encore atteinte : rien à faire."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -r -q public/pour-toi
+          git commit -q -m "Retrait automatique de la page privée temporaire (fin le 27/12/2026)"
+          git push
+          echo "fait=1" >> "$GITHUB_OUTPUT"
+
+      - name: Relancer la mise en ligne (retire les fichiers du serveur)
+        if: steps.menage.outputs.fait == '1'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
