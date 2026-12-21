@@ -19,6 +19,7 @@
 - Page hors Astro (HTML seul), contenu chiffré (fichiers `.bin`), aucun lien depuis le site, noindex. Fabriquée par un script hors dépôt (dossier personnel de Marc) ; le code d'accès n'est écrit nulle part.
 - `public/pour-toi/.htaccess` : le serveur répond 410 à partir du 27/12/2026 0 h, sans intervention.
 - Version neutre (fond gris, champ Code, document seul) envoyée le soir même à la demande de Marc.
+- Image d'en-tête ajoutée (fichier chiffré `d.bin`, visible seulement après le code).
 - À FAIRE le 27/12 : vérifier la fermeture puis supprimer le dossier `public/pour-toi/`.
 
 ## 🟢 21/12/2026 (8) — Relecture YouTube à la demande (direct Palet du 02/01/2027)
