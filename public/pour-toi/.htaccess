@@ -1,0 +1,10 @@
+# Page privée temporaire. Fermée d'office le 27/12/2026 à 0 h : le serveur répond « 410 Gone ».
+RewriteEngine On
+RewriteCond %{TIME} >=20261227000000
+RewriteRule ^ - [G,L]
+
+# Jamais dans Google, jamais gardée en mémoire par Cloudflare ou le navigateur.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header set Cache-Control "no-store"
+</IfModule>

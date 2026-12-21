@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Page privée</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{font-family:Georgia,'Times New Roman',serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#1e5e46 0%,#0f3d2e 60%,#082419 100%) fixed;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;min-height:100vh}
+h1{font-weight:400;font-style:italic;font-size:30px;color:#f3d27a;text-align:center;margin-top:8vh}
+.porte{width:100%;max-width:360px;margin-top:26px;text-align:center}
+.porte p{font-size:17px;line-height:1.5;opacity:.9}
+label{display:block;font-size:16px;margin:26px 0 8px;text-align:left}
+input{width:100%;font:700 26px/1 Georgia,serif;letter-spacing:.18em;text-align:center;padding:14px 10px;border-radius:12px;border:2px solid #f3d27a;background:#fff;color:#0f3d2e}
+button,a.b{display:block;width:100%;margin-top:14px;font:700 19px Georgia,serif;padding:15px 12px;border-radius:12px;border:0;background:#c8102e;color:#fff;text-decoration:none;text-align:center;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible,a.b:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.msg{min-height:24px;margin-top:14px;font-size:16px;color:#ffd9d9}
+.pages{width:100%;max-width:820px;margin-top:10px}
+.pages img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.45);margin-bottom:18px}
+.pages a.b{max-width:360px;margin:6px auto 0}
+[hidden]{display:none!important}
+</style></head><body>
+<h1 id="t">Joyeux Noël</h1>
+<form class="porte" id="porte">
+  <p>Cette page est privée. Tapez le code qui vous a été donné.</p>
+  <label for="code">Code</label>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="16" required>
+  <button id="ok">Ouvrir</button>
+  <p class="msg" id="msg" role="alert"></p>
+</form>
+<div class="pages" id="pages" hidden></div>
+<script>
+const FIN=new Date('2026-12-27T00:00:00+01:00'),SALT='kf1rG7XfvLuojhoqgyP7pA==',ITER=600000;
+const $=(i)=>document.getElementById(i);
+const b64=(s)=>Uint8Array.from(atob(s),(c)=>c.charCodeAt(0));
+if(Date.now()>=FIN){$('porte').hidden=true;$('t').textContent="Cette page n'est plus disponible.";}
+async function ouvrir(code){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const lire=async(f,type)=>{const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw new Error('reseau');const d=new Uint8Array(await r.arrayBuffer());
+    let clair;try{clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12));}catch(e){throw new Error('code');}
+    return URL.createObjectURL(new Blob([clair],{type}));};
+  const p1=await lire('b.bin','image/jpeg');
+  const [p2,pdf]=await Promise.all([lire('c.bin','image/jpeg'),lire('a.bin','application/pdf')]);
+  return {p1,p2,pdf};
+}
+$('porte').addEventListener('submit',async(e)=>{
+  e.preventDefault();const b=$('ok'),m=$('msg');m.textContent='';b.disabled=true;b.textContent='Ouverture…';
+  try{
+    const r=await ouvrir($('code').value.trim());
+    const z=$('pages');
+    z.innerHTML='<img alt="Première page de la carte"><img alt="Deuxième page de la carte"><a class="b" download="Joyeux-Noel.pdf">Télécharger le PDF</a>';
+    z.children[0].src=r.p1;z.children[1].src=r.p2;z.children[2].href=r.pdf;
+    $('porte').hidden=true;$('t').hidden=true;z.hidden=false;window.scrollTo(0,0);
+  }catch(err){
+    m.textContent=err.message==='code'?"Ce code n'est pas le bon. Vérifiez les chiffres et réessayez.":"La page n'a pas pu se charger. Vérifiez votre connexion et réessayez.";
+    b.disabled=false;b.textContent='Ouvrir';
+  }
+});
+</script>
+</body></html>
