@@ -15,6 +15,11 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟠 21/12/2026 (9) — Page privée temporaire `public/pour-toi/` — À RETIRER après le 27/12/2026
+- Page hors Astro (HTML seul), contenu chiffré (fichiers `.bin`), aucun lien depuis le site, noindex. Fabriquée par un script hors dépôt (dossier personnel de Marc) ; le code d'accès n'est écrit nulle part.
+- `public/pour-toi/.htaccess` : le serveur répond 410 à partir du 27/12/2026 0 h, sans intervention.
+- À FAIRE le 27/12 : vérifier la fermeture puis supprimer le dossier `public/pour-toi/`.
+
 ## 🟢 21/12/2026 (8) — Relecture YouTube à la demande (direct Palet du 02/01/2027)
 - Marc a programmé le direct « Tournoi des Champions » Palet à Châteaubourg (02/01/2027, 13 h 45). Relecture locale (`REFRESH_YOUTUBE=1 npm run build`, clé du `.env` local) puis envoi des 3 caches `src/data/cache/{broadcasts,channel-stats,replays}.json`, sans attendre le rafraîchissement automatique.
 
