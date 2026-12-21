@@ -15,6 +15,12 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟢 21/12/2026 (2) — Images de partage des grandes pages
+- Huit images 1200×630 (`public/og-*.jpg`) : programme, actualites, direct, videotheque, disciplines, week-end, web-tv (page /le-club/), nova (page /chrono-billard/). Titre de la page en grand + un élément repris de la page ; aucun nom de match ni score.
+- Fabriquées par `node scripts/make-og-pages.mjs [clé]` (rendu par Edge/Chrome sans fenêtre pour les vraies polices, puis sharp). Pour en ajouter une : une entrée dans `PAGES`, puis `image="/og-<clé>.jpg"` sur le `<Base>` de la page.
+- Tournoi des Champions et Bowling avaient déjà leur image : inchangés.
+- RESTE (proposé à Marc, pas lancé) : images automatiques pour les rendez-vous, week-ends et saisons de billard ; puis fiches joueurs de billard.
+
 ## 🟢 21/12/2026 — Programme : 5ᵉ Tournoi international de Para-billard
 - `src/data/calendrier.ts` : rendez-vous saisi à la main, 23-25 avril 2027, Gymnase Matarazzo, Joué-lès-Tours (37), rangé en billard, étiquette « Blackball · Para-billard ». Visible sur /programme/ et sur sa page /rendez-vous/5-tournoi-international-de-para-billard-2027/.
 

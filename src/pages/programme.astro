@@ -209,7 +209,7 @@ const eventsLd = events.map((e) => {
 const discMap = Object.fromEntries(disciplines.map((d) => [d.slug, { label: d.label, color: d.colorVar }]));
 const onerr = (t?: string) => (t && t.includes('maxresdefault') ? `this.onerror=null;this.src='${t.replace('maxresdefault', 'hqdefault')}'` : undefined);
 ---
-<Base title="Programme" description="Le programme LSEI : tous les prochains rendez-vous (directs annoncés et dates du calendrier) du billard blackball, du basket NM1 et des autres sports." active="programme">
+<Base title="Programme" image="/og-programme.jpg" description="Le programme LSEI : tous les prochains rendez-vous (directs annoncés et dates du calendrier) du billard blackball, du basket NM1 et des autres sports." active="programme">
   {eventsLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(eventsLd)} />}
 
   <!-- EN-TÊTE : titre + prochain rendez-vous en grand -->
