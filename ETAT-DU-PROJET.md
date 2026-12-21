@@ -15,6 +15,10 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
+## 🟢 21/12/2026 (4) — Page Joueurs Masters : permanents et invités séparés
+- `src/pages/billard/saison/[season]/joueurs.astro` : bloc « Les N permanents » (classés) puis bloc « Les N invités de la saison » (étiquette « Invité », cadre pointillé, étapes jouées lues dans les matchs, ex. « TN1 · TN3 ») ; étiquette « Invité » aussi dans « Le plus de victoires ». Statut = champ `invite` des résultats (absent du classement officiel Cuescore). Saisons sans invités : page inchangée.
+- À TRANCHER PAR MARC : Yasser Amrani Hanchi sort « invité » sur TN1-TN2-TN3 (absent du classement officiel) alors qu'il est dans `roster2627` ; Christophe Faurie est 28ᵉ permanent en n'ayant joué que le TN3. Rien modifié.
+
 ## 🟢 21/12/2026 (3) — Photos joueurs 2026-2027 complétées
 - Comparaison `D:\BLACKBALL\joueurs` ↔ `public/billard/blackball/{FEMMES,MASTERS}/2026-2027/`. Ajoutées (800×800, WebP q82) : Femmes Emilie Akil, Karine Cruz ; Masters Arthur Crespin, Amine Bounif, Christophe Lechat, Abdou Adlaine.
 - Envoyées en même temps, les 4 photos déposées par Marc (PNG) : Ambre Olivier, Lova Gontare, Benoit Pinaud, Kyllian Costa (ces deux derniers pas encore dans les résultats Masters 26/27 importés).
