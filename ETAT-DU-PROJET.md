@@ -20,6 +20,7 @@
 - `public/pour-toi/.htaccess` : le serveur répond 410 à partir du 27/12/2026 0 h, sans intervention.
 - Version neutre (fond gris, champ Code, document seul) envoyée le soir même à la demande de Marc.
 - Image d'en-tête ajoutée (fichier chiffré `d.bin`, visible seulement après le code).
+- 22/12 : image d'en-tête remplacée à la demande de Marc (même fichier chiffré `d.bin`).
 - Retrait AUTOMATIQUE : `.github/workflows/retirer-page-temporaire.yml` supprime `public/pour-toi/` le 27/12 (0 h 10, 6 h, midi, heure de Paris) puis relance `deploy.yml`. Ne fait rien si le dossier n'existe plus.
 - À FAIRE après le 27/12 : vérifier que la page et les fichiers ont disparu, supprimer ce workflow. Nettoyage de l'historique git (fichiers chiffrés) : seulement si Marc le demande, opération manuelle sur les 2 PC.
 
