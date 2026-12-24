@@ -150,7 +150,6 @@ export const editions: TdcEdition[] = [
     date: '2025-01-04',
     video: 'AsbZYgDvYY0',
     nova: 'tournoi-des-champions-2025',
-    novaPool: false,
     photo: { src: '/tournoi-des-champions/2025/groupe.webp', caption: "Les 16 joueurs de l'édition 2025" },
     pool: [
       { id: 'cyrille-jouault', w: 3, ga: 28 },
