@@ -4,11 +4,16 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-21 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-24 (heure de Paris) |
 | **Machine** | PC2 (LSEIDECKLINK) |
-| **Dernier push** | `.htaccess` : live.json lisible par le site de Christophe Lambert (CORS) |
+| **Dernier push** | Palets : la phase de poule 2025 du Tournoi des Champions vient de NOVA |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | non relancé (seul `public/.htaccess` change) |
+| **Build local** | non relancé ; page et fiches joueurs vues en local (`astro dev`, port 4321) |
+
+## 🟢 24/12/2026 — Palets : phase de poule 2025 du Tournoi des Champions depuis NOVA
+- `src/data/palets/tournoi-champions.ts` : `novaPool: false` retiré de l'édition 2025. L'archive NOVA `tournoi-des-champions-2025` a maintenant ses 24 parties de poule (16 lues sur le bandeau du direct, 8 jouées hors antenne déduites du classement officiel) et retrouve le classement officiel.
+- Effet sur `/palets/tournoi-des-champions` : le cadre NOVA 2025 s'appelle « Toutes les parties · NOVA » (onglets Phase de poule, Classement, Tableau final) et l'ancien tableau de poule de la page ne s'affiche plus, comme pour 2026. Le tableau `pool` reste dans le fichier : les fiches joueurs s'en servent.
+- Fiches joueurs inchangées (vérifié sur Cyrille Jouault et Nathalie Allard).
 
 ## 🟢 21/12/2026 (2) — live.json lisible par le site de Christophe Lambert
 - `public/.htaccess` : en-tête `Access-Control-Allow-Origin: *` sur `live.json` seulement (dans `<IfModule mod_headers.c>`). Demande de Marc : christophelambert8pool.com (dépôt `c8lambert/site-lambert`) lit `https://lsei.tv/live.json` dans le navigateur et affiche un bandeau + le cadre « Tournoi en cours » quand un direct LSEI avec LAMBERT dans le titre est en cours ou programmé.
