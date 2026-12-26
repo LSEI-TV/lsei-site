@@ -164,7 +164,7 @@ export async function renderClubCard(name: string, subtitle: string, city: strin
 // (basket) ou les 2 photos détourées (billard) face à face avec « VS », date/heure en bas à droite.
 // Sans affiche reconnue (autre sport), le titre du direct s'affiche en grand à la place des logos.
 export async function renderAfficheCard(d: {
-  live: boolean; kicker: string; when: string; headline?: string;
+  live: boolean; sport?: string; kicker: string; when: string; headline?: string;
   sides: { name: string; img: string | null; cut: boolean }[];
 }): Promise<Buffer> {
   const load = async (src: string | null, w: number, h: number) => {
@@ -176,50 +176,8 @@ export async function renderAfficheCard(d: {
     } catch { return null; }
   };
   const two = d.sides.length === 2 && !d.headline;
-  if (two) {
-    // Maquette A choisie par Marc le 26/12/2026 : deux moitiés de couleur, photos en grand,
-    // noms très gros sur un bandeau, lisibles dans un fil Facebook sur téléphone.
-    const cut = d.sides.every((s) => s.cut);
-    const imgs = await Promise.all(d.sides.map((s) => load(s.img, cut ? 520 : 330, cut ? 520 : 330)));
-    let photos = '', names = '';
-    for (let i = 0; i < 2; i++) {
-      const s = d.sides[i];
-      const cx = i ? 900 : 300;
-      // Billard (photos détourées) : nom de famille seul. Clubs : nom complet.
-      const full = (s.name || '').trim();
-      const name = (cut && full.includes(' ') ? full.slice(full.indexOf(' ') + 1) : full).toUpperCase();
-      if (imgs[i]) {
-        const box = cut ? 520 : 330;
-        photos += `<image x="${(i ? 910 : 290) - box / 2}" y="${cut ? 20 : 112}" width="${box}" height="${box}" xlink:href="data:image/png;base64,${imgs[i]}"/>`;
-      }
-      else {
-        // Pas de photo : silhouette, pour ne pas laisser une moitié vide.
-        photos += `<g fill="#ffffff" opacity="0.22"><circle cx="${i ? 910 : 290}" cy="210" r="86"/><path d="M${(i ? 910 : 290) - 170} 470 a170 150 0 0 1 340 0 Z"/></g>`;
-      }
-      names += `<text x="${cx}" y="543" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(name, 500, 70, 0.68)}" font-weight="800" fill="#ffffff">${esc(name)}</text>`;
-    }
-    const pill = d.live ? '● EN DIRECT' : '● BIENTÔT EN DIRECT';
-    const pillW = d.live ? 304 : 460;
-    const line = [d.kicker, d.when, 'lsei.tv'].filter(Boolean).join(' · ').toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
-  <defs>
-    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E63C8"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient>
-    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B81D46"/><stop offset="1" stop-color="#2A0A1C"/></linearGradient>
-  </defs>
-  <path d="M0 0H650L550 630H0Z" fill="url(#l)"/><path d="M650 0H1200V630H550Z" fill="url(#r)"/>
-  ${photos}
-  <rect x="0" y="468" width="1200" height="162" fill="#0A0E1A"/>
-  <rect x="0" y="462" width="300" height="8" fill="#2FA84F"/><rect x="300" y="462" width="300" height="8" fill="#1E9BE0"/>
-  <rect x="600" y="462" width="300" height="8" fill="#E0218A"/><rect x="900" y="462" width="300" height="8" fill="#F0A020"/>
-  ${names}
-  <circle cx="600" cy="468" r="62" fill="#ffffff"/>
-  <text x="600" y="488" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#0A0E1A">VS</text>
-  <text x="600" y="604" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(line, 1120, 26, 0.72)}" font-weight="800" letter-spacing="2" fill="#AFC3F5">${esc(line)}</text>
-  <rect x="${600 - pillW / 2}" y="28" width="${pillW}" height="62" rx="31" fill="#E5243B"/>
-  <text x="600" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="2" fill="#ffffff">${pill}</text>
-</svg>`;
-    return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
-  }
+  if (two && d.sport === 'basket') return await renderParquetCard(d);
+  if (two) return await renderCartesCard(d);
   // Sans affiche reconnue : le titre du direct en grand.
   const t = (d.headline || '').toUpperCase();
   const middle = `<text x="600" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(t, 1040, 72, 0.6)}" font-weight="800" fill="#ffffff">${esc(t)}</text>`;
@@ -252,6 +210,106 @@ export async function renderAfficheCard(d: {
   ${lseiLogo}
   <text x="1152" y="560" text-anchor="end" font-family="Arial, sans-serif" font-size="${whenFs}" font-weight="800" fill="#ffffff">${esc(when)}</text>
   <text x="1152" y="596" text-anchor="end" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff" opacity="0.62">À regarder en direct et gratuitement sur lsei.tv</text>
+</svg>`;
+  return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
+}
+
+// Affiche BILLARD « les cartes » (design 8 choisi par Marc le 26/12/2026) : chaque joueur sur une
+// carte inclinée, la finale au centre avec la bille noire.
+async function renderCartesCard(d: { live: boolean; kicker: string; when: string; sides: { name: string; img: string | null; cut: boolean }[] }): Promise<Buffer> {
+  const t = (x: number, y: number, text: string, size: number, extra = '', fill = '#ffffff') =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${size}" font-weight="800" fill="${fill}" ${extra}>${esc(text)}</text>`;
+  const card = async (i: number) => {
+    const s = d.sides[i];
+    const x = i ? 790 : 50;
+    const full = (s.name || '').trim();
+    const name = (full.includes(' ') ? full.slice(full.indexOf(' ') + 1) : full).toUpperCase();
+    let photo = `<g fill="#ffffff" opacity="0.3"><circle cx="164" cy="150" r="70"/><path d="M34 380 a130 130 0 0 1 260 0 Z"/></g>`;
+    if (s.img) {
+      try {
+        const file = join('public', decodeURI(s.img.split('?')[0]).replace(/^\//, ''));
+        const [w, h, fit] = s.cut ? [430, 430, 'contain' as const] : [328, 380, 'cover' as const];
+        const png = await sharp(readFileSync(file)).resize(w, h, { fit, position: s.cut ? 'bottom' : 'top', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+        photo = `<image x="${s.cut ? -51 : 0}" y="${s.cut ? -30 : 0}" width="${w}" height="${h}" xlink:href="data:image/png;base64,${png.toString('base64')}"/>`;
+      } catch { /* photo illisible -> silhouette */ }
+    }
+    return `<g transform="rotate(${i ? 5 : -5} ${x + 180} 315)">
+      <rect x="${x + 10}" y="62" width="360" height="510" rx="24" fill="#000000" opacity="0.35"/>
+      <rect x="${x}" y="48" width="360" height="510" rx="24" fill="#ffffff"/>
+      <rect x="${x + 16}" y="64" width="328" height="380" rx="14" fill="${i ? '#B81D46' : '#1E63C8'}"/>
+      <svg x="${x + 16}" y="64" width="328" height="380" viewBox="0 0 328 380" overflow="hidden">${photo}</svg>
+      ${t(x + 180, 517, name, fitSize(name, 320, 46, 0.68), '', '#10131C')}
+    </g>`;
+  };
+  // « Blackball Masters · Finale · Tournoi National 3 » -> « FINALE » en grand, « MASTERS » dessous.
+  const parts = (d.kicker || '').split(' · ').filter(Boolean);
+  const cat = (parts[0] || 'Billard').replace(/^Blackball\s+/i, '').toUpperCase();
+  const round = parts.slice(1).find((p) => /finale|demi|quart|poule|tour\b/i.test(p));
+  const big = (round || cat).toUpperCase();
+  const sub = (round ? cat : parts[1] || 'Blackball').toUpperCase();
+  const [day = '', hour = ''] = (d.when || '').split(' · ');
+  const date = day.replace(/^\S+\s+/, '').toUpperCase();
+  const pill = d.live ? '● EN DIRECT' : '● BIENTÔT EN DIRECT';
+  const pillW = d.live ? 250 : 370;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="#10131C"/>
+  ${await card(0)}${await card(1)}
+  <rect x="${600 - pillW / 2}" y="62" width="${pillW}" height="54" rx="27" fill="#E5243B"/>
+  ${t(600, 98, pill, 25, 'letter-spacing="1"')}
+  ${t(600, 228, big, fitSize(big, 340, 80, 0.66))}
+  ${t(600, 290, sub, fitSize(sub, 340, 50, 0.72), 'letter-spacing="3"', '#6FA8FF')}
+  <circle cx="600" cy="384" r="56" fill="#0B0B0D" stroke="#ffffff" stroke-opacity="0.4" stroke-width="3"/>
+  <ellipse cx="580" cy="362" rx="16" ry="10" fill="#ffffff" opacity="0.5"/>
+  <circle cx="600" cy="384" r="26" fill="#ffffff"/>${t(600, 396, '8', 35, '', '#0B0B0D')}
+  ${t(600, 498, date, fitSize(date, 340, 32, 0.7), 'letter-spacing="2"')}
+  ${t(600, 538, hour.toUpperCase(), 26, '', '#C7CCDA')}
+  ${t(600, 586, 'LSEI.TV', 34, 'letter-spacing="4"', '#AFC3F5')}
+</svg>`;
+  return await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer();
+}
+
+// Affiche BASKET « le parquet » (choisie par Marc le 26/12/2026) : terrain vu de dessus, les deux
+// logos dans des ronds blancs, un ballon au centre, la date en bandeau.
+async function renderParquetCard(d: { live: boolean; kicker: string; when: string; sides: { name: string; img: string | null }[] }): Promise<Buffer> {
+  const logo = async (src: string | null) => {
+    if (!src) return null;
+    try {
+      const file = join('public', decodeURI(src.split('?')[0]).replace(/^\//, ''));
+      const png = await sharp(readFileSync(file)).trim().resize(300, 300, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+      return png.toString('base64');
+    } catch { return null; }
+  };
+  let planks = '';
+  for (let i = 0; i < 20; i++) planks += `<rect x="${i * 60}" y="0" width="60" height="${H}" fill="${['#C8813F', '#BD7636', '#C27B3A'][i % 3]}"/>`;
+  let clubs = '';
+  for (let i = 0; i < 2; i++) {
+    const s = d.sides[i];
+    const cx = i ? 935 : 265;
+    const b64 = await logo(s.img);
+    clubs += `<circle cx="${cx}" cy="262" r="176" fill="#ffffff"/>`;
+    clubs += b64
+      ? `<image x="${cx - 150}" y="112" width="300" height="300" xlink:href="data:image/png;base64,${b64}"/>`
+      : `<text x="${cx}" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(s.name.toUpperCase(), 300, 48, 0.68)}" font-weight="800" fill="#10131C">${esc(s.name.toUpperCase())}</text>`;
+  }
+  const pill = d.live ? 'EN DIRECT' : 'BIENTÔT EN DIRECT';
+  const pillW = d.live ? 230 : 340;
+  const when = d.when.toUpperCase();
+  const journee = /journée\s*\d+/i.exec(d.kicker)?.[0];
+  const line = [`${d.sides[0].name}  —  ${d.sides[1].name}`, 'Nationale 1', journee, 'lsei.tv'].filter(Boolean).join(' · ').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
+  ${planks}
+  <g fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9">
+    <rect x="24" y="24" width="1152" height="582"/><line x1="600" y1="24" x2="600" y2="606"/><circle cx="600" cy="300" r="112"/>
+    <path d="M24 90 H110 A210 210 0 0 1 110 510 H24"/><path d="M1176 90 H1090 A210 210 0 0 0 1090 510 H1176"/>
+  </g>
+  ${clubs}
+  <circle cx="600" cy="300" r="92" fill="#E06A24" stroke="#1b0f08" stroke-width="6"/>
+  <g fill="none" stroke="#1b0f08" stroke-width="5"><line x1="600" y1="208" x2="600" y2="392"/><line x1="508" y1="300" x2="692" y2="300"/><path d="M536 234 Q588 300 536 366"/><path d="M664 234 Q612 300 664 366"/></g>
+  <rect x="0" y="472" width="${W}" height="158" fill="#10131C"/>
+  <text x="600" y="540" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(when, 1100, 54, 0.66)}" font-weight="800" fill="#ffffff">${esc(when)}</text>
+  <text x="600" y="594" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(line, 1080, 27, 0.72)}" font-weight="800" letter-spacing="2" fill="#FF9A55">${esc(line)}</text>
+  <rect x="${600 - pillW / 2}" y="42" width="${pillW}" height="56" rx="28" fill="#E5243B"/>
+  <text x="600" y="79" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="2" fill="#ffffff">${pill}</text>
 </svg>`;
   return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
 }

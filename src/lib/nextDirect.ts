@@ -14,6 +14,7 @@ import { getDiscipline } from '../data/site';
 export interface NextDirect {
   key: string;
   live: boolean;
+  sport: string;               // « basket », « billard »… (le basket a son propre dessin)
   kicker: string;              // « Basket · Nationale 1 · Journée 14 »
   sides: { name: string; img: string | null; cut: boolean }[];   // 2 côtés (logos ou détourés)
   headline?: string;           // sans affiche reconnue : le titre du direct en grand
@@ -65,6 +66,7 @@ export function nextDirect(): Promise<NextDirect | null> {
     return {
       key: `${b.id}${b.live ? '-live' : ''}`,
       live: !!b.live,
+      sport: b.discipline,
       kicker: kickerOf(b.discipline, b.title, aff?.round),
       sides,
       ...(sides.length === 2 ? {} : { headline: titleParts(b.title).head.replace(/\bTN\s?(\d+)/i, 'Tournoi National $1').replace(/\s+[–-]\s+/g, ' · ') }),

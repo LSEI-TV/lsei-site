@@ -10,6 +10,10 @@
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | non relancé ; page et fiches joueurs vues en local (`astro dev`, port 4321) |
 
+## 🟢 26/12/2026 — Images de partage de l'accueil : « les cartes » (billard) et « le parquet » (basket)
+- Remplace le face-à-face du même jour. `src/lib/ogCard.ts` : `renderCartesCard` (design 8 : deux cartes joueurs, tour et catégorie au centre tirés de l'intitulé, silhouette sans photo) et `renderParquetCard` (terrain, logos, ballon, date). `renderAfficheCard` aiguille selon `sport` (ajouté à `nextDirect.ts`).
+- `index.astro` : `?v=…-c`.
+
 ## 🟢 26/12/2026 — Image de partage de l'accueil : face-à-face (maquette A)
 - `renderAfficheCard` (`src/lib/ogCard.ts`) : deux côtés = moitiés bleue/rouge, photos détourées ou logos en grand, noms sur bandeau (nom de famille au billard), silhouette si pas de photo. Cas « titre seul » inchangé.
 - `src/lib/nextDirect.ts` : toujours la date du direct (plus « En ce moment », l'image étant figée). `index.astro` : `?v=…-a` pour que Facebook reprenne l'image.
