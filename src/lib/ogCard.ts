@@ -176,25 +176,53 @@ export async function renderAfficheCard(d: {
     } catch { return null; }
   };
   const two = d.sides.length === 2 && !d.headline;
-  const cut = two && d.sides.every((s) => s.cut);
-  let middle = '';
   if (two) {
-    const cx = [330, 870];
-    const boxW = cut ? 280 : 230, boxH = cut ? 300 : 230, imgY = cut ? 148 : 170;
-    const nameY = cut ? 490 : 450;
+    // Maquette A choisie par Marc le 26/12/2026 : deux moitiés de couleur, photos en grand,
+    // noms très gros sur un bandeau, lisibles dans un fil Facebook sur téléphone.
+    const cut = d.sides.every((s) => s.cut);
+    const imgs = await Promise.all(d.sides.map((s) => load(s.img, cut ? 520 : 330, cut ? 520 : 330)));
+    let photos = '', names = '';
     for (let i = 0; i < 2; i++) {
       const s = d.sides[i];
-      const b64 = await load(s.img, boxW, boxH);
-      const name = (s.name || '').toUpperCase();
-      const fs = fitSize(name, 380, 38, 0.6);
-      if (b64) middle += `<image x="${cx[i] - boxW / 2}" y="${imgY}" width="${boxW}" height="${boxH}" xlink:href="data:image/png;base64,${b64}"/>`;
-      middle += `<text x="${cx[i]}" y="${nameY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fs}" font-weight="800" fill="#ffffff">${esc(name)}</text>`;
+      const cx = i ? 900 : 300;
+      // Billard (photos détourées) : nom de famille seul. Clubs : nom complet.
+      const full = (s.name || '').trim();
+      const name = (cut && full.includes(' ') ? full.slice(full.indexOf(' ') + 1) : full).toUpperCase();
+      if (imgs[i]) {
+        const box = cut ? 520 : 330;
+        photos += `<image x="${(i ? 910 : 290) - box / 2}" y="${cut ? 20 : 112}" width="${box}" height="${box}" xlink:href="data:image/png;base64,${imgs[i]}"/>`;
+      }
+      else {
+        // Pas de photo : silhouette, pour ne pas laisser une moitié vide.
+        photos += `<g fill="#ffffff" opacity="0.22"><circle cx="${i ? 910 : 290}" cy="210" r="86"/><path d="M${(i ? 910 : 290) - 170} 470 a170 150 0 0 1 340 0 Z"/></g>`;
+      }
+      names += `<text x="${cx}" y="543" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(name, 500, 70, 0.68)}" font-weight="800" fill="#ffffff">${esc(name)}</text>`;
     }
-    middle += `<text x="600" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#ffffff" opacity="0.35">VS</text>`;
-  } else {
-    const t = (d.headline || '').toUpperCase();
-    middle = `<text x="600" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(t, 1040, 72, 0.6)}" font-weight="800" fill="#ffffff">${esc(t)}</text>`;
+    const pill = d.live ? '● EN DIRECT' : '● BIENTÔT EN DIRECT';
+    const pillW = d.live ? 304 : 460;
+    const line = [d.kicker, d.when, 'lsei.tv'].filter(Boolean).join(' · ').toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
+  <defs>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E63C8"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B81D46"/><stop offset="1" stop-color="#2A0A1C"/></linearGradient>
+  </defs>
+  <path d="M0 0H650L550 630H0Z" fill="url(#l)"/><path d="M650 0H1200V630H550Z" fill="url(#r)"/>
+  ${photos}
+  <rect x="0" y="468" width="1200" height="162" fill="#0A0E1A"/>
+  <rect x="0" y="462" width="300" height="8" fill="#2FA84F"/><rect x="300" y="462" width="300" height="8" fill="#1E9BE0"/>
+  <rect x="600" y="462" width="300" height="8" fill="#E0218A"/><rect x="900" y="462" width="300" height="8" fill="#F0A020"/>
+  ${names}
+  <circle cx="600" cy="468" r="62" fill="#ffffff"/>
+  <text x="600" y="488" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#0A0E1A">VS</text>
+  <text x="600" y="604" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(line, 1120, 26, 0.72)}" font-weight="800" letter-spacing="2" fill="#AFC3F5">${esc(line)}</text>
+  <rect x="${600 - pillW / 2}" y="28" width="${pillW}" height="62" rx="31" fill="#E5243B"/>
+  <text x="600" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="2" fill="#ffffff">${pill}</text>
+</svg>`;
+    return await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
   }
+  // Sans affiche reconnue : le titre du direct en grand.
+  const t = (d.headline || '').toUpperCase();
+  const middle = `<text x="600" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(t, 1040, 72, 0.6)}" font-weight="800" fill="#ffffff">${esc(t)}</text>`;
   const pill = d.live ? '● EN DIRECT' : '● BIENTÔT EN DIRECT';
   const pillW = Math.round(pill.length * 13.5 + 40);
   const kick = (d.kicker || '').toUpperCase();

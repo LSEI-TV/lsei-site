@@ -126,7 +126,7 @@ const { slugOf: femSlug } = playerSlugs(getFemmesSeasons());
 const rawLive = await getLiveFeature();
 // Image de partage : affiche du prochain direct (maquette 1A) ; ?v= change avec le direct annoncé.
 const _og = await nextDirect();
-const ogHome = `/og/home.jpg?v=${_og ? _og.key : 'lsei'}`;
+const ogHome = `/og/home.jpg?v=${_og ? _og.key : 'lsei'}-a`;
 // `live` (la « une » du header) est finalisé PLUS BAS, une fois `programme` construit :
 // s'il n'y a aucun direct détecté, on met en avant la VIDÉO du prochain rendez-vous
 // programmé (ex. la première YouTube du prochain match), et à défaut seulement une

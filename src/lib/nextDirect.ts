@@ -68,7 +68,8 @@ export function nextDirect(): Promise<NextDirect | null> {
       kicker: kickerOf(b.discipline, b.title, aff?.round),
       sides,
       ...(sides.length === 2 ? {} : { headline: titleParts(b.title).head.replace(/\bTN\s?(\d+)/i, 'Tournoi National $1').replace(/\s+[–-]\s+/g, ' · ') }),
-      when: b.live ? 'En ce moment' : whenOf(new Date(b.t)),
+      // Toujours la date (jamais « En ce moment ») : l'image est figée et peut être partagée après le direct.
+      when: whenOf(new Date(b.t)),
     };
   })());
 }

@@ -10,6 +10,10 @@
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
 | **Build local** | non relancé ; page et fiches joueurs vues en local (`astro dev`, port 4321) |
 
+## 🟢 26/12/2026 — Image de partage de l'accueil : face-à-face (maquette A)
+- `renderAfficheCard` (`src/lib/ogCard.ts`) : deux côtés = moitiés bleue/rouge, photos détourées ou logos en grand, noms sur bandeau (nom de famille au billard), silhouette si pas de photo. Cas « titre seul » inchangé.
+- `src/lib/nextDirect.ts` : toujours la date du direct (plus « En ce moment », l'image étant figée). `index.astro` : `?v=…-a` pour que Facebook reprenne l'image.
+
 ## 🟢 24/12/2026 — Palets : phase de poule 2025 du Tournoi des Champions depuis NOVA
 - `src/data/palets/tournoi-champions.ts` : `novaPool: false` retiré de l'édition 2025. L'archive NOVA `tournoi-des-champions-2025` a maintenant ses 24 parties de poule (16 lues sur le bandeau du direct, 8 jouées hors antenne déduites du classement officiel) et retrouve le classement officiel.
 - Effet sur `/palets/tournoi-des-champions` : le cadre NOVA 2025 s'appelle « Toutes les parties · NOVA » (onglets Phase de poule, Classement, Tableau final) et l'ancien tableau de poule de la page ne s'affiche plus, comme pour 2026. Le tableau `pool` reste dans le fichier : les fiches joueurs s'en servent.
