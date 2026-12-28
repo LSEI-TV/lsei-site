@@ -7,6 +7,7 @@ import BasketHead from '../../components/BasketHead.astro';
 import { NM1_LABEL, NM1_POOL, SEASON, nmClubBy, clubHasSite, poolCalendar, calendarUpdated } from '../../data/basket';
 import { assetExists, assetUrl } from '../../lib/publicAssets';
 import { getReplays } from '../../lib/youtube';
+import { matchArticles } from '../../lib/basketMatches';
 
 const cal = poolCalendar();
 const isPlayed = (m: (typeof cal)[number]) => m.homeScore != null && m.awayScore != null;
@@ -54,6 +55,10 @@ const videoOf = (m: (typeof cal)[number]) => {
   return pick ? { id: pick.id, label: resume ? 'Résumé vidéo' : 'Revoir le match' } : null;
 };
 
+// Article du match (Pays de Fougères seulement).
+const articles = new Set((await matchArticles()).map((a) => a.slug));
+const articleOf = (m: (typeof cal)[number]) => { const s = `${m.date}-${m.homeSlug}-${m.awaySlug}`; return articles.has(s) ? `/basket/match/${s}/` : null; };
+
 const lastR = playedRounds[0];
 const title = `Résultats NM1 ${NM1_POOL} ${SEASON}`;
 const lead = `Tous les résultats de la ${NM1_LABEL} (NM1), ${NM1_POOL}, saison ${SEASON} : ${nbPlayed} matchs joués${lastR ? `, jusqu'à la ${lastR}e journée` : ''}. Les scores sont classés par journée, la plus récente en premier.`;
@@ -95,7 +100,12 @@ const maj = calendarUpdated
                       <span class:list={['br-tm', 'th', hw && 'win']}>{href(m.homeSlug) ? <a href={href(m.homeSlug)!}>{nmClubBy(m.homeSlug)?.name}</a> : <span>{nmClubBy(m.homeSlug)?.name}</span>}<span class="br-lg">{logoOf(m.homeSlug) && <img src={logoOf(m.homeSlug)!} alt="" loading="lazy" />}</span></span>
                       <span class="br-sc"><b class:list={{ win: hw }}>{m.homeScore}</b><i>–</i><b class:list={{ win: !hw }}>{m.awayScore}</b></span>
                       <span class:list={['br-tm', 'ta', !hw && 'win']}><span class="br-lg">{logoOf(m.awaySlug) && <img src={logoOf(m.awaySlug)!} alt="" loading="lazy" />}</span>{href(m.awaySlug) ? <a href={href(m.awaySlug)!}>{nmClubBy(m.awaySlug)?.name}</a> : <span>{nmClubBy(m.awaySlug)?.name}</span>}</span>
-                      {v && <a class="br-v" href={`/replay/${v.id}/`}>{v.label}</a>}
+                      {(v || articleOf(m)) && (
+                        <span class="br-v">
+                          {articleOf(m) && <a href={articleOf(m)!}>Article du match</a>}
+                          {v && <a href={`/replay/${v.id}/`}>{v.label}</a>}
+                        </span>
+                      )}
                     </li>
                   );
                 })}
@@ -143,7 +153,8 @@ const maj = calendarUpdated
   .br-sc b.win { font-weight: 800; color: var(--ink); }
   .br-sc i { font-style: normal; color: var(--ink-faint); }
   .br-sc--vs { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-  .br-v { grid-column: 1 / -1; justify-self: center; font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0 2px; }
+  .br-v { grid-column: 1 / -1; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 13px; font-weight: 700; padding: 4px 0 2px; }
+  .br-v a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .br-src { font-size: 13px; color: var(--ink-faint); margin: 0 2px; }
   .br-src a { color: var(--ink-soft); text-decoration: underline; }
   .br-side { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 12px; }

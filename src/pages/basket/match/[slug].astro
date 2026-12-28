@@ -1,0 +1,152 @@
+---
+// Article d'un match du Pays de Fougères (maquette validée par Marc le 28/12/2026).
+// Le texte vient de src/lib/basketMatches.ts.
+import Base from '../../../layouts/Base.astro';
+import ShareLinks from '../../../components/ShareLinks.astro';
+import { matchArticles } from '../../../lib/basketMatches';
+import { nmClubBy, clubHasSite } from '../../../data/basket';
+import { assetExists, assetUrl } from '../../../lib/publicAssets';
+
+export async function getStaticPaths() {
+  return (await matchArticles()).map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const SITE = 'https://lsei.tv';
+const url = `${SITE}/basket/match/${a.slug}/`;
+const image = `/og/match/${a.slug}.jpg`;
+const logoOf = (s: string) => { const c = nmClubBy(s); return c && assetExists(c.logo) ? assetUrl(c.logo!) : null; };
+const sides = [
+  { slug: a.homeSlug, score: a.homeScore, win: a.homeScore > a.awayScore },
+  { slug: a.awaySlug, score: a.awayScore, win: a.awayScore > a.homeScore },
+].map((s) => ({ ...s, name: nmClubBy(s.slug)?.name ?? s.slug, logo: logoOf(s.slug), href: clubHasSite(s.slug) ? `/clubs/${s.slug}/` : null }));
+
+const team = (s: string) => ({ '@type': 'SportsTeam', name: nmClubBy(s)?.official ?? nmClubBy(s)?.name });
+const lsei = { '@type': 'Organization', name: 'LSEI — Le Sport en Image', url: `${SITE}/` };
+// Date de publication réelle : les matchs d'avant la création des articles sont datés du 28/12/2026.
+const published = a.date < '2026-12-28' ? '2026-12-28' : a.date;
+const articleLd = {
+  '@context': 'https://schema.org', '@type': 'NewsArticle',
+  headline: a.h1, description: a.seoDesc, image: [`${SITE}${image}`],
+  datePublished: published, inLanguage: 'fr-FR',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  author: lsei,
+  publisher: { ...lsei, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
+  about: {
+    '@type': 'SportsEvent',
+    name: `${sides[0].name} – ${sides[1].name}`,
+    description: `Score final : ${sides[0].name} ${a.homeScore}, ${sides[1].name} ${a.awayScore}.`,
+    sport: 'Basketball', startDate: a.date,
+    homeTeam: team(a.homeSlug), awayTeam: team(a.awaySlug),
+    location: { '@type': 'Place', name: nmClubBy(a.homeSlug)?.city, address: { '@type': 'PostalAddress', addressLocality: nmClubBy(a.homeSlug)?.city, addressCountry: 'FR' } },
+  },
+};
+const crumbLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: 'Basket Nationale 1', item: `${SITE}/basket/` },
+    { '@type': 'ListItem', position: 3, name: 'Pays de Fougères', item: `${SITE}/clubs/fougeres/` },
+    { '@type': 'ListItem', position: 4, name: a.seoTitle, item: url },
+  ],
+};
+// « (93-87) » reste sur une seule ligne.
+const titleParts = a.h1.split(/(\(\d+-\d+\))/);
+---
+<Base title={a.seoTitle} description={a.seoDesc} active="disciplines" ogType="article" image={image}>
+  <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />
+  <article class="section">
+    <div class="wrap ma">
+      <nav class="ma-crumb" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a> › <a href="/basket/">Basket</a> › <a href="/clubs/fougeres/">Pays de Fougères</a> › <span>{a.cup ? 'Coupe de France' : a.compShort.replace(/^j/, 'J')}</span>
+      </nav>
+      <p class="ma-kick">{a.cup ? a.compShort : `Nationale 1 · Poule B · ${a.compShort.replace(/^j/, 'J')}`}</p>
+      <h1>{titleParts.map((t) => (/^\(\d/.test(t) ? <span class="ma-nw">{t}</span> : t))}</h1>
+      <p class="ma-date">Match du {a.dateLong}</p>
+
+      <div class="ma-board">
+        {sides.map((s) => (
+          <div class:list={['ma-team', !s.win && 'lost']}>
+            {s.logo && <img src={s.logo} alt={`Logo ${s.name}`} width="96" height="96" />}
+            {s.href ? <a href={s.href}>{s.name}</a> : <span>{s.name}</span>}
+            <b>{s.score}</b>
+          </div>
+        ))}
+      </div>
+
+      {a.videos.length > 0 && (
+        <p class="ma-videos">{a.videos.map((v) => <a class="ma-btn ma-btn--on" href={`/replay/${v.id}/`}>{v.label}</a>)}</p>
+      )}
+
+      <div class="ma-body">
+        {a.intro.map((p) => <p>{p}</p>)}
+        {a.notes.map((p) => <p>{p}</p>)}
+        {a.blocks.map((b) => (
+          <Fragment>
+            <h2>{b.h2}</h2>
+            {b.paragraphs.map((p) => <p>{p}</p>)}
+          </Fragment>
+        ))}
+
+        <h2>{a.form.length > 1 ? `Les ${a.form.length} derniers matchs` : 'Le premier match de la saison'}</h2>
+        <ul class="ma-form">
+          {a.form.map((f) => (
+            <li>
+              <span class:list={['ma-vd', f.won ? 'v' : 'd']} title={f.won ? 'Victoire' : 'Défaite'}>{f.won ? 'V' : 'D'}</span>
+              {f.slug === a.slug ? <span>{f.text}</span> : <a href={`/basket/match/${f.slug}/`}>{f.text}</a>}
+            </li>
+          ))}
+        </ul>
+
+        {a.next && (
+          <Fragment>
+            <h2>Prochain match</h2>
+            <p>{nmClubBy(a.next.homeSlug)?.name} – {nmClubBy(a.next.awaySlug)?.name}, le {a.next.dateLong}.</p>
+          </Fragment>
+        )}
+      </div>
+
+      <p class="ma-links">
+        {a.prevSlug && <a class="ma-btn" href={`/basket/match/${a.prevSlug}/`}>Match précédent</a>}
+        {a.nextSlug && <a class="ma-btn" href={`/basket/match/${a.nextSlug}/`}>Match suivant</a>}
+        <a class="ma-btn" href="/clubs/fougeres/">Page du club</a>
+        <a class="ma-btn" href="/basket/classement/">Classement NM1</a>
+        <a class="ma-btn" href="/basket/resultats/">Tous les résultats</a>
+      </p>
+      <div class="article-share"><ShareLinks url={url} title={a.h1} /></div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .ma { max-width: 780px; }
+  .ma-crumb { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .ma-crumb a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ma-kick { margin: 18px 0 0; font-size: 14px; font-weight: 800; color: color-mix(in srgb, var(--c-basket) 78%, var(--ink)); }
+  .ma h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(27px, 4.6vw, 44px); line-height: 1.08; margin: 8px 0 0; color: var(--ink); text-wrap: balance; }
+  .ma-nw { white-space: nowrap; }
+  .ma-date { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .ma-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 22px 0 0; background: var(--line); border: 1px solid var(--line); border-top: 4px solid var(--c-basket); border-radius: 14px; overflow: hidden; }
+  .ma-team { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 10px; background: var(--surface); text-align: center; }
+  .ma-team img { width: 96px; height: 96px; object-fit: contain; }
+  .ma-team a, .ma-team span { font-weight: 800; font-size: 16px; color: var(--ink); text-decoration: none; }
+  .ma-team a:hover { text-decoration: underline; }
+  .ma-team b { font-family: var(--display); font-size: clamp(44px, 9vw, 64px); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ma-team.lost b { color: var(--ink-faint); }
+  .ma-videos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 0; }
+  .ma-body { margin-top: 26px; font-size: 17px; line-height: 1.65; color: var(--ink); }
+  .ma-body p { margin: 0 0 14px; text-align: justify; hyphens: auto; }
+  .ma-body h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 21px; margin: 26px 0 10px; }
+  .ma-form { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .ma-form li { display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
+  .ma-form a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ma-vd { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: #fff; font-weight: 800; font-size: 13px; }
+  .ma-vd.v { background: #1E7F46; }
+  .ma-vd.d { background: #B3263B; }
+  .ma-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 18px; }
+  .ma-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .ma-btn:hover { border-color: var(--ink); }
+  .ma-btn--on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  @media (max-width: 620px) { .ma-team img { width: 70px; height: 70px; } .ma-team a, .ma-team span { font-size: 14px; } .ma-body { font-size: 16px; } }
+</style>

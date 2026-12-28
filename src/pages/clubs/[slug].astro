@@ -4,6 +4,7 @@
 // classement officiel, vidéos LSEI, récit du club. Gabarit partagé par les 14 clubs :
 // Fougères a la photo hero + le récit ; les autres retombent sur un dégradé + logo.
 import Base from '../../layouts/Base.astro';
+import { matchArticles } from '../../lib/basketMatches';
 import { NM1_LABEL, NM1_POOL, SEASON, SEASON_START, nmClubs, nmClubBy, rosterOf, staffOf, nm1Standings, seasonStarted, clubHasSite, clubCalendar, nmPlayerHref, standingsUpdated, standingsIsOfficial } from '../../data/basket';
 import { clubs as clubFiches } from '../../data/clubs';
 import { nmClubIntro } from '../../data/basket-clubs-intro';
@@ -111,6 +112,9 @@ for (const v of allClubVideos) {
   matchVids.set(m.date, cur);
 }
 const lastMatch = playedMatches[playedMatches.length - 1] ?? null;
+// Article de chaque match joué (Pays de Fougères seulement).
+const articles = new Set(slug === 'fougeres' ? (await matchArticles()).map((a) => a.slug) : []);
+const articleOf = (m: (typeof calMatches)[number]) => { const s2 = `${m.date}-${m.homeSlug}-${m.awaySlug}`; return articles.has(s2) ? `/basket/match/${s2}/` : null; };
 const lastVids = lastMatch ? matchVids.get(lastMatch.date) : undefined;
 const lastWon = lastMatch ? ((lastMatch.homeSlug === slug) === (lastMatch.homeScore! > lastMatch.awayScore!)) : false;
 // Calendrier : par défaut les 3 derniers matchs joués et les 3 prochains ; le reste se déplie.
@@ -226,10 +230,11 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
                   <a class:list={['kmc-t', hW && 'lo']} href={lastMatch.awaySlug !== slug ? clubHref(lastMatch.awaySlug) ?? undefined : undefined}><span class="kmc-lg">{a.l ? <img src={a.l} alt="" /> : <b>{a.short}</b>}</span><span class="kmc-n">{a.name}</span></a>
                 </div>
                 <p class="kmc-when">{cap(fmtMatch(lastMatch.date))}{lastMatch.round ? `, journée ${lastMatch.round}` : ''}, {lastMatch.homeSlug === slug ? 'à domicile' : "à l'extérieur"}</p>
-                {lastVids && (
+                {(lastVids || articleOf(lastMatch)) && (
                   <div class="kmc-cta">
-                    {lastVids.resume && <a class="k-btn k-btn--on" href={`/replay/${lastVids.resume}/`}>Voir le résumé</a>}
-                    {lastVids.full && <a class="k-btn" href={`/replay/${lastVids.full}/`}>Revoir le match</a>}
+                    {lastVids?.resume && <a class="k-btn k-btn--on" href={`/replay/${lastVids.resume}/`}>Voir le résumé</a>}
+                    {lastVids?.full && <a class="k-btn" href={`/replay/${lastVids.full}/`}>Revoir le match</a>}
+                    {articleOf(lastMatch) && <a class="k-btn" href={articleOf(lastMatch)!}>Lire l'article</a>}
                   </div>
                 )}
               </article>
@@ -306,7 +311,9 @@ const teamLogo = (s2: string) => { const l = logoOf(s2); const c = nmClubBy(s2);
                   </a>
                   <span class="kcal-s">
                     {played
-                      ? <Fragment><span class:list={['kcal-vd', won ? 'w' : 'l']}>{won ? 'V' : 'D'}</span><b>{home ? `${m.homeScore} – ${m.awayScore}` : `${m.awayScore} – ${m.homeScore}`}</b></Fragment>
+                      ? <Fragment><span class:list={['kcal-vd', won ? 'w' : 'l']}>{won ? 'V' : 'D'}</span>{articleOf(m)
+                          ? <a href={articleOf(m)!} title="Lire l'article du match" style="color:inherit;text-decoration:underline;text-underline-offset:3px"><b>{home ? `${m.homeScore} – ${m.awayScore}` : `${m.awayScore} – ${m.homeScore}`}</b></a>
+                          : <b>{home ? `${m.homeScore} – ${m.awayScore}` : `${m.awayScore} – ${m.homeScore}`}</b>}</Fragment>
                       : <span class="kcal-tbd">À venir</span>}
                   </span>
                   <span class="kcal-v">{vid && <a href={`/replay/${vid}/`}>{mv?.resume ? 'Résumé' : 'Vidéo'}</a>}</span>

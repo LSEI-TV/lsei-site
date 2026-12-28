@@ -165,6 +165,7 @@ export async function renderClubCard(name: string, subtitle: string, city: strin
 // Sans affiche reconnue (autre sport), le titre du direct s'affiche en grand à la place des logos.
 export async function renderAfficheCard(d: {
   live: boolean; sport?: string; kicker: string; when: string; headline?: string;
+  score?: [number, number];   // match de basket joué (article de match)
   sides: { name: string; img: string | null; cut: boolean }[];
 }): Promise<Buffer> {
   const load = async (src: string | null, w: number, h: number) => {
@@ -270,7 +271,7 @@ async function renderCartesCard(d: { live: boolean; kicker: string; when: string
 
 // Affiche BASKET « le parquet » (choisie par Marc le 26/12/2026) : terrain vu de dessus, les deux
 // logos dans des ronds blancs, un ballon au centre, la date en bandeau.
-async function renderParquetCard(d: { live: boolean; kicker: string; when: string; sides: { name: string; img: string | null }[] }): Promise<Buffer> {
+async function renderParquetCard(d: { live: boolean; kicker: string; when: string; sides: { name: string; img: string | null }[]; score?: [number, number] }): Promise<Buffer> {
   const logo = async (src: string | null) => {
     if (!src) return null;
     try {
@@ -291,11 +292,18 @@ async function renderParquetCard(d: { live: boolean; kicker: string; when: strin
       ? `<image x="${cx - 150}" y="112" width="300" height="300" xlink:href="data:image/png;base64,${b64}"/>`
       : `<text x="${cx}" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(s.name.toUpperCase(), 300, 48, 0.68)}" font-weight="800" fill="#10131C">${esc(s.name.toUpperCase())}</text>`;
   }
-  const pill = d.live ? 'EN DIRECT' : 'BIENTÔT EN DIRECT';
-  const pillW = d.live ? 230 : 340;
+  const pill = d.score ? 'RÉSULTAT' : d.live ? 'EN DIRECT' : 'BIENTÔT EN DIRECT';
+  const pillW = d.score ? 230 : d.live ? 230 : 340;
   const when = d.when.toUpperCase();
   const journee = /journée\s*\d+/i.exec(d.kicker)?.[0];
-  const line = [`${d.sides[0].name}  —  ${d.sides[1].name}`, 'Nationale 1', journee, 'lsei.tv'].filter(Boolean).join(' · ').toUpperCase();
+  // Résultat d'un match : le score remplace le ballon, l'intitulé vient tel quel (NM1 ou Coupe).
+  const comp = d.score ? [d.kicker] : ['Nationale 1', journee];
+  const line = [`${d.sides[0].name}  —  ${d.sides[1].name}`, ...comp, 'lsei.tv'].filter(Boolean).join(' · ').toUpperCase();
+  const ball = `<circle cx="600" cy="300" r="92" fill="#E06A24" stroke="#1b0f08" stroke-width="6"/>
+  <g fill="none" stroke="#1b0f08" stroke-width="5"><line x1="600" y1="208" x2="600" y2="392"/><line x1="508" y1="300" x2="692" y2="300"/><path d="M536 234 Q588 300 536 366"/><path d="M664 234 Q612 300 664 366"/></g>`;
+  const scorePlate = d.score
+    ? `<rect x="455" y="222" width="290" height="156" rx="22" fill="#10131C" stroke="#E06A24" stroke-width="6"/><text x="600" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(d.score.join('-'), 262, 92, 0.58)}" font-weight="800" fill="#ffffff">${d.score[0]}-${d.score[1]}</text>`
+    : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
   ${planks}
   <g fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9">
@@ -303,8 +311,7 @@ async function renderParquetCard(d: { live: boolean; kicker: string; when: strin
     <path d="M24 90 H110 A210 210 0 0 1 110 510 H24"/><path d="M1176 90 H1090 A210 210 0 0 0 1090 510 H1176"/>
   </g>
   ${clubs}
-  <circle cx="600" cy="300" r="92" fill="#E06A24" stroke="#1b0f08" stroke-width="6"/>
-  <g fill="none" stroke="#1b0f08" stroke-width="5"><line x1="600" y1="208" x2="600" y2="392"/><line x1="508" y1="300" x2="692" y2="300"/><path d="M536 234 Q588 300 536 366"/><path d="M664 234 Q612 300 664 366"/></g>
+  ${d.score ? scorePlate : ball}
   <rect x="0" y="472" width="${W}" height="158" fill="#10131C"/>
   <text x="600" y="540" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(when, 1100, 54, 0.66)}" font-weight="800" fill="#ffffff">${esc(when)}</text>
   <text x="600" y="594" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fitSize(line, 1080, 27, 0.72)}" font-weight="800" letter-spacing="2" fill="#FF9A55">${esc(line)}</text>
