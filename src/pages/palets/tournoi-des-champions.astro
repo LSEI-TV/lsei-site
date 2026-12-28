@@ -140,7 +140,7 @@ const rounds = (e: TdcEdition): { name: string; games: TdcMatch[] }[] => [
             <div class="tdc-soon-body">
               <span class="tdc-soon-tag">Prochain rendez-vous</span>
               <div class="tdc-soon-count" data-tdc-count={e.date}><b data-tdc-days>J-—</b><span>avant le coup d'envoi</span></div>
-              <p class="tdc-soon-p">16 champions, 3 parties de poule, les {QUALIFIED} meilleurs en quarts de finale, puis la finale en 15 points. Le tableau final et le classement de poule s'afficheront ici une fois le tournoi disputé.</p>
+              <p class="tdc-soon-p">16 champions, 3 parties de poule, les {QUALIFIED} meilleurs en quarts de finale, puis la finale en 15 points. {e.nova ? 'Le jour du tournoi, le classement et le tableau final se suivent en direct ci-dessus.' : "Le tableau final et le classement de poule s'afficheront ici une fois le tournoi disputé."}</p>
               {assetExists(ORGANIZER.logo) && (
                 <a class="tdc-soon-org" href={ORGANIZER.url} target="_blank" rel="noopener">
                   <span class="tdc-soon-org-logo"><img src={ORGANIZER.logo} alt={ORGANIZER.name} /></span>

@@ -6,9 +6,13 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-28 (heure de Paris) |
 | **Machine** | PC2 (LSEIDECKLINK) |
-| **Dernier push** | Basket : matchs déplacés rangés dans la bonne journée |
+| **Dernier push** | Palets : phrase de l’édition 2027 du Tournoi des Champions |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | non relancé ; page des résultats vue en local (`astro dev`) |
+| **Build local** | non relancé ; page vue en local (`astro dev`, téléphone) |
+
+## 🟢 28/12/2026 — Tournoi des Champions 2027 : phrase sous le bloc NOVA
+- `src/pages/palets/tournoi-des-champions.astro` : pour une édition branchée sur NOVA, « Le jour du tournoi, le classement et le tableau final se suivent en direct ci-dessus. »
+- Après le 02/01 : passer l’édition 2027 en résultats dans `src/data/palets/tournoi-champions.ts` (palmarès).
 
 ## 🟢 28/12/2026 — Basket : un article par match joué de Fougères (/basket/match/…)
 - `src/lib/basketMatches.ts` écrit les textes à partir des seuls scores (NM1 + Coupe de France) ; chaque article ne tient compte que des matchs joués avant lui. Nouveau match : article créé tout seul à la reconstruction qui suit le score FFBB.
