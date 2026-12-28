@@ -6,16 +6,16 @@
 |---|---|
 | **Dernière mise à jour** | 2026-12-28 (heure de Paris) |
 | **Machine** | PC2 (LSEIDECKLINK) |
-| **Dernier push** | Basket : un article par match joué du Pays de Fougères |
+| **Dernier push** | Basket : matchs déplacés rangés dans la bonne journée |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | complet, réussi (6603 pages ; 18 articles, 18 images, 18 adresses dans le plan du site) |
+| **Build local** | non relancé ; page des résultats vue en local (`astro dev`) |
 
 ## 🟢 28/12/2026 — Basket : un article par match joué de Fougères (/basket/match/…)
 - `src/lib/basketMatches.ts` écrit les textes à partir des seuls scores (NM1 + Coupe de France) ; chaque article ne tient compte que des matchs joués avant lui. Nouveau match : article créé tout seul à la reconstruction qui suit le score FFBB.
 - Phrases de Marc (meilleur marqueur, moment clé) : `src/data/basket-notes.ts`, clé = fin de l’adresse.
 - Image de partage `/og/match/<clé>.jpg` (parquet avec le score), données NewsArticle + SportsEvent + fil d’Ariane.
 - Liens depuis `/clubs/fougeres/` et `/basket/resultats/`. Pas dans le fil Actualités.
-- Connu : `/basket/resultats/` range Laval (11/11) en journée 10 et Challans (13/10) en journée 5 (étiquette FFBB) ; les articles affichent 11 et 1 (calendrier saisi).
+- Corrigé le 28/12 : `poolCalendar()` (`src/data/basket.ts`, `fixRounds`) remet les matchs déplacés dans la journée où leurs deux équipes manquent (la FFBB les range sous la journée qui précède sur sa page). 8 matchs concernés.
 
 ## 🟢 26/12/2026 — Images de partage de l'accueil : « les cartes » (billard) et « le parquet » (basket)
 - Remplace le face-à-face du même jour. `src/lib/ogCard.ts` : `renderCartesCard` (design 8 : deux cartes joueurs, tour et catégorie au centre tirés de l'intitulé, silhouette sans photo) et `renderParquetCard` (terrain, logos, ballon, date). `renderAfficheCard` aiguille selon `sport` (ajouté à `nextDirect.ts`).

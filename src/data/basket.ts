@@ -287,10 +287,41 @@ const MANUAL_SCORES: Record<string, [number, number]> = {};
 /** Horodatage ISO du dernier rafraîchissement du calendrier (ou null). */
 export const calendarUpdated: string | null = (calendarCache as any)?.updated ?? null;
 
+// La FFBB range un match DÉPLACÉ sous la journée qui le précède sur sa page : une équipe joue alors
+// « deux fois » dans la même journée. On retire de la journée le match le plus éloigné de sa date
+// habituelle et on le remet dans la journée où aucune de ses deux équipes n'apparaît.
+function fixRounds(list: PoolMatch[]): PoolMatch[] {
+  const rounds = new Map<number, PoolMatch[]>();
+  for (const m of list) if (m.round != null) (rounds.get(m.round) ?? rounds.set(m.round, []).get(m.round)!).push(m);
+  const t = (d: string) => Date.parse(`${d}T12:00:00Z`);
+  const mainDate = new Map<number, number>();
+  for (const [r, ms] of rounds) {
+    const n: Record<string, number> = {};
+    for (const m of ms) n[m.date] = (n[m.date] ?? 0) + 1;
+    mainDate.set(r, t(Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b))[0]));
+  }
+  const teams = (m: PoolMatch) => [m.homeSlug, m.awaySlug];
+  const busy = (r: number, m: PoolMatch) => rounds.get(r)!.some((x) => x !== m && teams(x).some((s) => teams(m).includes(s)));
+  const moved: PoolMatch[] = [];
+  for (const [r, ms] of rounds) {
+    const far = [...ms].sort((a, b) => Math.abs(t(b.date) - mainDate.get(r)!) - Math.abs(t(a.date) - mainDate.get(r)!));
+    for (const m of far) if (busy(r, m)) { ms.splice(ms.indexOf(m), 1); moved.push(m); }
+  }
+  for (const m of moved) {
+    // La journée libre la plus proche (un match peut être reporté ou avancé) ; sinon on garde
+    // l'étiquette FFBB.
+    const free = [...rounds.keys()]
+      .filter((r) => !busy(r, m))
+      .sort((a, b) => Math.abs(mainDate.get(a)! - t(m.date)) - Math.abs(mainDate.get(b)! - t(m.date)));
+    if (free.length) { m.round = m.journee = free[0]; rounds.get(free[0])!.push(m); }
+  }
+  return list;
+}
+
 /** Tout le calendrier de la Poule B (matchs entre 2 clubs du site), trié par date. */
 export function poolCalendar(): PoolMatch[] {
   const raw = ((calendarCache as any)?.matches ?? []) as { date: string; homeSlug: string; awaySlug: string; homeScore?: number; awayScore?: number; journee?: number }[];
-  return raw
+  const list = raw
     .filter((m) => nmClubBy(m.homeSlug) && nmClubBy(m.awaySlug))
     .map((m) => {
       // Priorité : score saisi à la main (correction) > score récupéré sur nm1.ffbb.com.
@@ -303,6 +334,7 @@ export function poolCalendar(): PoolMatch[] {
       return base;
     })
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return fixRounds(list);
 }
 
 /** Calendrier d'un club (ses matchs), avec le n° de journée officiel FFBB. */
