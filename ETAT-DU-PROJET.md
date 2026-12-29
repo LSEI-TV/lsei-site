@@ -4,11 +4,18 @@
 
 | | |
 |---|---|
-| **Dernière mise à jour** | 2026-12-28 (heure de Paris) |
+| **Dernière mise à jour** | 2026-12-29 (heure de Paris) |
 | **Machine** | PC2 (LSEIDECKLINK) |
-| **Dernier push** | Palets : phrase de l’édition 2027 du Tournoi des Champions |
+| **Dernier push** | Historique nettoyé : page privée temporaire retirée de tous les enregistrements (envoi forcé) |
 | **État déploiement** | poussé sur `main` → GitHub Actions « Build & Deploy OVH » |
-| **Build local** | non relancé ; page vue en local (`astro dev`, téléphone) |
+| **Build local** | non relancé (aucun fichier du site ne change) |
+
+## 🔴 29/12/2026 — HISTORIQUE DU DÉPÔT RÉÉCRIT (à lire avant tout travail sur le PC1)
+- À la demande de Marc, le dossier de la page privée temporaire a été retiré de TOUS les enregistrements, et `main` a été remplacé sur GitHub par un envoi forcé. Le contenu du site est strictement identique ; seuls les numéros des enregistrements ont changé.
+- Le workflow `.github/workflows/retirer-page-temporaire.yml` est supprimé (il ne servait plus).
+- **PC1 (`D:\LSEI - NEW SITE`) : ne PAS lancer SAUVEGARDER.bat ni `git pull` avec l’ancienne copie** — cela remettrait l’ancien historique en ligne. À faire une fois : `git fetch origin` puis `git reset --hard origin/main` (après avoir mis de côté un éventuel travail non envoyé), ou reprendre une copie neuve du dépôt.
+- PC2 (`D:\lsei-site`) : remis à jour le 29/12/2026.
+- Pour un futur contenu privé : ne jamais le déposer dans ce dépôt public, même chiffré.
 
 ## 🟢 28/12/2026 — Tournoi des Champions 2027 : phrase sous le bloc NOVA
 - `src/pages/palets/tournoi-des-champions.astro` : pour une édition branchée sur NOVA, « Le jour du tournoi, le classement et le tableau final se suivent en direct ci-dessus. »
@@ -39,14 +46,8 @@
 - Ne PAS renommer `live.json` ni changer ses champs `lives` / `upcoming` (`id`, `title`, `context`, `match`, `scheduled`) sans prévenir : le site Lambert en dépend (`assets/js/youtube-direct.js` là-bas).
 - `src/pages/programme.astro` a une modification locale non envoyée (pas de cette conversation) : laissée telle quelle.
 
-## 🟠 21/12/2026 (9) — Page privée temporaire `public/pour-toi/` — À RETIRER après le 27/12/2026
-- Page hors Astro (HTML seul), contenu chiffré (fichiers `.bin`), aucun lien depuis le site, noindex. Fabriquée par un script hors dépôt (dossier personnel de Marc) ; le code d'accès n'est écrit nulle part.
-- `public/pour-toi/.htaccess` : le serveur répond 410 à partir du 27/12/2026 0 h, sans intervention.
-- Version neutre (fond gris, champ Code, document seul) envoyée le soir même à la demande de Marc.
-- Image d'en-tête ajoutée (fichier chiffré `d.bin`, visible seulement après le code).
-- 22/12 : image d'en-tête remplacée à la demande de Marc (même fichier chiffré `d.bin`).
-- Retrait AUTOMATIQUE : `.github/workflows/retirer-page-temporaire.yml` supprime `public/pour-toi/` le 27/12 (0 h 10, 6 h, midi, heure de Paris) puis relance `deploy.yml`. Ne fait rien si le dossier n'existe plus.
-- À FAIRE après le 27/12 : vérifier que la page et les fichiers ont disparu, supprimer ce workflow. Nettoyage de l'historique git (fichiers chiffrés) : seulement si Marc le demande, opération manuelle sur les 2 PC.
+## ⚪ 21/12/2026 (9) — Page privée temporaire — TERMINÉE
+- Retirée du site le 27/12/2026, puis de tout l’historique du dépôt le 29/12/2026 (voir en haut). Plus rien à faire.
 
 ## 🟢 21/12/2026 (8) — Relecture YouTube à la demande (direct Palet du 02/01/2027)
 - Marc a programmé le direct « Tournoi des Champions » Palet à Châteaubourg (02/01/2027, 13 h 45). Relecture locale (`REFRESH_YOUTUBE=1 npm run build`, clé du `.env` local) puis envoi des 3 caches `src/data/cache/{broadcasts,channel-stats,replays}.json`, sans attendre le rafraîchissement automatique.
