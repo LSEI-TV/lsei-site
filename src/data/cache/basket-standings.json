@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T20:59:37.971Z",
+  "updated": "2026-12-31T00:53:25.909Z",
   "source": "https://nm1.ffbb.com/saison-reguliere/classement",
   "pool": "Poule B",
   "rows": [
@@ -13,17 +13,6 @@
       "pf": 1396,
       "pa": 1252,
       "diff": 144
-    },
-    {
-      "slug": "challans",
-      "rank": 2,
-      "pts": 28,
-      "played": 16,
-      "w": 12,
-      "l": 4,
-      "pf": 1437,
-      "pa": 1223,
-      "diff": 214
     },
     {
       "slug": "fougeres",
@@ -92,17 +81,6 @@
       "diff": -17
     },
     {
-      "slug": "bordeaux",
-      "rank": 9,
-      "pts": 23,
-      "played": 16,
-      "w": 7,
-      "l": 9,
-      "pf": 1234,
-      "pa": 1224,
-      "diff": 10
-    },
-    {
       "slug": "tours",
       "rank": 10,
       "pts": 22,
@@ -134,17 +112,6 @@
       "pf": 1149,
       "pa": 1281,
       "diff": -132
-    },
-    {
-      "slug": "laval",
-      "rank": 13,
-      "pts": 17,
-      "played": 15,
-      "w": 2,
-      "l": 13,
-      "pf": 1121,
-      "pa": 1258,
-      "diff": -137
     }
   ]
 }
